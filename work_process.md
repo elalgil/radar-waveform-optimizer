@@ -161,6 +161,26 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 * **Status:** active. D7 is confirmed and no longer tentative. Revisit init_frac after stage 2 and after the O1
   fix.
 
+### D10. Enforce the LOBPCG time budget by running it in chunks (2026-11-20, elalgil; fixes O1)
+* **Decision:** `init_spectral.bottom_eigvecs` calls the new `lobpcg_timed`.
+  * It runs `scipy.sparse.linalg.lobpcg` in chunks. Each chunk is warm-started from the previous chunk's Ritz
+    vectors, and the clock is checked between chunks.
+  * The first chunk has 3 iterations and measures the time per iteration (the restart counts as one more
+    iteration).
+  * Each later chunk gets as many iterations as are predicted to fit in the remaining time, capped at 40. The
+    estimate reacts at once to slowdowns and slowly to speedups.
+  * It stops when fewer than 2 iterations would fit.
+  * `spectral_start` keeps 10% of its budget for evaluating the candidates.
+* **Why:**
+  * SciPy's `lobpcg` has no callback and no time limit. A maxiter derived from timing one block product
+    overshot by up to 80× (N = 64) and by 1.3–3.5× on D (O1), because the real per-iteration cost includes
+    Rayleigh–Ritz and orthogonalization, and because machine speed varies 2–4× over minutes (E2b).
+  * Chunks bound the error to one chunk's misprediction.
+  * Restarting drops LOBPCG's P block, which costs a little convergence. That does not matter for a starting
+    point.
+* **Evidence:** E5.
+* **Status:** active.
+
 ---
 
 ## 3. Experiment log
@@ -175,6 +195,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E3 | Sensitivity: init_frac, eigensolver, SDR rank | done | `code/results/stage1_e3.{json,log}` |
 | E4 | Type A: local minima vs the SDP value | done | `code/results/stage1_e4.{json,log}` |
 | E2b | Clean re-run of the disturbed D rows: gd vs spec_gd (resolves O4) | done | `code/results/bench_stage1_D_idle.{json,log}`, `bench_stage1_D2_rerun.{json,log}`, NOTES.md |
+| E5 | O1 check: time-checked LOBPCG stays within budget? | done | `code/experiments/o1_lobpcg_timing.py`, `code/results/o1_lobpcg_timing.{json,log}`, `o1_grader_check.log` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -362,6 +383,44 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * Lesson for O2/O3: on this laptop the machine speed changes 2–4× over minutes. Use evaluation counts as a
     health check on every run, and only trust back-to-back pairs.
 
+### E5. O1 check: the time-checked LOBPCG (2026-11-20, elalgil)
+* **Question:** after D10, does the spectral start respect its time budget, and is it still as good?
+* **Setup:**
+  * `experiments/o1_lobpcg_timing.py` on A_1 (N = 64, LOBPCG forced: the worst O1 case), B_1 and D_1.
+  * `spectral_start(method="lobpcg")` with budgets of 0.4 / 1.35 / 2.25 / 5.4 s, 3 seeds each.
+  * Then the full spectral + GD solver, short run.
+  * Then the official grader: `test_solver.py ../code/improved_baseline/solver_spectral_gd.py --only B_1.npz
+    D_1.npz`, both runs.
+  * Windows laptop, nothing else of ours running. It was a fast period: D_1 loaded in 23 s.
+* **Result:**
+
+  | | budget 0.4 s | 1.35 s | 2.25 s | 5.4 s |
+  |---|---|---|---|---|
+  | A_1 (LOBPCG forced): time | 0.36 s | 1.22 s | 2.03 s | 4.86 s |
+  | B_1: time | 0.36–0.37 s | 1.21–1.23 s | 2.02 s | 4.87–4.88 s |
+  | B_1: f_start | 0.196–0.219 | 0.200–0.204 | 0.199–0.204 | 0.200–0.204 |
+  | D_1: time | **0.40–0.41 s** | 1.23–1.25 s | 1.98–2.02 s | 4.86–4.89 s |
+  | D_1: f_start | 0.239–0.250 | 0.210–0.215 | 0.204–0.214 | 0.207–0.212 |
+
+  * The only ratio above 0.93 is D_1 at a 0.4 s budget (1.02), because the first chunk must run.
+  * Before the fix (E1, E3): A_1 took 1.6–32 s for 0.4 s; D_1 took 1.0–1.4 s for 0.4 s and 7.15 s for 5.4 s.
+  * The D_1 start at 1.35 s is *better* than before (0.210–0.215 vs 0.237 in E1). The old code under-used the
+    short budget (31 iterations now, against fewer before).
+  * Full solver, short run (bench-style): B_1 0.01764 (start ended at 1.21 s), D_1 0.02169 (start ended at
+    1.23 s). Same as or better than E2/E2b.
+  * **Official grader:** all `ok`.
+
+    | | short | long |
+    |---|---|---|
+    | B_1 | 0.01761 (4.50 s) | 0.01550 (18.00 s) |
+    | D_1 | 0.02173 (4.50 s) | 0.01490 (18.00 s) |
+
+    For reference, the grader-run GD baseline (`baseline_values_grader.json`, another session) is B_1
+    0.0252 / 0.0192 and D_1 0.0354 / 0.0208, short / long.
+* **Conclusion:** O1 is resolved. The start now stays within its budget on every instance size, and the start
+  quality is unchanged or better.
+* **Files:** `code/results/o1_lobpcg_timing.{json,log}`, `code/results/o1_grader_check.log`.
+
 ---
 
 ## 4. Current state (update this section when it changes)
@@ -369,13 +428,12 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   (`code/improved_baseline/solver_spectral_gd.py`).
   On B and C it beats GD from x0 by 17–53%, and on D by 17–50%. It wins all 18 B/C/D (instance, run) pairs
   once E2b replaced the disturbed D rows. The stage 1 default is frozen (D9).
-* **Being run:** nothing. E1–E4 and E2b are complete.
+* **Being run:** nothing. E1–E5 and E2b are complete. O1 is fixed (D10, E5).
 * **Next:**
-  1. Fix O1 (time-checked LOBPCG). It is the only safety risk in the current best solver.
-  2. Re-tune init_frac after O1, possibly per N (E3 hints that D short wants 0.5).
-  3. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
+  1. Re-tune init_frac now that O1 is fixed, possibly per N (E3 hints that D short wants 0.5).
+  2. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
      (PLAN.md).
-  4. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
+  3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
 ## 5. Open issues
@@ -386,6 +444,8 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * In the short run on D this risks returning after max_time, which scores 0.
   * **Fix:** run LOBPCG in chunks of a few iterations, warm-started from the previous block, and check the
     clock between chunks.
+  * **Resolved (2026-11-20):** implemented as `init_spectral.lobpcg_timed` (D10) and verified in E5. Time used
+    is ≤ 0.93 × budget, except for one mandatory first chunk (0.41 s for a 0.4 s budget on D).
 * **O2. Timing noise from parallel experiments.** E2 and E3 ran at the same time. Re-run the deciding
   comparisons on an idle machine.
 * **O3. Machine differences.** One teammate develops on an Apple M4 and another on a Windows laptop. The
@@ -399,5 +459,5 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5 |
 | _(add yours)_ | | |

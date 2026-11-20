@@ -1,0 +1,18 @@
+--- A_1.npz: N=64 (load 0 s)
+  budget 0.40s: time 0.36-0.36s (max ratio 0.90)  f_start -3.6169--3.6169  [lobpcg(112842 it, 2822 chunks)]
+  budget 1.35s: time 1.22-1.22s (max ratio 0.90)  f_start -3.6169--3.6169  [lobpcg(380080 it, 9503 chunks)]
+  budget 2.25s: time 2.03-2.03s (max ratio 0.90)  f_start -3.6169--3.6169  [lobpcg(671373 it, 16786 chunks)]
+  budget 5.40s: time 4.86-4.86s (max ratio 0.90)  f_start -3.6169--3.6169  [lobpcg(1583759 it, 39596 chunks)]
+  solver spec_gd short: f=-3.650098 t=4.50s start ended at 0.00s (budget 1.35 s) [dense] evals=298642
+--- B_1.npz: N=2048 (load 4 s)
+  budget 0.40s: time 0.36-0.37s (max ratio 0.93)  f_start 0.1964-0.2189  [lobpcg(35 it, 3 chunks)]
+  budget 1.35s: time 1.21-1.23s (max ratio 0.91)  f_start 0.1995-0.2043  [lobpcg(144 it, 5 chunks)]
+  budget 2.25s: time 2.02-2.02s (max ratio 0.90)  f_start 0.1994-0.2042  [lobpcg(228 it, 7 chunks)]
+  budget 5.40s: time 4.87-4.88s (max ratio 0.90)  f_start 0.1995-0.2043  [lobpcg(575 it, 16 chunks)]
+  solver spec_gd short: f=0.017639 t=4.51s start ended at 1.21s (budget 1.35 s) [lobpcg(143 it, 5 chunks)] evals=622
+--- D_1.npz: N=4096 (load 23 s)
+  budget 0.40s: time 0.40-0.41s (max ratio 1.02)  f_start 0.2388-0.2497  [lobpcg(6 it, 2 chunks)]
+  budget 1.35s: time 1.23-1.25s (max ratio 0.92)  f_start 0.2102-0.2153  [lobpcg(31 it, 3 chunks)]
+  budget 2.25s: time 1.98-2.02s (max ratio 0.90)  f_start 0.2036-0.2139  [lobpcg(55 it, 3 chunks)]
+  budget 5.40s: time 4.86-4.89s (max ratio 0.90)  f_start 0.2074-0.2116  [lobpcg(146 it, 5 chunks)]
+  solver spec_gd short: f=0.021685 t=4.50s start ended at 1.23s (budget 1.35 s) [lobpcg(31 it, 3 chunks)] evals=157

@@ -71,8 +71,9 @@ so the human can check that you read the history.
 ## 4. Known pitfalls (already paid for; do not repeat)
 * A full `eigh` takes ~3.5–7 s at N = 2048 and ~42–58 s at N = 4096. A subset `eigh` is not faster.
 * `eigsh(which="SA")` and shift-invert `eigsh` ran > 10 min at N = 4096. Use LOBPCG for bottom eigenvectors.
-* The LOBPCG time budget is not enforced yet (open issue O1 in `work_process.md`). Do not rely on it on D in
-  the short run until it is fixed.
+* SciPy's `lobpcg` has no time limit or callback, and a `maxiter` derived from timing overshot its budget by up
+  to 80× (O1). Always use `init_spectral.lobpcg_timed`, which runs chunks and checks the clock between them
+  (D10). It uses ≤ 0.93 of its budget, except that the first chunk always runs (~0.4 s on D).
 * Importing SciPy inside the timed window cost 0.9 s once. Import at module level.
 * Type A is already solved to global optimality by the baselines (`work_process.md` D6). Improvements must come
   from B, C and D.

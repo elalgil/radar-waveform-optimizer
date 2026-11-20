@@ -25,6 +25,25 @@ default is LOBPCG, a block iterative method:
   * one iteration costs about one block product A @ X (X has b columns), plus O(N b^2) dense work;
   * we run as many iterations as the time budget allows.
 
+Enforcing the time budget (fix for open issue O1)
+-------------------------------------------------
+SciPy's `lobpcg` has no callback and no time limit. The first version derived `maxiter` from the time of one
+block product, and that overshot badly:
+  * 7.15 s for a 5.4 s budget on D_1;
+  * up to 32 s for a 0.4 s budget on N = 64.
+
+The real cost per iteration includes Rayleigh-Ritz and orthogonalization, and the machine speed itself varies
+2-4x over minutes. So we now run LOBPCG in **chunks** of a few iterations:
+  * Each chunk is warm-started from the previous chunk's Ritz vectors.
+  * The clock is checked between chunks.
+  * The chunk length is chosen from the *measured* time per iteration, so that the next chunk is predicted to end
+    before the deadline.
+  * The overshoot is therefore at most the misprediction of one chunk, not of the whole run.
+
+The price is that a restart drops LOBPCG's search directions (the P block), which costs a little convergence.
+For a starting point that is irrelevant: we need a vector with a low Rayleigh quotient, not an accurate
+eigenvector.
+
 A rough eigenvector is enough, because it is only a starting point. On B_1, 20 LOBPCG iterations (0.36 s) give
 f(phase(v)) = 0.225, against 0.233 for the exact v_min.
 
@@ -44,12 +63,14 @@ from scipy.sparse.linalg import lobpcg
 
 from core import phase
 
-from .utils import column_objectives, random_complex, time_block_product
+from .utils import column_objectives, random_complex
 
 DENSE_N_MAX = 512          # up to this N a dense eigh costs < 0.1 s: always use it
 DENSE_REF_SECONDS = 3.5    # measured: eigh of N = 2048 on one core; the cost scales like N^3
 DENSE_SAFETY = 1.5         # use the dense solver only if 1.5 x its estimated time fits the budget
-LOBPCG_ITER_COST = 1.5     # one LOBPCG iteration ~ 1.5 block products (measured ~1.1; conservative)
+CHUNK_FIRST = 3            # iterations in the first LOBPCG chunk (to measure the cost per iteration)
+CHUNK_MAX = 40             # longest chunk: limits the damage if the machine slows down during a chunk
+CHUNK_MIN = 2              # do not start a chunk shorter than this (restart overhead ~ one iteration)
 
 
 def estimate_dense_eigh_seconds(N):
@@ -64,7 +85,9 @@ def bottom_eigvecs(A, k, budget, rng, block=None, method="auto"):
     ----------
     A : (N, N) complex Hermitian ndarray.
     k : number of eigenvectors wanted.
-    budget : time budget in seconds. Used to choose dense vs. LOBPCG and the number of LOBPCG iterations.
+    budget : time budget in seconds. Used to choose dense vs. LOBPCG. LOBPCG stops at the end of the chunk
+        predicted to finish within the budget (see "Enforcing the time budget" above). The dense path is only
+        taken when its estimated time fits with a 1.5x margin.
     rng : numpy Generator, for the random initial block of LOBPCG.
     block : LOBPCG block size (default max(k, 4)). A larger block converges in fewer iterations, but each
         iteration costs more.
@@ -74,7 +97,7 @@ def bottom_eigvecs(A, k, budget, rng, block=None, method="auto"):
     -------
     w : (k,) eigenvalue estimates (Ritz values), ascending.
     V : (N, k) the corresponding unit-norm vectors.
-    how : a short string, e.g. "dense" or "lobpcg(23 it)", for the experiment logs.
+    how : a short string, e.g. "dense" or "lobpcg(23 it, 4 chunks)", for the experiment logs.
     """
     N = A.shape[0]
     k = int(min(k, N))
@@ -84,14 +107,54 @@ def bottom_eigvecs(A, k, budget, rng, block=None, method="auto"):
         return w, V, "dense"
 
     b = int(max(k, 4) if block is None else max(block, k))
-    X = random_complex(rng, (N, b))
-    t_it = LOBPCG_ITER_COST * time_block_product(A, X)
-    maxiter = int(max(3, (budget - t_it) / max(t_it, 1e-9)))
+    w, X, iters, chunks = lobpcg_timed(A, random_complex(rng, (N, b)), budget)
+    order = np.argsort(w)[:k]
+    return np.asarray(w)[order], X[:, order], f"lobpcg({iters} it, {chunks} chunks)"
+
+
+def lobpcg_timed(A, X, budget):
+    """LOBPCG for the smallest eigenpairs of A, stopped by wall-clock time instead of by an iteration count.
+
+    Runs `scipy.sparse.linalg.lobpcg` in chunks. Each chunk is warm-started from the Ritz vectors of the previous
+    one, and the clock is checked between chunks:
+      * the first chunk has CHUNK_FIRST iterations and measures the time per iteration (one iteration's worth
+        of restart overhead is counted with it);
+      * each later chunk gets as many iterations as are predicted to fit in the remaining time, capped at
+        CHUNK_MAX;
+      * the loop stops when fewer than CHUNK_MIN iterations would fit.
+    The per-iteration estimate is updated after every chunk, so a slowdown of the machine shortens the next
+    chunks.
+
+    The first chunk always runs, even if it does not fit: there must be some eigenvector estimate to return. Its
+    cost is ~4 block products, i.e. ~0.1-0.2 s at N = 4096.
+
+    Parameters
+    ----------
+    A : (N, N) Hermitian. X : (N, b) initial block. budget : seconds.
+
+    Returns
+    -------
+    w : (b,) Ritz values. X : (N, b) Ritz vectors. iters : total LOBPCG iterations. chunks : number of chunks.
+    """
+    t0 = time.perf_counter()
+    deadline = t0 + budget
+    n, iters, chunks, per_it = CHUNK_FIRST, 0, 0, None
+    w = None
     with warnings.catch_warnings():             # LOBPCG warns when it stops before tol; that is intended here
         warnings.simplefilter("ignore")
-        w, V = lobpcg(A, X, largest=False, tol=1e-10, maxiter=maxiter)
-    order = np.argsort(w)[:k]
-    return np.asarray(w)[order], V[:, order], f"lobpcg({maxiter} it)"
+        while True:
+            t = time.perf_counter()
+            w, X = lobpcg(A, X, largest=False, tol=1e-10, maxiter=n)
+            dt = time.perf_counter() - t
+            iters += n
+            chunks += 1
+            est = dt / (n + 1)                  # +1: the restart (initial A @ X, Rayleigh-Ritz) ~ one iteration
+            per_it = est if per_it is None else max(est, 0.5 * per_it + 0.5 * est)   # react fast to slowdowns
+            fits = int((deadline - time.perf_counter()) / per_it) - 1
+            if fits < CHUNK_MIN:
+                break
+            n = min(CHUNK_MAX, fits)
+    return np.asarray(w), X, iters, chunks
 
 
 def spectral_start(param, budget, rng, k=4, n_mix=8, block=None, method="auto"):
@@ -115,6 +178,8 @@ def spectral_start(param, budget, rng, k=4, n_mix=8, block=None, method="auto"):
     """
     t0 = time.perf_counter()
     A = param.A
+    # 10% of the budget is kept for evaluating the candidates: one block product with k + n_mix + 1 columns,
+    # about 2 LOBPCG iterations' worth.
     w, V, how = bottom_eigvecs(A, k, 0.9 * budget, rng, block=block, method=method)
     cands = [phase(V)]                                       # phase of each eigenvector (column-wise)
     labels = [f"v{j + 1}" for j in range(V.shape[1])]
