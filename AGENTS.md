@@ -75,6 +75,11 @@ so the human can check that you read the history.
   to 80× (O1). Always use `init_spectral.lobpcg_timed`, which runs chunks and checks the clock between them
   (D10). It uses ≤ 0.93 of its budget, except that the first chunk always runs (~0.4 s on D).
 * Importing SciPy inside the timed window cost 0.9 s once. Import at module level.
+* `eigsh` for λ_max at its default tolerance costs 0.8–1.4 s on D. A 1% upper estimate (`baselines.lam_max_upper`,
+  tol=1e-3) costs 0.22 s and is enough for a monotone MM step (D11).
+* `code/baselines.py` is shared by the baselines **and** the stage 1 solver. Changing it changes both (O5). Log such a change
+  as a decision, and re-check the solvers that depend on it.
+* Peak memory on D is ~1.3 GB, set by `problem.load` (A + C + temporaries), not by the solver (G1).
 * Type A is already solved to global optimality by the baselines (`work_process.md` D6). Improvements must come
   from B, C and D.
 * The power-method baseline is projected gradient with step 1/λ_max, which is far too short. GD beats it
@@ -90,9 +95,11 @@ docs/                BASELINE_REVIEW.md (baseline analysis, difficulties, litera
 radar_package/       course package: problem.py, test_solver.py, public/*.npz   (DO NOT MODIFY)
 code/
   core.py            Clock (0.9·max_time), Best (best-so-far + history), phase, fval, grad_theta
-  baselines.py       baseline 1 (GD on phases) and baseline 2 (power-method MM); baseline_*.py wrappers
+  baselines.py       baseline 1 (GD on phases) and baseline 2 (power-method MM), v2 = complex64 (D11); baseline_*.py wrappers
   bench.py           in-process benchmark (1 thread, histories) -> results/*.json; plot_bench.py
+  make_values.py     results/bench.json -> results/values.json (the test_solver.py --compare file); rerun after each bench
   improved_baseline/ stage 1: spectral and SDR starting points + baseline local solvers (see its README, PLAN)
-  experiments/       one-off experiment scripts (instance_stats.py, stage1_init.py)
+  experiments/       one-off experiment scripts (instance_stats.py, stage1_init.py, o1_lobpcg_timing.py,
+                     check_gradient.py, check_power_monotone.py)
   results/           raw results: json + log + png
 ```

@@ -1,0 +1,27 @@
+instance   run   status     time        objective points  memory
+A_1.npz    short ok         4.51     -3.650097857    100   239MB
+A_1.npz    long  ok        18.03     -3.650097857    100   316MB
+A_2.npz    short ok         4.51     -3.971315367    100   242MB
+A_2.npz    long  ok        18.04     -3.971315367    100   315MB
+A_3.npz    short ok         4.51     -3.864359292    100   243MB
+A_3.npz    long  ok        18.03     -3.864359292    100   314MB
+B_1.npz    short ok         4.50    0.01965520158    100   442MB
+B_1.npz    long  ok        18.00    0.01664530979    100   442MB
+B_2.npz    short ok         4.50    0.01938417429     50   442MB
+B_2.npz    long  ok        18.00    0.01632552479     50   442MB
+B_3.npz    short ok         4.50    0.01930219376     50   442MB
+B_3.npz    long  ok        18.00     0.0166679603     50   442MB
+C_1.npz    short ok         4.50    0.02029650664    100   443MB
+C_1.npz    long  ok        18.00     0.0173655725     50   443MB
+C_2.npz    short ok         4.50    0.01821791575     50   443MB
+C_2.npz    long  ok        18.00    0.01471713421     50   443MB
+C_3.npz    short ok         4.50     0.0191172371     50   443MB
+C_3.npz    long  ok        18.00    0.01599979294     50   443MB
+D_1.npz    short ok         4.51    0.02417861662    100  1335MB
+D_1.npz    long  ok        18.01     0.0173353693    100  1335MB
+D_2.npz    short ok         4.51    0.02523173984     50  1335MB
+D_2.npz    long  ok        18.01    0.01822311643     50  1335MB
+D_3.npz    short ok         4.51    0.02521108828     50  1335MB
+D_3.npz    long  ok        18.01    0.01782228853    100  1335MB
+short run (max_time 5 s): average points against ../code/results/values.json 75.0
+long run (max_time 20 s): average points against ../code/results/values.json 75.0

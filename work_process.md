@@ -44,6 +44,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 * **Where:** `code/baselines.py`, `code/core.py` (Clock, Best).
 * **Status:** done. An independent second implementation (outside the repo) gave the same values. Its
   grader-run values are in `code/results/baseline_values_grader.json`.
+* **Superseded in part by D11 (2026-11-20):** the baselines now run in complex64 and use a loose, inflated λ_max.
 
 ### D2. Benchmark methodology (2026-11-20, eytanezer)
 * **Decision:**
@@ -181,6 +182,41 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 * **Evidence:** E5.
 * **Status:** active.
 
+### D11. Baselines v2: complex64 arithmetic and a fair λ_max for the power method (2026-11-20, eytanezer; supersedes part of D1)
+* **What changed** (`code/baselines.py`):
+  * Both baselines now iterate in **complex64**. `A.astype(complex64)` is made inside the timed call (~0.1 s at
+    N = 4096). GD keeps θ in float64, and x and Ax are complex64. The grader still evaluates the returned x in
+    float64.
+  * The power method uses λ = 1.01 × `eigsh(A, which="LA", tol=1e-3)` (`baselines.lam_max_upper`), not
+    the default-tolerance `eigsh`. Lanczos estimates λ_max from below, and any λ ≥ λ_max keeps λI − A ⪰ 0, so
+    the MM step stays monotone.
+  * Bug fix: `run_power` used to offer x to `Best` *before* each update, so the last iterate was never recorded.
+    The final x is now evaluated (one extra matvec) and offered.
+* **Superseded parts of D1:** "complex128" and "λ_max from default `eigsh`". The rest of D1 stands: same
+  algorithms, x0 start, best point kept, 0.9·max_time.
+* **Why:**
+  * The default-tolerance `eigsh` cost 0.8–1.4 s on D, up to 28% of the short run. That is a cost of our
+    implementation, not of the method, and it unfairly handicapped the power baseline. With tol=1e-3 it costs
+    0.22 s on D_1 (vs 0.95 s) and 0.06 s on B_1/C_1 (vs 0.20/0.24 s).
+  * complex64 halves the bytes per matvec, and the loop is memory-bound (S0). This brings part of stage 3 forward
+    into the baselines.
+* **Evidence:** V1, V2, B1, G1 (section 3).
+* **Consequences (read these before comparing anything):**
+  1. **Our baselines are now stronger than a plain complex128 implementation**, which is probably what the course
+     reference uses. So "beats our baseline" is a conservative claim. The slides must say which version they compare to.
+  2. **The frozen stage 1 solver (D9) changed with it:** `improved_baseline/solvers.py` calls `baselines.run_gd`,
+     so spectral + GD now runs its GD phase in complex64. Its evidence (E2, E2b, E5) was measured with the v1
+     (complex128) baselines. This was not intended as a change to D9. **It needs a back-to-back re-check, O5.**
+  3. D3's "GD beats power by 20–35% at 5 s" was measured on v1 and is partly the `eigsh` cost. On v2 (B1), GD
+     beats power on every B/C/D row by 4–25% at 5 s and 2–15% at 20 s. The diagnosis in D3 stands.
+  4. There are two reference files for `--compare`:
+     * `code/results/values.json` holds the v2 values, from `make_values.py` on the M4.
+     * `code/results/baseline_values_grader.json` holds v1-era values from an independent implementation, another session.
+
+     Neither is portable across machines (O2, O3). Regenerate `values.json` on the machine and in the session where
+     you compare.
+* **Status:** active.
+
 ---
 
 ## 3. Experiment log
@@ -196,6 +232,10 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E4 | Type A: local minima vs the SDP value | done | `code/results/stage1_e4.{json,log}` |
 | E2b | Clean re-run of the disturbed D rows: gd vs spec_gd (resolves O4) | done | `code/results/bench_stage1_D_idle.{json,log}`, `bench_stage1_D2_rerun.{json,log}`, NOTES.md |
 | E5 | O1 check: time-checked LOBPCG stays within budget? | done | `code/experiments/o1_lobpcg_timing.py`, `code/results/o1_lobpcg_timing.{json,log}`, `o1_grader_check.log` |
+| V1 | Is `core.grad_theta` correct? (finite differences) | done | `code/experiments/check_gradient.py`, NOTES.md (Checks) |
+| V2 | Power v2: is the loose λ ≥ λ_max, and is f monotone? | done | `code/experiments/check_power_monotone.py`, NOTES.md (Checks) |
+| B1 | Baselines v2 (complex64 + fair power), all 12 × 2 runs | done | `code/results/bench.json`, `bench_baselines.log`, `values.json`, `objective_vs_time_*.png`; v1 archived as `*_v1_complex128.*` |
+| G1 | Official grader on baselines v2, all 12 × 2 runs, plain and `--compare` | done | `code/results/official_{gd,power}{,_compare}.log` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -423,13 +463,80 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 
 ---
 
+### V1. Gradient check (2026-11-20, eytanezer)
+* **Question:** is ∇_θ f = (2/N) Im(conj(x) ⊙ Ax) (`core.grad_theta`) correct, also in complex64?
+* **Setup:** `experiments/check_gradient.py` on A_1 (N = 64). Central differences with h = 1e-6 in float64, for
+  every coordinate, at x0 and at 5 random points. Error = max_n |g_n − fd_n| / max_n |fd_n|.
+* **Result:** max relative error **1.2e-9** (complex128) and **2.1e-7** (complex64, i.e. float32 rounding).
+* **Conclusion:** the gradient is correct. Any later solver that uses `grad_theta` can rely on it.
+
+### V2. Power method v2: λ estimate and monotonicity (2026-11-20, eytanezer)
+* **Question:** after D11, is 1.01 × the loose `eigsh` estimate still ≥ λ_max, and does f still never increase?
+* **Setup:** `experiments/check_power_monotone.py`. Exact λ_max from the default `eigsh`. Every iterate of
+  `run_power` (complex64) is re-evaluated in float64 with the original A. Instances A_1, A_2, B_1, C_1 (300 iterations)
+  and D_1 (200 iterations). Apple M4.
+* **Result:**
+  * λ ≥ λ_max on all 5 instances, e.g. D_1: 13.3357 vs 13.2036. Cost 0.22 s vs 0.95 s exact.
+  * B_1, C_1, D_1: **zero increases**.
+  * A_1, A_2: 90–106 increases of at most 2e-7 (relative 6e-8), all after convergence, when f is constant to
+    about 7 digits. That is float32 rounding wobble around the fixed point.
+* **Conclusion:** the MM guarantee holds. The A wobble is far below the grader's 1e-4 tie tolerance.
+
+### B1. Baselines v2 benchmark (2026-11-20, eytanezer)
+* **Setup:**
+  * `bench.py --solvers gd power`, all 12 instances, both runs, from x0.
+  * Apple M4, nothing else of ours running on it. The teammate's experiments ran on the Windows laptop.
+  * v1 (complex128, default `eigsh`) was archived as `results/bench_v1_complex128.json` and
+    `objective_vs_time_*_v1_complex128.png`.
+  * Then `make_values.py` (new) → `results/values.json`, and `plot_bench.py`.
+* **Result** (full table in NOTES.md, "Results: baselines v2"):
+
+  | | GD 5 s | power 5 s | GD 20 s | power 20 s |
+  |---|---|---|---|---|
+  | B | 0.0189–0.0220 | 0.0231–0.0292 | 0.0160–0.0170 | 0.0167–0.0186 |
+  | C | 0.0180–0.0214 | 0.0194–0.0230 | 0.0147–0.0171 | 0.0159–0.0182 |
+  | D | 0.0220–0.0267 | 0.0287–0.0344 | 0.0172–0.0191 | 0.0201–0.0208 |
+
+  * Compared with v1 on the same machine: GD −10…−39%, power −15…−47%. The largest gains are on D.
+  * Iterations per second rose 2–3.5×, more than complex64 alone (~2×) explains. v1 and v2 ran at different times,
+    and the machine speed drifts (E2b saw 2–4× swings over minutes), so the v1→v2 gain is **not** a clean
+    measurement of complex64.
+  * A: same values as v1 to 7 digits.
+* **Conclusion:** GD still beats power on every B/C/D row (by 4–25% at 5 s, 2–15% at 20 s). Type A is unchanged.
+
+### G1. Official grader on baselines v2 (2026-11-20, eytanezer)
+* **Setup:**
+  * From `radar_package/`: `test_solver.py ../code/baseline_gd.py`, then the same for `baseline_power.py`, all 12
+    instances, both runs.
+  * Then both again with `--compare ../code/results/values.json`.
+  * Four invocations back to back on the Apple M4, nothing else of ours running.
+* **Result:**
+  * **All 96 runs are "ok".** Return times are 4.50–4.57 s (short) and 18.00–18.07 s (long).
+  * **Peak memory:**
+    * A 237–412 MB (the interpreter, plus `Best.hist` growing to over 1M entries in the power long runs);
+    * B/C 442–444 MB;
+    * **D 1335 MB in both runs.**
+
+    A direct `ru_maxrss` check on D_1 gives 54 MB after imports and 1334 MB right after `problem.load`, with no
+    increase from either solver. So the peak is set by loading (A 268 MB + C 537 MB + temporaries), not by us.
+  * `--compare` points: GD 75 / 75, power 41.7 / 41.7 (short / long). A ties everywhere.
+  * **Official vs bench.py, same deterministic code:** median |diff| 3% (GD) / 4% (power), max 18% (GD, D_2 long)
+    and 22% (power, B_1 short). The table is in NOTES.md ("Official runs").
+* **Conclusion:** the baselines are grader-safe. Peak memory is dominated by the instance, not the solver.
+  **Single runs can't separate solvers within ~10–20% of each other.** That is more evidence for O2/O3, and the
+  reason O5 must be checked back to back.
+
 ## 4. Current state (update this section when it changes)
 * **Best solver so far:** spectral start (LOBPCG) + GD baseline, with init_frac 0.3
   (`code/improved_baseline/solver_spectral_gd.py`).
   On B and C it beats GD from x0 by 17–53%, and on D by 17–50%. It wins all 18 B/C/D (instance, run) pairs
   once E2b replaced the disturbed D rows. The stage 1 default is frozen (D9).
-* **Being run:** nothing. E1–E5 and E2b are complete. O1 is fixed (D10, E5).
+* **Baselines are v2 (D11):** complex64 and a fair λ_max. The v2 reference values are in
+  `code/results/values.json` (Apple M4). This also changes the GD phase of the stage 1 solver (D11, consequence 2).
+* **Being run:** nothing. E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
 * **Next:**
+  0. **O5:** re-check spectral + GD against GD from x0, both on the v2 baselines, back to back (B_1, C_1, D_1 at least).
+     That confirms D9 still holds with complex64 GD.
   1. Re-tune init_frac now that O1 is fixed, possibly per N (E3 hints that D short wants 0.5).
   2. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
      (PLAN.md).
@@ -450,14 +557,24 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   comparisons on an idle machine.
 * **O3. Machine differences.** One teammate develops on an Apple M4 and another on a Windows laptop. The
   grader's CPU is unknown. Keep the 0.9·max_time deadline and test D on the slowest machine we have.
+  * Evidence from G1 (M4, nothing else of ours running): one deterministic solver run twice by the grader and once
+    by bench.py differs by up to 18–22% on B–D.
 * **O4. Two D rows of E2 were disturbed by machine load:** D_1 long and D_2 short (see E2, †). Re-run gd and
   spec_gd on D_1–D_3 alone on an idle machine. D loads in 30–100 s per instance, so expect about 10 minutes for
   2 solvers × 3 instances × 2 runs.
   (Corrected: an earlier version said E2 and E3 stopped early. They did not.)
   **Resolved by E2b (2026-11-20):** in a clean re-run, spectral + GD wins D_1 and D_2 in both runs.
+* **O5. The stage 1 solver changed under its evidence (2026-11-20, eytanezer).** D11 switched `baselines.run_gd` to
+  complex64, and the frozen stage 1 solver (D9) calls it. So E2, E2b and E5 measured a slightly different solver
+  (complex128 GD). Both gd and spec_gd get faster per iteration, so the ranking is expected to hold, but that has
+  not been measured.
+  * **To do:** `bench.py --solvers gd spec_gd --only B_1.npz C_1.npz D_1.npz`, both runs, back to back on one
+    machine. Then update D9 and §4.
+  * If the ranking holds, close this issue. If it doesn't, decide whether the stage 1 solver should pin the v1 GD.
 
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5 |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries |
 | _(add yours)_ | | |

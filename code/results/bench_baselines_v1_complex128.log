@@ -1,0 +1,48 @@
+A_1.npz  short gd           f=-3.65009793  t=  4.50s  evals=135249
+A_1.npz  short power        f=-3.65009793  t=  4.51s  evals=252067
+A_1.npz  long  gd           f=-3.65009793  t= 18.01s  evals=536670
+A_1.npz  long  power        f=-3.65009793  t= 18.03s  evals=1163018
+A_2.npz  short gd           f=-3.97131553  t=  4.55s  evals=181708
+A_2.npz  short power        f=-3.97131553  t=  4.51s  evals=363364
+A_2.npz  long  gd           f=-3.97131553  t= 18.01s  evals=840717
+A_2.npz  long  power        f=-3.97131553  t= 18.03s  evals=1286345
+A_3.npz  short gd           f=-3.86435930  t=  4.55s  evals=144784
+A_3.npz  short power        f=-3.86435930  t=  4.51s  evals=232709
+A_3.npz  long  gd           f=-3.86435930  t= 18.01s  evals=798893
+A_3.npz  long  power        f=-3.86435930  t= 18.03s  evals=1472870
+B_1.npz  short gd           f=+0.02572010  t=  4.59s  evals=   335
+B_1.npz  short power        f=+0.03456249  t=  4.51s  evals=   561
+B_1.npz  long  gd           f=+0.01988167  t= 18.00s  evals=  1233
+B_1.npz  long  power        f=+0.02376058  t= 18.00s  evals=  2389
+B_2.npz  short gd           f=+0.02469078  t=  4.51s  evals=   347
+B_2.npz  short power        f=+0.03186311  t=  4.51s  evals=   640
+B_2.npz  long  gd           f=+0.01887724  t= 18.00s  evals=  1421
+B_2.npz  long  power        f=+0.01987014  t= 18.00s  evals=  3545
+B_3.npz  short gd           f=+0.02536562  t=  4.50s  evals=   345
+B_3.npz  short power        f=+0.03251720  t=  4.50s  evals=   646
+B_3.npz  long  gd           f=+0.01825598  t= 18.01s  evals=  1569
+B_3.npz  long  power        f=+0.02224442  t= 18.00s  evals=  2960
+C_1.npz  short gd           f=+0.02744156  t=  4.50s  evals=   309
+C_1.npz  short power        f=+0.03181026  t=  4.51s  evals=   643
+C_1.npz  long  gd           f=+0.01941494  t= 18.01s  evals=  1564
+C_1.npz  long  power        f=+0.02131132  t= 18.00s  evals=  3232
+C_2.npz  short gd           f=+0.02183056  t=  4.50s  evals=   430
+C_2.npz  short power        f=+0.02761093  t=  4.50s  evals=   817
+C_2.npz  long  gd           f=+0.01712324  t= 18.00s  evals=  1546
+C_2.npz  long  power        f=+0.01931765  t= 18.00s  evals=  3176
+C_3.npz  short gd           f=+0.02437551  t=  4.50s  evals=   362
+C_3.npz  short power        f=+0.02992172  t=  4.50s  evals=   681
+C_3.npz  long  gd           f=+0.01842581  t= 18.00s  evals=  1459
+C_3.npz  long  power        f=+0.01920999  t= 18.00s  evals=  2955
+D_1.npz  short gd           f=+0.03823102  t=  4.51s  evals=    96
+D_1.npz  short power        f=+0.05461505  t=  4.50s  evals=   169
+D_1.npz  long  gd           f=+0.02220015  t= 18.01s  evals=   426
+D_1.npz  long  power        f=+0.02777683  t= 18.02s  evals=   802
+D_2.npz  short gd           f=+0.03639605  t=  4.52s  evals=   112
+D_2.npz  short power        f=+0.05435447  t=  4.51s  evals=   171
+D_2.npz  long  gd           f=+0.02307983  t= 18.01s  evals=   419
+D_2.npz  long  power        f=+0.02968470  t= 18.03s  evals=   712
+D_3.npz  short gd           f=+0.03587005  t=  4.52s  evals=   103
+D_3.npz  short power        f=+0.05445025  t=  4.52s  evals=   155
+D_3.npz  long  gd           f=+0.02265106  t= 18.02s  evals=   424
+D_3.npz  long  power        f=+0.02799658  t= 18.01s  evals=   777

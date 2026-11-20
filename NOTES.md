@@ -1,6 +1,7 @@
 # NOTES: Radar waveform design (Topic 2)
 
-Running log of decisions, experiments, results and failures. It's the basis for the slides and the interview.
+Lab notebook: environment, facts, statistics and large result tables. Decisions and the experiment log live in
+`work_process.md` (see AGENTS.md). It's the basis for the slides and the interview.
 
 ## Layout
 ```
@@ -8,12 +9,14 @@ Midterm Project/
   radar_package/        course package (NOT submitted). problem.py, test_solver.py, public/*.npz
   code/                 everything we submit (solver + experiments)
     core.py             Clock (0.9*max_time deadline), Best (best-so-far + history), phase(), f, gradient
-    baselines.py        baseline 1 (GD on phases + Armijo), baseline 2 (power-method MM)
+    baselines.py        baseline 1 (GD on phases + Armijo), baseline 2 (power-method MM); both complex64
     baseline_gd.py      grading-interface wrappers: python test_solver.py ../code/baseline_gd.py
     baseline_power.py
     bench.py            runs solvers in-process on 1 thread, saves objective-vs-time histories
     plot_bench.py       objective gap vs time plots (one figure per run)
-    experiments/        one-off measurement scripts
+    make_values.py      results/bench.json -> results/values.json (the --compare file of test_solver.py)
+    improved_baseline/  stage 1 (teammate): spectral / SDR starting points + baseline local solvers (see its README, PLAN)
+    experiments/        instance_stats.py, check_gradient.py, check_power_monotone.py, stage1_init.py, o1_lobpcg_timing.py
     results/            json logs + png plots
 ```
 How to run (from `code/`):
@@ -21,12 +24,13 @@ How to run (from `code/`):
 python3 experiments/instance_stats.py           # spectrum, matvec timings  -> results/instance_stats.json
 python3 bench.py --solvers gd power             # -> results/bench.json
 python3 plot_bench.py                           # -> results/objective_vs_time_{short,long}.png
-cd ../radar_package && python3 test_solver.py ../code/baseline_power.py --run short   # official check
+python3 make_values.py                          # -> results/values.json (rerun after every bench run)
+cd ../radar_package && python3 test_solver.py ../code/baseline_power.py --compare ../code/results/values.json
 ```
 
 ## Environment
 - Dev machine: Apple M4, Python 3.14.4, NumPy 2.4.6 (Accelerate BLAS), SciPy 1.17.1, PyTorch 2.12.0 available, no Numba.
-- The grader's CPU is unknown. The handout quotes 20 ms for one N=4096 matvec, and we see about 5 ms for N=2048 (so roughly 20 ms for 4096). Timings look comparable, but **always keep a margin**.
+- The grader's CPU is unknown. The ~20 ms per N=4096 matvec in our project summary (`radar_project.md`, "Measured on one core") is **not from the course handout**. It was an estimate from a quick test with a random matrix. Our own measurement on the real instances is 8–18 ms in complex128 and 3–10 ms in complex64 for N=4096 (noisy; see the table below). We don't know the grading machine's speed, so **always keep a margin**.
 
 ## Facts from reading the package (2026-11-20)
 - Timing starts at the `solver()` call. **Importing `solver.py` is not timed** and happens before the instance is known, so instance-independent setup (e.g. JIT compilation) is free.
@@ -67,46 +71,130 @@ Observations:
 - Loading D takes 26–45 s (not timed, but it makes experiments slow; reuse loaded instances).
 
 ## Baselines
-Both start from `param.x0`, use complex128, and keep the best point.
+Both start from `param.x0` and keep the best point. **Since v2 (2026-11-20) both iterate in complex64**: `A.astype(complex64)`
+is made inside the timed call (~0.1 s at N=4096), the phases θ of GD stay in float64, and x and Ax are in complex64. The grader
+re-evaluates the returned x in float64.
 1. **GD on phases**: θ ← θ − t·∇f(θ) with ∇_θ f = (2/N) Im(conj(x) ⊙ Ax). Armijo backtracking (c1 = 1e-4, halve). The step is carried over between iterations and first doubled, so most iterations cost 1–2 matvecs.
-2. **Power-method MM**: x ← phase((λ_max I − A)x), with λ_max from `eigsh` (counted in the time). One matvec per iteration, monotone.
+2. **Power-method MM**: x ← phase((λ I − A)x), one matvec per iteration.
+   - v2 fairness fix: λ = 1.01 × `eigsh(A, which="LA", tol=1e-3)` (`baselines.lam_max_upper`). Lanczos approaches λmax
+     from below, and any λ ≥ λmax keeps λI − A PSD, so the MM step stays monotone. The default tol (machine precision)
+     cost 0.8–1.4 s on D. Now it's 0.22 s on D_1 (vs 0.95 s exact), 0.06 s on B_1/C_1 (vs 0.20/0.24 s).
+   - v2 bug fix: v1 offered x to `Best` *before* each update, so the last iterate was never recorded. Now the final x is
+     evaluated (one extra matvec) and offered too.
+
+### Checks (2026-11-20, Apple M4; work_process V1/V2)
+- **Gradient** (`experiments/check_gradient.py`, A_1, central differences h=1e-6, at x0 + 5 random points): max relative
+  error (max_n |g_n − fd_n| / max_n |fd_n|) is **1.2e-9 in complex128** and **2.1e-7 in complex64** (the baselines' precision,
+  i.e. float32 rounding). The formula is correct.
+- **λ estimate and monotonicity** (`experiments/check_power_monotone.py`, every iterate re-evaluated in float64 with the
+  original A):
+
+  | inst | λmax exact (time) | 1.01 × loose (time) | ≥ λmax? | iterates | f first → last | increases |
+  |---|---|---|---|---|---|---|
+  | A_1 | 27.7619 (0.00 s) | 28.0395 (0.01 s) | yes | 301 | 0.598 → −3.650098 | 90, max +2.1e-7 (rel 6e-8) |
+  | A_2 | 24.7182 (0.00 s) | 24.9654 (0.00 s) | yes | 301 | 0.913 → −3.971316 | 106, max +1.5e-7 (rel 4e-8) |
+  | B_1 | 13.9532 (0.20 s) | 14.0927 (0.06 s) | yes | 301 | 0.995 → 0.044334 | 0 |
+  | C_1 | 10.0768 (0.24 s) | 10.1776 (0.06 s) | yes | 301 | 1.023 → 0.042712 | 0 |
+  | D_1 | 13.2036 (0.95 s) | 13.3357 (0.22 s) | yes | 201 | 0.988 → 0.050429 | 0 |
+
+  On A, the "increases" come only after convergence (f is constant to about 7 digits). They're float32 rounding of the iterate
+  wobbling around the fixed point, at the 1e-7 level, far below the grader's 1e-4 tie tolerance. That isn't an MM failure: in exact
+  arithmetic the step is monotone. On B/C/D (not converged, large decreases per step) there are zero increases.
 
 Bench gotcha found (2026-11-20): the first solver call inside `bench.py` imported SciPy inside the timed window, which put GD at 5.42 s on A_1. Fixed by importing the solver modules before timing, as the grader does.
 
-## Results: baselines (bench.py, 2026-11-20, from x0)
+## Results: baselines v2 (bench.py, complex64 + power fixes, 2026-11-20, from x0, Apple M4; work_process D11/B1)
 | inst | λmin (bound) | GD 5s | power 5s | GD 20s | power 20s | GD accepted iters 5s/20s | power iters 5s/20s |
 |---|---|---|---|---|---|---|---|
-| A_1 | -3.7278 | -3.65010 | -3.65010 | -3.65010 | -3.65010 | 135k/537k | 252k/1.16M |
-| A_2 | -3.9758 | -3.97132 | -3.97132 | -3.97132 | -3.97132 | 182k/841k | 363k/1.29M |
-| A_3 | -3.9259 | -3.86436 | -3.86436 | -3.86436 | -3.86436 | 145k/799k | 233k/1.47M |
-| B_1 | +0.0022 | +0.02572 | +0.03456 | +0.01988 | +0.02376 | 335/1233 | 561/2389 |
-| B_2 | +0.0022 | +0.02469 | +0.03186 | +0.01888 | +0.01987 | 347/1421 | 640/3545 |
-| B_3 | +0.0023 | +0.02537 | +0.03252 | +0.01826 | +0.02224 | 345/1569 | 646/2960 |
-| C_1 | -0.0043 | +0.02744 | +0.03181 | +0.01941 | +0.02131 | 309/1564 | 643/3232 |
-| C_2 | -0.0072 | +0.02183 | +0.02761 | +0.01712 | +0.01932 | 430/1546 | 817/3176 |
-| C_3 | -0.0055 | +0.02438 | +0.02992 | +0.01843 | +0.01921 | 362/1459 | 681/2955 |
-| D_1 | +0.0019 | +0.03823 | +0.05462 | +0.02220 | +0.02778 | 96/426 | 169/802 |
-| D_2 | +0.0017 | +0.03640 | +0.05435 | +0.02308 | +0.02968 | 112/419 | 171/712 |
-| D_3 | +0.0018 | +0.03587 | +0.05445 | +0.02265 | +0.02800 | 103/424 | 155/777 |
+| A_1 | -3.7278 | -3.65010 | -3.65010 | -3.65010 | -3.65010 | 128k/554k | 270k/1206k |
+| A_2 | -3.9758 | -3.97132 | -3.97132 | -3.97132 | -3.97132 | 138k/613k | 278k/1238k |
+| A_3 | -3.9259 | -3.86436 | -3.86436 | -3.86436 | -3.86436 | 144k/956k | 436k/1905k |
+| B_1 | +0.0022 | +0.02203 | +0.02920 | +0.01695 | +0.01859 | 688/2963 | 992/8065 |
+| B_2 | +0.0022 | +0.01912 | +0.02308 | +0.01599 | +0.01668 | 1233/5438 | 1830/10346 |
+| B_3 | +0.0023 | +0.01889 | +0.02308 | +0.01650 | +0.01756 | 1285/5062 | 2469/9485 |
+| C_1 | -0.0043 | +0.02141 | +0.02301 | +0.01714 | +0.01816 | 819/4738 | 2265/9966 |
+| C_2 | -0.0072 | +0.01803 | +0.02059 | +0.01465 | +0.01585 | 1162/4570 | 2357/10061 |
+| C_3 | -0.0055 | +0.01855 | +0.01938 | +0.01569 | +0.01609 | 1362/5758 | 2875/11473 |
+| D_1 | +0.0019 | +0.02670 | +0.03444 | +0.01906 | +0.02042 | 225/738 | 464/2152 |
+| D_2 | +0.0017 | +0.02308 | +0.02952 | +0.01723 | +0.02015 | 420/1497 | 731/2845 |
+| D_3 | +0.0018 | +0.02198 | +0.02870 | +0.01801 | +0.02078 | 478/1064 | 729/2274 |
 
-Plots: `code/results/objective_vs_time_{short,long}.png` (gap f − λmin, log scale).
+Plots: `code/results/objective_vs_time_{short,long}.png` (gap f − λmin, log scale). The v1 versions are kept as `*_v1_complex128.png`,
+the raw data as `results/bench_v1_complex128.json`. `results/values.json` (from `make_values.py`) holds these v2 values.
 
-Findings:
-1. **Type A is solved in milliseconds by both baselines, and both give the identical value** (to 8 digits). Both go
-   from x0 to the same local minimum. The remaining gap to λmin (0.08 / 0.004 / 0.06) is either a nonconvexity gap or
-   a worse local min. Next: many random restarts and the SDP (exact for N=64) to find out. On A the whole competition is
-   about global optimality: every group will hit some local min instantly.
-2. **On B/C/D nothing has converged after 20 s.** Both curves are still going down, and the final values are about 10× the
-   λmin bound. These instances are **iteration-limited**: whoever makes each matvec more useful wins.
-3. **GD beats the power method everywhere on B/C/D**, by 20–35% at 5 s and 5–25% at 20 s, even though the power method does about
-   2× more iterations per second. The fixed MM step 1/λmax is far too conservative (λmax ≈ 13 vs. the useful curvature ~0.01–1).
-   The power method also pays for `eigsh` up front: on D the first ~1–1.5 s produce nothing (flat start of the orange curve).
-4. Timing noise matters: on B_1 short, the official `test_solver.py` gave GD 0.02321 / power 0.03338, against
-   0.02572 / 0.03456 in bench.py on a busier machine. When everything is iteration-limited, ±10% machine speed is visible in the
-   value. **Compare solvers in the same session, back to back.**
+**v1 → v2 change** (f relative to v1, B/C/D): GD −14…−39% at 5 s and −10…−25% at 20 s; power −16…−47% at 5 s and −15…−32% at 20 s.
+The biggest gains are on D, where the power method also gets back ~0.7–1.2 s of `eigsh` time. Iterations per second went up
+2–3.5×, which is more than complex64 alone (~2×) explains. v1 and v2 ran at different times, and the machine speed drifts
+(the teammate measured 2–4× swings over minutes, work_process E2b), so the v1→v2 gain is not a clean measurement of complex64.
+Comparisons are only valid within one session (see finding 4).
+*Correction (2026-11-20):* an earlier version said that the v1 run "shared the machine with the stats job". That was wrong: the
+stats job and the v1 bench ran one after the other. Only the first A-only smoke test overlapped with a stats job.
 
-Official check (`radar_package/test_solver.py`, short run): both wrappers return "ok" at 4.50 s; peak memory 236–260 MB on A
-(that's mostly Python+NumPy+SciPy) and 411 MB on B_1 (A itself is 67 MB, C is 134 MB).
+Findings (still valid with v2):
+1. **Type A is solved in milliseconds by both baselines, and both give the same value** (identical to 7 digits; the 8th differs only
+   from float32). Both go from x0 to the same local minimum. The remaining gap to λmin (0.08 / 0.004 / 0.06) is either a
+   nonconvexity gap or a worse local min. **Resolved (work_process E4/D6):** 1010 starts and a dual
+   certificate show that this point is the *global* optimum on A_1–A_3. The gap to λmin is the looseness of the eigenvalue bound. Every
+   group will tie on A.
+2. **On B/C/D nothing has converged after 20 s.** The curves are still going down, and the final values are 7–10× the λmin
+   bound. These instances are **iteration-limited**: whoever makes each matvec more useful wins.
+3. **GD still beats the fair power method on every B/C/D instance**, by 4–25% at 5 s and 2–15% at 20 s, even though the power
+   method does about 2× more iterations. The MM step 1/λ with λ ≈ λmax ≈ 13 is far too conservative compared with the curvature
+   that matters (~0.01–1). The gap shrank compared with v1, so part of v1's GD advantage was the `eigsh` cost.
+4. Timing noise matters. When everything is iteration-limited, ±10–30% machine speed shows up directly in the value.
+   **Compare solvers in the same session, back to back.**
+5. GD occasionally returns at 4.55–4.60 s (target 4.50). The last Armijo trial starts just before the deadline. That's harmless (the grader limit is 5 s),
+   but our own solver should budget the last iteration.
+
+<details><summary>v1 results (complex128, default-tol eigsh, last power iterate not recorded): superseded</summary>
+
+| inst | GD 5s | power 5s | GD 20s | power 20s |
+|---|---|---|---|---|
+| A_1 | -3.65010 | -3.65010 | -3.65010 | -3.65010 |
+| A_2 | -3.97132 | -3.97132 | -3.97132 | -3.97132 |
+| A_3 | -3.86436 | -3.86436 | -3.86436 | -3.86436 |
+| B_1 | +0.02572 | +0.03456 | +0.01988 | +0.02376 |
+| B_2 | +0.02469 | +0.03186 | +0.01888 | +0.01987 |
+| B_3 | +0.02537 | +0.03252 | +0.01826 | +0.02224 |
+| C_1 | +0.02744 | +0.03181 | +0.01941 | +0.02131 |
+| C_2 | +0.02183 | +0.02761 | +0.01712 | +0.01932 |
+| C_3 | +0.02438 | +0.02992 | +0.01843 | +0.01921 |
+| D_1 | +0.03823 | +0.05462 | +0.02220 | +0.02778 |
+| D_2 | +0.03640 | +0.05435 | +0.02308 | +0.02968 |
+| D_3 | +0.03587 | +0.05445 | +0.02265 | +0.02800 |
+</details>
+
+## Official runs (`radar_package/test_solver.py`, v2 baselines, 2026-11-20, Apple M4; work_process G1)
+Logs: `code/results/official_{gd,power}.log` (plain) and `official_{gd,power}_compare.log` (`--compare results/values.json`).
+- **All 96 runs are "ok"**: 2 solvers × 12 instances × 2 runs × 2 invocations. Return times are 4.50–4.57 s (short) and
+  18.00–18.07 s (long), against limits of 5 / 20 s.
+- **Peak memory** (as reported, the child's lifetime peak RSS): A 237–412 MB (mostly the Python/NumPy/SciPy footprint;
+  power-long is the largest because `Best.hist` grows to over 1M entries), B/C 442–444 MB, **D 1335 MB in both short and long**.
+  A direct check (`ru_maxrss` after each phase, D_1) shows 54 MB after imports, **1334 MB right after `problem.load`**, and no
+  increase after `run_power` or `run_gd` (5 s each). So the D peak is set by loading the instance (A complex128 268 MB +
+  C 537 MB + temporaries while A is built), not by the solver. Our complex64 copy of A (134 MB) fits under that peak.
+- `--compare` points against `values.json` (= bench v2 gd + power): GD 75.0 / 75.0 (short / long), power 41.7 / 41.7. On A everything
+  ties (100), since all values agree far inside the 1e-4 tolerance.
+- **Official vs. bench.py** (B–D; same code, run back to back): the median |difference| is 3% (GD) / 4% (power), but single runs differ
+  by up to ~20%, in both directions. Differences over 10% in at least one of the two official invocations:
+
+  | solver | inst | run | bench | official | official (--compare) |
+  |---|---|---|---|---|---|
+  | gd | B_1 | short | 0.02203 | 0.02001 (−9%) | 0.01966 (−11%) |
+  | gd | C_1 | short | 0.02141 | 0.01925 (−10%) | 0.02030 (−5%) |
+  | gd | D_2 | short | 0.02308 | 0.02581 (+12%) | 0.02523 (+9%) |
+  | gd | D_2 | long | 0.01723 | 0.02026 (+18%) | 0.01822 (+6%) |
+  | gd | D_3 | short | 0.02198 | 0.02516 (+14%) | 0.02521 (+15%) |
+  | power | B_1 | short | 0.02920 | 0.02452 (−16%) | 0.02275 (−22%) |
+  | power | C_3 | short | 0.01938 | 0.02265 (+17%) | 0.02304 (+19%) |
+  | power | D_1 | short | 0.03444 | 0.03411 (−1%) | 0.02953 (−14%) |
+  | power | D_2 | short | 0.02952 | 0.03172 (+7%) | 0.03570 (+21%) |
+  | power | D_3 | short | 0.02870 | 0.03180 (+11%) | 0.02763 (−4%) |
+
+  The algorithms are deterministic (fixed start x0), so the spread comes only from how many iterations fit in the time
+  (laptop load, thermal state, OneDrive sync). It's largest in the short runs and on D, where few iterations are done.
+  **Consequence:** a single run can't separate two solvers that are within ~10–20% of each other. For decisions we compare
+  back to back in one session, ideally with repeats, or compare at a fixed number of matvecs.
 
 ## Results: stage 1 starting points (E2, bench.py, 2026-11-20, Windows laptop)
 `python bench.py --solvers gd power spec_gd spec_power sdr_gd sdr_power --out results/bench_stage1.json`
