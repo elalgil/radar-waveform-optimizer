@@ -61,6 +61,7 @@ INSTANCES = [f"{t}_{i}.npz" for t in "BCD" for i in (1, 2, 3)]
 STALLS = os.path.join(CODE, "results", "e11_stalls")
 OUT = os.path.join(CODE, "results", "e11_escape.json")
 REFERENCE = "starts"
+MIN_R = 0.5          # seconds: frozen points with less idle time than this are excluded from the comparison
 
 
 def load(name):
@@ -162,9 +163,18 @@ def cmd_report(a):
     res = json.load(open(OUT))
     lines = []
     for run in ("short", "long"):
-        pts = [(inst, seed, rows) for inst in sorted(res) for seed, rows in res[inst].get(run, {}).items()]
+        allpts = [(inst, seed, rows) for inst in sorted(res) for seed, rows in res[inst].get(run, {}).items()]
+        # Points where the main stage used the whole budget (R < MIN_R) give every strategy zero time and zero gain:
+        # they say nothing about which strategy is better and only dilute the means. They are counted, not compared.
+        pts = [pt for pt in allpts if pt[2][next(iter(pt[2]))]["R"] >= MIN_R]
+        if allpts and len(pts) < len(allpts):
+            idle = sorted({i for i, _, rows in allpts if rows[next(iter(rows))]["R"] < MIN_R})
+            lines.append(f"\n{run} run: {len(allpts) - len(pts)} of {len(allpts)} frozen points had no idle time "
+                         f"(R < {MIN_R} s) and are excluded: " + ", ".join(i[:3] for i in idle))
         if not pts:
             continue
+        n_inst = len({i for i, _, _ in pts})
+        need = int(np.ceil(7 / 9 * n_inst))             # the pre-registered 7-of-9 proportion
         strategies = [s for s in STRATEGIES if any(s in rows for _, _, rows in pts)]
         R = [rows[next(iter(rows))]["R"] for _, _, rows in pts]
         lines.append(f"\n### {run} run: {len(pts)} frozen points, time left R = {np.mean(R):.1f} s on average "
@@ -199,9 +209,10 @@ def cmd_report(a):
                          f"{sign_test(ib, iw):.3f} | " + " | ".join(f"{100 * np.mean(v):.2f}%" if v else "-"
                                                                    for v in by.values())
                          + f" | {att:.1f} | " + (f"{np.mean(tf):.1f} s ({len(tf)} pts)" if tf else "-") + " |")
-            if s != REFERENCE and pair and np.mean(pair) >= 0.005 and ib >= 7:
+            if s != REFERENCE and pair and np.mean(pair) >= 0.005 and ib >= need:
                 verdict.append(s)
-        lines.append(f"\nDecision rule (>= 0.5% over starts and better on >= 7/9 instances): "
+        lines.append(f"\nDecision rule (>= 0.5% over starts and better on >= {need}/{n_inst} instances with idle time, "
+                     f"the 7-of-9 proportion): "
                      + (", ".join(verdict) + " qualifies" if verdict else "no strategy replaces starts")
                      + f" in the {run} run.")
     print("\n".join(lines))
@@ -237,7 +248,18 @@ def cmd_selftest(a):
     print("SELFTEST", "PASSED" if ok else "FAILED")
 
 
+def keep_awake():
+    """Ask Windows not to sleep while this process runs (SetThreadExecutionState, the equivalent of macOS
+    `caffeinate -i`). In E8 a run "took" 491 s because the laptop went to standby while perf_counter kept counting
+    (AGENTS.md pitfalls). It changes no system setting, and the request ends with the process. No-op elsewhere."""
+    if sys.platform == "win32":
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+
+
 def main():
+    keep_awake()
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("freeze", "duel"):

@@ -1,0 +1,81 @@
+--- B_1.npz: N=2048 (load 4 s)
+  short seed 0: f*=0.013343 stall at 4.50s, R=0.00s, used=v4
+  short seed 1: f*=0.013266 stall at 4.50s, R=0.00s, used=mix4
+  short seed 2: f*=0.013194 stall at 4.50s, R=0.00s, used=v2
+  short seed 3: f*=0.013284 stall at 4.50s, R=0.00s, used=v4
+  long  seed 0: f*=0.013362 stall at 11.83s, R=6.17s, used=v4
+  long  seed 1: f*=0.013088 stall at 10.19s, R=7.81s, used=mix2
+  long  seed 2: f*=0.013378 stall at 9.98s, R=8.01s, used=v2
+  long  seed 3: f*=0.013207 stall at 10.95s, R=7.04s, used=v4
+--- B_2.npz: N=2048 (load 4 s)
+  short seed 0: f*=0.013487 stall at 4.50s, R=0.00s, used=mix4
+  short seed 1: f*=0.013435 stall at 4.50s, R=0.00s, used=mix3
+  short seed 2: f*=0.013027 stall at 4.50s, R=0.00s, used=mix7
+  short seed 3: f*=0.013129 stall at 4.50s, R=0.00s, used=v2
+  long  seed 0: f*=0.013140 stall at 11.79s, R=6.21s, used=mix8
+  long  seed 1: f*=0.012869 stall at 14.31s, R=3.68s, used=mix6
+  long  seed 2: f*=0.012967 stall at 9.20s, R=8.80s, used=mix2
+  long  seed 3: f*=0.012833 stall at 10.53s, R=7.47s, used=mix3
+--- B_3.npz: N=2048 (load 4 s)
+  short seed 0: f*=0.013386 stall at 4.50s, R=0.00s, used=mix3
+  short seed 1: f*=0.013715 stall at 4.50s, R=0.00s, used=mix2
+  short seed 2: f*=0.014192 stall at 4.50s, R=0.00s, used=v2
+  short seed 3: f*=0.013094 stall at 4.50s, R=0.00s, used=mix3
+  long  seed 0: f*=0.013035 stall at 13.96s, R=4.04s, used=mix6
+  long  seed 1: f*=0.013618 stall at 8.93s, R=9.07s, used=v4
+  long  seed 2: f*=0.013435 stall at 8.03s, R=9.97s, used=mix5
+  long  seed 3: f*=0.013137 stall at 11.57s, R=6.43s, used=mix6
+--- C_1.npz: N=2048 (load 4 s)
+  short seed 0: f*=0.011049 stall at 4.50s, R=0.00s, used=mix8
+  short seed 1: f*=0.011499 stall at 4.50s, R=0.00s, used=mix8
+  short seed 2: f*=0.012189 stall at 3.97s, R=0.53s, used=mix7
+  short seed 3: f*=0.012042 stall at 4.50s, R=0.00s, used=v3
+  long  seed 0: f*=0.011176 stall at 7.85s, R=10.15s, used=mix4
+  long  seed 1: f*=0.012087 stall at 8.05s, R=9.94s, used=v2
+  long  seed 2: f*=0.012125 stall at 12.08s, R=5.91s, used=mix3
+  long  seed 3: f*=0.012135 stall at 15.23s, R=2.77s, used=mix7
+--- C_2.npz: N=2048 (load 7 s)
+  short seed 0: f*=0.010210 stall at 4.50s, R=0.00s, used=mix6
+  short seed 1: f*=0.010838 stall at 4.50s, R=0.00s, used=mix7
+  short seed 2: f*=0.010478 stall at 4.50s, R=0.00s, used=mix7
+  short seed 3: f*=0.009829 stall at 4.50s, R=0.00s, used=mix5
+  long  seed 0: f*=0.008660 stall at 8.86s, R=9.14s, used=v1
+  long  seed 1: f*=0.008691 stall at 12.19s, R=5.81s, used=v1
+  long  seed 2: f*=0.008634 stall at 10.68s, R=7.32s, used=v1
+  long  seed 3: f*=0.010643 stall at 11.89s, R=6.11s, used=v4
+--- C_3.npz: N=2048 (load 6 s)
+  short seed 0: f*=0.009127 stall at 4.50s, R=0.00s, used=v1
+  short seed 1: f*=0.010442 stall at 4.50s, R=0.00s, used=mix2
+  short seed 2: f*=0.011962 stall at 4.50s, R=0.00s, used=mix8
+  short seed 3: f*=0.011148 stall at 4.51s, R=0.00s, used=mix6
+  long  seed 0: f*=0.010395 stall at 10.21s, R=7.78s, used=mix1
+  long  seed 1: f*=0.009225 stall at 9.04s, R=8.96s, used=mix1
+  long  seed 2: f*=0.010164 stall at 12.33s, R=5.67s, used=mix5
+  long  seed 3: f*=0.009972 stall at 10.65s, R=7.34s, used=mix3
+--- D_1.npz: N=4096 (load 36 s)
+  short seed 0: f*=0.014142 stall at 4.50s, R=0.00s, used=v4
+  short seed 1: f*=0.014309 stall at 4.51s, R=0.00s, used=mix2
+  short seed 2: f*=0.014012 stall at 4.52s, R=0.00s, used=v1
+  short seed 3: f*=0.014426 stall at 4.50s, R=0.00s, used=v2
+  long  seed 0: f*=0.011438 stall at 18.02s, R=0.00s, used=v1
+  long  seed 1: f*=0.011500 stall at 18.01s, R=0.00s, used=mix4
+  long  seed 2: f*=0.011650 stall at 18.01s, R=0.00s, used=v4
+  long  seed 3: f*=0.011531 stall at 18.00s, R=0.00s, used=mix6
+--- D_2.npz: N=4096 (load 79 s)
+  short seed 0: f*=0.013471 stall at 4.50s, R=0.00s, used=v2
+  short seed 1: f*=0.013419 stall at 4.50s, R=0.00s, used=mix8
+  short seed 2: f*=0.013384 stall at 4.50s, R=0.00s, used=v3
+  short seed 3: f*=0.013345 stall at 4.50s, R=0.00s, used=v1
+  long  seed 0: f*=0.011628 stall at 18.00s, R=0.00s, used=mix5
+  long  seed 1: f*=0.011802 stall at 18.00s, R=0.00s, used=mix4
+  long  seed 2: f*=0.011892 stall at 18.01s, R=0.00s, used=mix1
+  long  seed 3: f*=0.011810 stall at 18.00s, R=0.00s, used=mix5
+--- D_3.npz: N=4096 (load 22 s)
+  short seed 0: f*=0.013452 stall at 4.50s, R=0.00s, used=mix4
+  short seed 1: f*=0.013613 stall at 4.50s, R=0.00s, used=mix7
+  short seed 2: f*=0.013234 stall at 4.50s, R=0.00s, used=mix3
+  short seed 3: f*=0.013598 stall at 4.50s, R=0.00s, used=mix5
+  long  seed 0: f*=0.011916 stall at 18.01s, R=0.00s, used=mix2
+  long  seed 1: f*=0.011743 stall at 18.01s, R=0.00s, used=mix4
+  long  seed 2: f*=0.011523 stall at 18.00s, R=0.00s, used=mix5
+  long  seed 3: f*=0.011917 stall at 18.01s, R=0.00s, used=mix6

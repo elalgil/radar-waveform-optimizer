@@ -360,7 +360,14 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 * **Why not yet applied:** a default change is a team decision (AGENTS.md). Before applying: run the official
   grader on all 12 instances (type A must stay at its optimum), and preferably repeat E10's long run on the
   Windows laptop, which has less idle time.
-* **Status:** proposed.
+* **Status:** proposed. *Update 2026-11-20 (elalgil): E11, on the Windows laptop, is consistent with D17, but it does
+  not settle it.*
+  * *No escape method beat "starts".*
+  * *Its higher mean (+3.0% vs +1.4% for "perturb", long run) comes almost entirely from the 3 C instances. On B
+    the two are tied within noise, with "perturb" slightly ahead.*
+  * *So the evidence for "starts" over "perturb" is type-dependent and rests on few instances. Before finalizing,
+    test a hybrid (restarts plus kicks) and check on held-out instances.*
+  * *On that laptop the short run and D have no idle time, so there the stage simply does not trigger.*
 
 
 ### D18. Model versions: v0.1 is frozen, new work goes into `code/model_v0_2` (2026-11-20, elalgil)
@@ -412,7 +419,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E9b | Independent check of E9, plus the θ-Hessian at the stall point and an 8 s CD complex128 continuation; B_1/C_1, 2 seeds | done | `code/experiments/o6_hessian_check.py`, `code/results/o6_hessian_check.{json,log}`, `docs/O6_LBFGS_STALL_DIAGNOSIS.md` |
 | E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
 | V4 | Is the stuck point a true trap, and where are the escape directions? λ_min(S), S = A − Diag(y), at a converged L-BFGS point; B_1/C_1/D_1 | done | `code/experiments/probe_escape_certificate.py`, `code/results/probe_escape_certificate.log`, `docs/local_minima_research.md` §3 |
-| E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | implemented in model v0.2 (D18), selftest passed, **not run** | `code/experiments/e11_escape.py` (freeze / duel / report / selftest), `code/model_v0_2/{escape,after}.py`, `docs/local_minima_research.md` §5 |
+| E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | done (negative: no escape beats multi-start) | `code/experiments/e11_escape.py` (freeze / duel / report / selftest), `code/model_v0_2/{escape,after}.py`, `code/results/e11_{freeze,duel}.log`, `e11_escape.json`, `e11_escape_report.md`, `docs/local_minima_research.md` §5 |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1063,7 +1070,91 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * This motivates two directed escapes: the rank-2 lift (the "Riemannian staircase" step) and a kick guided by
     the certificate eigenvector. E11 is designed in `docs/local_minima_research.md` §5 and not implemented.
 
+### E11. Escape the local minimum without restarting? (2026-11-20, elalgil; model v0.2)
+* **Question (team):** instead of restarting L-BFGS from other starts (E10's winner, D17), can a *directed escape*
+  from the stuck point do better? Candidates: the rank-2 lift along the escape eigenvector of S (Boumal's
+  staircase step, V4), the certificate-guided kick, and the random-window kick (the control for the guidance).
+  E10's multi-start and random kick serve as the references. Design: `docs/local_minima_research.md` §5.
+* **Setup:** `experiments/e11_escape.py freeze` then `duel`.
+  * 9 B/C/D instances × 2 runs × 4 seeds = 72 frozen stuck points (v0.2 main stage: spectral start, then L-BFGS
+    complex64 → complex128 → stall).
+  * From each point, all 7 strategies with exactly the point's leftover time R, on a fresh clock: 504 duels.
+  * Windows laptop on AC, kept awake by the script (`SetThreadExecutionState`), with Chrome, VS Code and Discord
+    open (3.7 GB RAM free) and `mouse.py` idle.
+  * No late runs, no errors.
+* **Where there was idle time at all (this laptop):**
+  * **Short run: none.** At 35 of 36 points, L-BFGS used the whole 4.5 s (R = 0; one point had 0.5 s).
+  * **Long run on D: none.** At all 12 points the main stage, including the complex128 continuation, used all
+    18 s.
+  * **Long run on B/C:** R = 2.8–10.1 s, 7.2 s on average. All comparisons below use these 24 points (6
+    instances × 4 seeds).
+  * Because of this, the pre-registered rule (≥ 0.5% over "starts" and better on ≥ 7 of 9 instances) is applied
+    with the same proportion over the 6 instances that had idle time: ≥ 5 of 6. The report excludes points with
+    R < 0.5 s and lists them.
+* **Result** (long run, B/C; `results/e11_escape_report.md`):
+
+  | strategy | gain over f* | B | C | paired vs starts | points won/tied/lost vs starts | instances better/worse |
+  |---|---|---|---|---|---|---|
+  | **starts** (E10, D17) | **+3.04%** | 0.70% | **5.38%** | – | – | – |
+  | rank2_starts (escape half, starts half) | +2.87% | 0.68% | 5.06% | −0.19% | 0/18/6 | 0/6 |
+  | perturb (σ = 1) | +1.42% | **0.97%** | 1.86% | −1.92% | 12/1/11 | 3/3 |
+  | guided kick | +0.89% | 0.63% | 1.14% | −2.46% | 10/3/11 | 3/3 |
+  | window kick | +0.14% | 0.00% | 0.28% | −3.24% | 1/12/11 | 0/5 |
+  | **rank2** (lift escape) | **0.00%** | 0.00% | 0.00% | −3.38% | 0/12/12 | 0/6 |
+  | none | 0 | 0 | 0 | −3.38% | 0/12/12 | 0/5 |
+
+* **What happened to the rank-2 escape:**
+  * It found a negative eigenvalue and "improved" at 19 of 24 points (first improvement at 6.0 s on average),
+    but each improvement was below 0.01%, under the grader's tie tolerance.
+  * After the rank-2 descent, the rounding back to |x_n| = 1 and L-BFGS, it lands in **the same basin**.
+  * The theory's descent is real but second order and tiny (about −3e-5 in f at the best lift size, selftest).
+    Rounding to rank 1 undoes it.
+  * Each attempt also costs ~2 s: the eigenvectors ~1–1.5 s, then the rank-2 descent and L-BFGS.
+* **Conclusion** (read with the caveats below; this is evidence from 6 public instances, not a general law):
+  * **The directed escapes did not work here.** The rank-2 lift gained 0.00%, the guided kick +0.89%, and both
+    lost to both blind methods on these instances. The certificate proves the point is not global, but the
+    directions it gives led back to the same basin. This is the clearest result of E11, because it holds on B and
+    on C.
+  * **Between the two blind methods, E11 does not pick a clear winner.**
+    * "starts" has the higher mean (+3.0% vs +1.4% for "perturb"), but that mean comes almost entirely from C
+      (+5.4% vs +1.9%).
+    * On B the order is reversed (perturb +0.97%, starts +0.70%), and neither difference is significant: 3
+      instances better and 3 worse, 12/1/11 points.
+    * The C advantage rests on 3 instances of one type, so it is not a basis for a general rule. It shows that on
+      *C-like* instances different starts reach very different minima. Whether the hidden instances, 4 of which
+      mix types, behave more like B or like C is unknown.
+  * **Decision rule:** no escape strategy qualifies to replace "starts". That is a statement about the escapes, not
+    proof that "starts" is the best possible use of the time.
+  * **What this means for D17:** it is consistent with D17 on a second machine (E10 on the M4, E11 on the
+    Windows laptop), but it does not *confirm* "starts" over "perturb" in general. A hybrid (some restarts, some
+    kicks) and a check on held-out instances that were never used for these choices should come before D17 is
+    finalized (see the overfitting principle in §4).
+  * **The idle time is machine-dependent.** On this laptop the short run and D never have any; on the M4 they had
+    some (E10). An after-convergence stage must therefore be triggered by time left (as D17 is), never assumed.
+* **Caveats:**
+  * 6 instances (2 types) with idle time, 4 seeds each, one machine.
+  * Gains are measured from frozen points, so the main-stage noise is removed, but the instance-to-instance
+    variation is not.
+  * The kick size σ = 1 comes from a single E10 pilot.
+  * The rank-2 escape was tested in one form (one lift per eigenvector, ≤ 0.8 s of rank-2 descent). A longer or
+    higher-rank version was not tested.
+* **What could still be tried (not planned):** a longer rank-2 descent before rounding, or a higher rank (the full
+  staircase), so that the relaxed point moves far enough to round into a different basin. The cost per attempt is
+  already ~2 s against ~7 s of idle time, so the outlook is poor.
+
 ## 4. Current state (update this section when it changes)
+* **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
+  instances (5 per type and 4 that mix types), not from our 12.
+  * Choose methods and parameters by mechanisms that hold for any instance (time left, N, J, spectrum, measured
+    speed), never by `param.kind`.
+  * Prefer simple, robust defaults judged by mean *and* worst-case regret across instances.
+  * Do not specialize to one type when the win is within noise.
+  * Fix the decision rule before an experiment.
+  * Report what a result does **not** show. For example, E11's advantage of "starts" over "perturb" comes from the 3
+    C instances, so it is not a general result.
+  * Before a default is final, confirm it on held-out instances that were never used for tuning. Proposal:
+    synthetic instances generated with `problem.Instance(arrays, meta)` from sampled source parameters, including
+    mixed types.
 * **Best solver so far:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
   variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
