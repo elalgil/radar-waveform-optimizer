@@ -388,6 +388,8 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E8 | Should the 5 s and 20 s runs use different (start × main algorithm × start budget)? 16 combinations, B_1/C_1/D_1, 2 repeats | done | `code/experiments/e8_run_length.py` (run / report / selftest), `code/results/e8_run_length.{json,log}`, `e8_run_length_report.md` |
 | E9 | O6 diagnosis: why L-BFGS stops early on N = 2048, and does complex128 continue? B_1/C_1, 2 seeds | done | `code/experiments/o6_diagnose.py`, `code/results/o6_diagnose.{json,log}` |
 | E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
+| V4 | Is the stuck point a true trap, and where are the escape directions? λ_min(S), S = A − Diag(y), at a converged L-BFGS point; B_1/C_1/D_1 | done | `code/experiments/probe_escape_certificate.py`, `code/results/probe_escape_certificate.log`, `docs/local_minima_research.md` §3 |
+| E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | **designed, not implemented** | `docs/local_minima_research.md` §5 |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -975,6 +977,26 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     spread up to 20%; σ chosen from a single pilot; the D_3 short run is +1.1% worse with "starts" (within its
     0.9% spread × noise of the other configurations, but not explained).
   * → proposed D17 (not applied).
+
+### V4. Escape certificate at the stuck point (2026-11-20, elalgil)
+* **Question:** the team asked for a way to *escape* the local minimum instead of restarting (E10's winner). Is the
+  point where L-BFGS stops a true trap, and does the theory give an escape direction?
+* **Setup:** `experiments/probe_escape_certificate.py` on B_1, C_1 and D_1.
+  * Spectral start, then L-BFGS + complex128 continuation until it stalls (‖∇f‖ 3e-10 to 3e-7).
+  * Then the 5 lowest eigenpairs of S = A − Diag(y), with y_n = Re(conj(x_n)(Ax)_n), by dense eigh (offline).
+  * Theory: Boumal 2015 (arXiv 1506.00575), Thm 3.3 / Cor. 3.10. The complex form is derived in
+    `docs/local_minima_research.md`.
+* **Result:**
+  * λ_min(S) = −0.0548 (B_1), −0.0591 (C_1) and −0.0477 (D_1), and the 5 lowest eigenvalues are all negative.
+  * The certified lower bound Σy/N + λ_min(S) is negative (−0.036 to −0.048), so it is useless as a gap
+    measure.
+  * The escape eigenvector puts 65% of its energy in 10% of the samples, on all three instances.
+* **Conclusion:**
+  * The stuck point is provably not global, and the rank-2 relaxation has strict-descent directions out of it,
+    localized in time. No small rank-1 move escapes, which explains why random kicks need σ ≈ 1 rad and why
+    restarts beat them (E10).
+  * This motivates two directed escapes: the rank-2 lift (the "Riemannian staircase" step) and a kick guided by
+    the certificate eigenvector. E11 is designed in `docs/local_minima_research.md` §5 and not implemented.
 
 ## 4. Current state (update this section when it changes)
 * **Best solver so far:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
