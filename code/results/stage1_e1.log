@@ -98,3 +98,11 @@
   sdr_r16_1.3s           f_start=0.33355  t=1.57s  chosen=g25  bm=0.17786 (6 it)
   sdr_r8_5.4s            f_start=0.22393  t=5.52s  chosen=g29  bm=0.05432 (20 it)
 --- D_2.npz: N=4096 K=8192 J=0 (load 91 s)
+  f_chirp                0.99335
+  spectral_lobpcg_0.4s   f_start=0.28250  t=1.41s  chosen=v1
+  spectral_lobpcg_1.3s   f_start=0.26469  t=1.83s  chosen=v4
+  sdr_r2_1.3s            f_start=0.22866  t=1.68s  chosen=g13  bm=0.14597 (7 it)
+  sdr_r4_1.3s            f_start=0.25860  t=1.49s  chosen=g9  bm=0.12539 (7 it)
+  sdr_r8_1.3s            f_start=0.26627  t=1.44s  chosen=g15  bm=0.11988 (7 it)
+  sdr_r16_1.3s           f_start=0.42477  t=1.60s  chosen=g26  bm=0.30195 (5 it)
+  sdr_r8_5.4s            f_start=0.22947  t=5.17s  chosen=g15  bm=0.06954 (15 it)
