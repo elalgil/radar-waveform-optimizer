@@ -47,6 +47,10 @@ SOLVERS = {                      # name -> "module:function"
     "v01_cd_lbfgs": "model_v0_1.pipeline:run_v01_cd_lbfgs",
     "v01_summary": "model_v0_1.pipeline:run_v01_summary",
     "v01_lbfgs_spec": "model_v0_1.pipeline:run_v01_lbfgs_spec",      # v0.1 default (D15)
+    # time-dependent workflows (D16): dispatch by max_time, or force one workflow
+    "v01_timed": "model_v0_1.workflows:run_by_time",
+    "v01_short": "model_v0_1.workflows:run_short",
+    "v01_long": "model_v0_1.workflows:run_long",
 }
 
 

@@ -324,6 +324,30 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   0.01432 short and 0.01320 long. The B_1 long run returned at 11.7 s (O6).
 * **Status:** active.
 
+### D16. Separate short and long workflows, chosen by max_time (2026-11-20, elalgil)
+* **Decision:** `code/model_v0_1/workflows.py`.
+  * `run_short` and `run_long`, dispatched by `run_by_time`: max_time ≤ 10 s → short, otherwise long.
+  * Grading wrapper `solver_v01_timed.py`; bench keys `v01_timed`, `v01_short` and `v01_long` (the last two force
+    a workflow at any max_time).
+  * Both main stages are the D15 combination (spectral + L-BFGS, init_frac 0.35).
+  * The long workflow has an after-convergence slot (`LONG_AFTER`, empty for now) that runs on the same deadline.
+  * Every run reports `t_unused`, the idle time O6 is about.
+* **Why:**
+  * The two runs are now developed separately. The short run is iteration-limited (D3), so its work is about
+    faster convergence. The long run has idle time after convergence (O6, E9), so its work is about using that
+    time.
+  * Using max_time is allowed: the grader passes it (radar_package/README.md). E8 showed that the *choice of
+    start and algorithm* does not need to depend on max_time. D16 separates the *stages after convergence*.
+* **Check** (`results/v01_timed_grader_check.log`, official grader): all `ok`. A_1 −3.650098 in both runs.
+  * B_1 short: 0.01344 at 3.59 s.
+  * **B_1 long: 0.01365 at 6.82 s**, i.e. 11 s unused, and *worse* than the short run. The larger LOBPCG
+    budget gave a different start and a different local minimum.
+
+  This is direct evidence that the idle long-run time should go to finding better local minima (E9: seeds end
+  up to 2.1% apart).
+* **Status:** active. Both workflows are identical until an after-convergence stage wins an experiment (§4,
+  Next).
+
 ---
 
 ## 3. Experiment log

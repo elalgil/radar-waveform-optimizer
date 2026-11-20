@@ -14,6 +14,13 @@ correctness (V3).
 * **Known issue O6:** in the long run on N = 2048, L-BFGS stops early (at 8.7–12.1 s of 18 s) and leaves time
   unused.
 
+**Time-dependent workflows** (`workflows.py`, D16):
+* `run_by_time` picks the short workflow for max_time ≤ 10 s and the long one otherwise. Grading wrapper:
+  `solver_v01_timed.py`.
+* Both are spectral + L-BFGS for now.
+* The long workflow has an after-convergence slot, `LONG_AFTER`, for using the time L-BFGS leaves idle.
+* Every run reports `info["t_unused"]`.
+
 ## What comes from where
 
 | research summary | here | notes |
