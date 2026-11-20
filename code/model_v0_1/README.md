@@ -4,10 +4,15 @@ This folder implements the algorithms proposed in `docs/radar_waveform_research_
 top of stage 1 (`improved_baseline/`). It is version 0.1: everything is implemented and checked for
 correctness (V3).
 
-**Default: `v01_lbfgs`, the portfolio of starts + L-BFGS** (`pipeline.DEFAULT_CONFIG`, wrapper
-`solver_v01_lbfgs.py`; decision D14, benchmark E7). On B_1, C_1 and D_1 it gains 17–48% over the GD baseline and
-4–47% over stage 1. It is best on 4 of 6 rows and within ~1% on the other 2. The summary's §7 pipeline ties with
-it on B and C, but loses by 22% on D_1 short, because its Gershgorin-MM exploration uses 60% of the time.
+**Default: `v01_lbfgs_spec`, the spectral start + L-BFGS, init_frac 0.35** (`pipeline.DEFAULT_CONFIG`, wrapper
+`solver_v01_lbfgs_spec.py`; decision D15, experiment E8).
+* E8 compared 16 start × algorithm × budget combinations in both run lengths. This one is best in **both** the
+  5 s and the 20 s run, so the solver does not branch on max_time.
+* The previous default (D14, E7: the portfolio of starts + L-BFGS, `v01_lbfgs`) gained 17–48% over the GD
+  baseline and 4–47% over stage 1. The spectral-only variant is ~1.5% better on average and simpler.
+* The summary's §7 pipeline loses by 22% on D_1 short, because its Gershgorin-MM exploration uses 60% of the time.
+* **Known issue O6:** in the long run on N = 2048, L-BFGS stops early (at 8.7–12.1 s of 18 s) and leaves time
+  unused.
 
 ## What comes from where
 

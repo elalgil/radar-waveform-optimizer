@@ -128,12 +128,16 @@ CONFIGS = {
     # The research summary, section 7: explore with Gershgorin MM from each start (60% of the budget), then
     # L-BFGS. Starts: chirp, eigenvector, tone, plus the quiet path only when N <= 1024 (as written there).
     "v01_summary": dict(local="lbfgs", explore="gmm", explore_top=4, explore_frac=0.6),
+    # Spectral start only + L-BFGS: the winner of both run lengths in E8 (D15).
+    "v01_lbfgs_spec": dict(local="lbfgs", inits=("spectral",)),
 }
 
-# The v0.1 default (work_process.md D14, from benchmark E7): the full portfolio + L-BFGS. It was best on 4 of 6
-# (instance, run) rows of B_1/C_1/D_1, within ~1% of the best on the other 2, and 22% better than v01_summary on
-# D_1 short. Wrapper: solver_v01_lbfgs.py.
-DEFAULT_CONFIG = "v01_lbfgs"
+# The v0.1 default.
+#   D14 (E7): the full portfolio + L-BFGS ("v01_lbfgs").
+#   D15 (E8, 16 combinations x both run lengths): the spectral start alone + L-BFGS is best in *both* the 5 s and
+#   the 20 s run (mean regret 2.4% / 0.9%, vs 4.0% / 2.5% for the portfolio), so the solver does not branch on
+#   max_time. Wrapper: solver_v01_lbfgs_spec.py.
+DEFAULT_CONFIG = "v01_lbfgs_spec"
 
 
 def run_config(param, max_time, name, **overrides):

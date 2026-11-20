@@ -1,0 +1,5 @@
+instance   run   status     time        objective  memory
+A_1.npz    short ok         0.02     -3.650097746    68MB
+A_1.npz    long  ok         0.02     -3.650097746    68MB
+B_1.npz    short ok         3.81    0.01432067267   393MB
+B_1.npz    long  ok        11.71    0.01320022381   393MB

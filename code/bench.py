@@ -46,6 +46,7 @@ SOLVERS = {                      # name -> "module:function"
     "v01_gmm": "model_v0_1.pipeline:run_v01_gmm",
     "v01_cd_lbfgs": "model_v0_1.pipeline:run_v01_cd_lbfgs",
     "v01_summary": "model_v0_1.pipeline:run_v01_summary",
+    "v01_lbfgs_spec": "model_v0_1.pipeline:run_v01_lbfgs_spec",      # v0.1 default (D15)
 }
 
 

@@ -1,0 +1,195 @@
+--- B_1.npz: N=2048 (load 6 s)
+  rep0 short gd|chirp|0.35          f=0.019891 t= 4.50s health=   502 start=x0
+  rep0 short gd|spectral|0.35       f=0.016531 t= 4.50s health=   502 start=spectral(mix4)
+  rep0 short lbfgs|chirp|0.35       f=0.013797 t= 4.50s health=  1686 start=x0
+  rep0 short lbfgs|spectral|0.35    f=0.013845 t= 4.51s health=  1118 start=spectral(mix5)
+  rep0 short lbfgs|tone|0.35        f=0.014380 t= 4.02s health=  1386 start=tone3
+  rep0 short lbfgs|path|0.35        f=0.014243 t= 4.50s health=  1424 start=path_s0.01
+  rep0 short lbfgs|portfolio|0.35   f=0.014460 t= 4.50s health=  1061 start=path_s0.1
+  rep0 short cd|chirp|0.35          f=0.017142 t= 4.50s health=   471 start=x0
+  rep0 short cd|spectral|0.35       f=0.014965 t= 4.49s health=   367 start=spectral(mix4)
+  rep0 short cd|tone|0.35           f=0.017168 t= 4.50s health=   510 start=tone3
+  rep0 short cd|path|0.35           f=0.017273 t= 4.50s health=   468 start=path_s0.01
+  rep0 short cd|portfolio|0.35      f=0.018490 t= 4.50s health=   307 start=path_s0.1
+  rep0 short cd_lbfgs|spectral|0.35 f=0.014276 t= 4.50s health=   347 start=spectral(v4)
+  rep0 short cd_lbfgs|portfolio|0.35 f=0.014932 t= 4.50s health=   386 start=path_s0.1
+  rep0 short lbfgs|spectral|0.15    f=0.014020 t= 4.51s health=  1473 start=spectral(mix4)
+  rep0 short lbfgs|portfolio|0.15   f=0.014278 t= 4.50s health=  1392 start=path_s0.1
+  rep0 long  gd|chirp|0.35          f=0.016519 t=18.01s health=   502 start=x0
+  rep0 long  gd|spectral|0.35       f=0.015205 t=18.01s health=   502 start=spectral(v4)
+  rep0 long  lbfgs|chirp|0.35       f=0.013511 t= 6.74s health=  2424 start=x0
+  rep0 long  lbfgs|spectral|0.35    f=0.013200 t=12.12s health=  2489 start=spectral(v4)
+  rep0 long  lbfgs|tone|0.35        f=0.014380 t= 3.97s health=  1386 start=tone3
+  rep0 long  lbfgs|path|0.35        f=0.013738 t= 6.85s health=  2941 start=path_s0.01
+  rep0 long  lbfgs|portfolio|0.35   f=0.013738 t=13.58s health=  2941 start=path_s0.1
+  rep0 long  cd|chirp|0.35          f=0.015347 t=17.99s health=  1726 start=x0
+  rep0 long  cd|spectral|0.35       f=0.014535 t=18.00s health=  1139 start=spectral(v4)
+  rep0 long  cd|tone|0.35           f=0.015335 t=18.00s health=  1646 start=tone3
+  rep0 long  cd|path|0.35           f=0.015333 t=17.99s health=  1645 start=path_s0.01
+  rep0 long  cd|portfolio|0.35      f=0.015745 t=17.99s health=  1062 start=path_s0.1
+  rep0 long  cd_lbfgs|spectral|0.35 f=0.013691 t=17.64s health=  1235 start=spectral(v4)
+  rep0 long  cd_lbfgs|portfolio|0.35 f=0.014139 t=18.03s health=  1327 start=path_s0.1
+  rep0 long  lbfgs|spectral|0.15    f=0.013287 t= 6.30s health=  1495 start=spectral(mix4)
+  rep0 long  lbfgs|portfolio|0.15   f=0.013738 t= 9.97s health=  2941 start=path_s0.1
+  rep1 short lbfgs|portfolio|0.15   f=0.014276 t= 4.51s health=  1394 start=path_s0.1
+  rep1 short lbfgs|spectral|0.15    f=0.013806 t= 4.50s health=  1524 start=spectral(mix7)
+  rep1 short cd_lbfgs|portfolio|0.35 f=0.014836 t= 4.50s health=   390 start=path_s0.1
+  rep1 short cd_lbfgs|spectral|0.35 f=0.013991 t= 4.50s health=   394 start=spectral(v3)
+  rep1 short cd|portfolio|0.35      f=0.018639 t= 4.50s health=   284 start=path_s0.1
+  rep1 short cd|path|0.35           f=0.017928 t= 4.50s health=   385 start=path_s0.01
+  rep1 short cd|tone|0.35           f=0.017795 t= 4.49s health=   386 start=tone3
+  rep1 short cd|spectral|0.35       f=0.016255 t= 4.50s health=   265 start=spectral(mix2)
+  rep1 short cd|chirp|0.35          f=0.017515 t= 4.50s health=   409 start=x0
+  rep1 short lbfgs|portfolio|0.35   f=0.014320 t= 4.50s health=  1226 start=path_s0.1
+  rep1 short lbfgs|path|0.35        f=0.014134 t= 4.50s health=  1626 start=path_s0.01
+  rep1 short lbfgs|tone|0.35        f=0.014380 t= 3.98s health=  1386 start=tone3
+  rep1 short lbfgs|spectral|0.35    f=0.013906 t= 4.50s health=  1103 start=spectral(mix4)
+  rep1 short lbfgs|chirp|0.35       f=0.013839 t= 4.51s health=  1594 start=x0
+  rep1 short gd|spectral|0.35       f=0.017743 t= 4.51s health=   502 start=spectral(mix1)
+  rep1 short gd|chirp|0.35          f=0.020969 t= 4.51s health=   502 start=x0
+  rep1 long  lbfgs|portfolio|0.15   f=0.013738 t=10.46s health=  2941 start=path_s0.1
+  rep1 long  lbfgs|spectral|0.15    f=0.013151 t= 5.94s health=  1336 start=spectral(mix8)
+  rep1 long  cd_lbfgs|portfolio|0.35 f=0.014165 t=18.01s health=  1366 start=path_s0.1
+  rep1 long  cd_lbfgs|spectral|0.35 f=0.013592 t=17.54s health=  1296 start=spectral(mix1)
+  rep1 long  cd|portfolio|0.35      f=0.015550 t=18.00s health=  1174 start=path_s0.1
+  rep1 long  cd|path|0.35           f=0.015347 t=17.99s health=  1598 start=path_s0.01
+  rep1 long  cd|tone|0.35           f=0.015354 t=17.99s health=  1588 start=tone3
+  rep1 long  cd|spectral|0.35       f=0.014411 t=18.00s health=  1081 start=spectral(mix1)
+  rep1 long  cd|chirp|0.35          f=0.015595 t=18.00s health=  1493 start=x0
+  rep1 long  lbfgs|portfolio|0.35   f=0.013738 t=13.20s health=  2941 start=path_s0.1
+  rep1 long  lbfgs|path|0.35        f=0.013738 t= 8.03s health=  2941 start=path_s0.01
+  rep1 long  lbfgs|tone|0.35        f=0.014380 t= 3.58s health=  1386 start=tone3
+  rep1 long  lbfgs|spectral|0.35    f=0.013472 t= 9.17s health=  1612 start=spectral(v3)
+  rep1 long  lbfgs|chirp|0.35       f=0.013511 t= 6.12s health=  2424 start=x0
+  rep1 long  gd|spectral|0.35       f=0.014747 t=18.01s health=   502 start=spectral(v3)
+  rep1 long  gd|chirp|0.35          f=0.016510 t=18.01s health=   502 start=x0
+--- C_1.npz: N=2048 (load 6 s)
+  rep0 short gd|chirp|0.35          f=0.021121 t= 4.50s health=   502 start=x0
+  rep0 short gd|spectral|0.35       f=0.017266 t= 4.51s health=   502 start=spectral(mix4)
+  rep0 short lbfgs|chirp|0.35       f=0.014818 t= 4.50s health=  1488 start=x0
+  rep0 short lbfgs|spectral|0.35    f=0.013526 t= 4.50s health=  1101 start=spectral(mix5)
+  rep0 short lbfgs|tone|0.35        f=0.015285 t= 3.83s health=  1326 start=tone1
+  rep0 short lbfgs|path|0.35        f=0.014681 t= 4.50s health=  1486 start=path_s0.01
+  rep0 short lbfgs|portfolio|0.35   f=0.013513 t= 4.50s health=  1096 start=spectral(mix5)
+  rep0 short cd|chirp|0.35          f=0.019008 t= 4.50s health=   368 start=x0
+  rep0 short cd|spectral|0.35       f=0.015934 t= 4.49s health=   258 start=spectral(mix4)
+  rep0 short cd|tone|0.35           f=0.017777 t= 4.49s health=   359 start=tone1
+  rep0 short cd|path|0.35           f=0.018124 t= 4.49s health=   354 start=path_s0.01
+  rep0 short cd|portfolio|0.35      f=0.018904 t= 4.50s health=   254 start=path_s0.1
+  rep0 short cd_lbfgs|spectral|0.35 f=0.015147 t= 4.50s health=   343 start=spectral(mix6)
+  rep0 short cd_lbfgs|portfolio|0.35 f=0.015208 t= 4.50s health=   368 start=spectral(mix1)
+  rep0 short lbfgs|spectral|0.15    f=0.014541 t= 4.50s health=  1430 start=spectral(mix6)
+  rep0 short lbfgs|portfolio|0.15   f=0.014681 t= 4.50s health=  1504 start=path_s0.1
+  rep0 long  gd|chirp|0.35          f=0.017572 t=18.01s health=   502 start=x0
+  rep0 long  gd|spectral|0.35       f=0.013344 t=18.01s health=   502 start=spectral(mix3)
+  rep0 long  lbfgs|chirp|0.35       f=0.014361 t= 6.00s health=  2326 start=x0
+  rep0 long  lbfgs|spectral|0.35    f=0.012020 t= 8.70s health=  1287 start=spectral(mix7)
+  rep0 long  lbfgs|tone|0.35        f=0.015285 t= 3.79s health=  1326 start=tone1
+  rep0 long  lbfgs|path|0.35        f=0.014681 t= 4.93s health=  1685 start=path_s0.01
+  rep0 long  lbfgs|portfolio|0.35   f=0.012020 t= 8.87s health=  1287 start=spectral(mix7)
+  rep0 long  cd|chirp|0.35          f=0.015956 t=17.99s health=  1498 start=x0
+  rep0 long  cd|spectral|0.35       f=0.012975 t=17.99s health=  1095 start=spectral(mix7)
+  rep0 long  cd|tone|0.35           f=0.015771 t=17.99s health=  1674 start=tone1
+  rep0 long  cd|path|0.35           f=0.015989 t=18.00s health=  1630 start=path_s0.01
+  rep0 long  cd|portfolio|0.35      f=0.012905 t=17.99s health=  1194 start=spectral(mix7)
+  rep0 long  cd_lbfgs|spectral|0.35 f=0.012216 t=17.62s health=  1247 start=spectral(mix7)
+  rep0 long  cd_lbfgs|portfolio|0.35 f=0.012209 t=18.00s health=  1354 start=spectral(mix7)
+  rep0 long  lbfgs|spectral|0.15    f=0.011293 t= 6.20s health=  1368 start=spectral(mix4)
+  rep0 long  lbfgs|portfolio|0.15   f=0.012628 t= 7.56s health=  1905 start=spectral(mix3)
+  rep1 short lbfgs|portfolio|0.15   f=0.014681 t= 4.51s health=  1396 start=path_s0.1
+  rep1 short lbfgs|spectral|0.15    f=0.015215 t= 4.26s health=  1275 start=spectral(mix4)
+  rep1 short cd_lbfgs|portfolio|0.35 f=0.015163 t= 4.50s health=   361 start=spectral(v4)
+  rep1 short cd_lbfgs|spectral|0.35 f=0.014327 t= 4.50s health=   386 start=spectral(mix8)
+  rep1 short cd|portfolio|0.35      f=0.016870 t= 4.50s health=   301 start=spectral(v4)
+  rep1 short cd|path|0.35           f=0.018025 t= 4.50s health=   378 start=path_s0.01
+  rep1 short cd|tone|0.35           f=0.017368 t= 4.50s health=   423 start=tone1
+  rep1 short cd|spectral|0.35       f=0.016209 t= 4.49s health=   297 start=spectral(mix8)
+  rep1 short cd|chirp|0.35          f=0.018804 t= 4.49s health=   411 start=x0
+  rep1 short lbfgs|portfolio|0.35   f=0.014517 t= 4.50s health=  1267 start=spectral(v4)
+  rep1 short lbfgs|path|0.35        f=0.014681 t= 4.41s health=  1685 start=path_s0.01
+  rep1 short lbfgs|tone|0.35        f=0.015285 t= 3.30s health=  1326 start=tone1
+  rep1 short lbfgs|spectral|0.35    f=0.013591 t= 4.50s health=  1202 start=spectral(mix8)
+  rep1 short lbfgs|chirp|0.35       f=0.014370 t= 4.50s health=  1823 start=x0
+  rep1 short gd|spectral|0.35       f=0.018243 t= 4.50s health=   502 start=spectral(v4)
+  rep1 short gd|chirp|0.35          f=0.020564 t= 4.51s health=   502 start=x0
+  rep1 long  lbfgs|portfolio|0.15   f=0.011307 t= 5.90s health=  1362 start=spectral(mix1)
+  rep1 long  lbfgs|spectral|0.15    f=0.013171 t= 6.34s health=  1478 start=spectral(v3)
+  rep1 long  cd_lbfgs|portfolio|0.35 f=0.012245 t=17.32s health=  1186 start=spectral(mix5)
+  rep1 long  cd_lbfgs|spectral|0.35 f=0.012245 t=17.10s health=  1062 start=spectral(mix5)
+  rep1 long  cd|portfolio|0.35      f=0.013150 t=18.00s health=  1071 start=spectral(mix5)
+  rep1 long  cd|path|0.35           f=0.015980 t=17.99s health=  1665 start=path_s0.01
+  rep1 long  cd|tone|0.35           f=0.015766 t=17.99s health=  1696 start=tone1
+  rep1 long  cd|spectral|0.35       f=0.012932 t=18.00s health=  1176 start=spectral(mix6)
+  rep1 long  cd|chirp|0.35          f=0.015875 t=17.99s health=  1533 start=x0
+  rep1 long  lbfgs|portfolio|0.35   f=0.012347 t= 8.86s health=  1280 start=spectral(mix5)
+  rep1 long  lbfgs|path|0.35        f=0.014681 t= 4.93s health=  1685 start=path_s0.01
+  rep1 long  lbfgs|tone|0.35        f=0.015285 t= 3.75s health=  1326 start=tone1
+  rep1 long  lbfgs|spectral|0.35    f=0.012347 t= 8.81s health=  1280 start=spectral(mix5)
+  rep1 long  lbfgs|chirp|0.35       f=0.014361 t= 6.55s health=  2326 start=x0
+  rep1 long  gd|spectral|0.35       f=0.013488 t=18.01s health=   502 start=spectral(mix5)
+  rep1 long  gd|chirp|0.35          f=0.017605 t=18.01s health=   502 start=x0
+--- D_1.npz: N=4096 (load 37 s)
+  rep0 short gd|chirp|0.35          f=0.027687 t= 4.54s health=   206 start=x0
+  rep0 short gd|spectral|0.35       f=0.024511 t= 4.53s health=   190 start=spectral(mix7)
+  rep0 short lbfgs|chirp|0.35       f=0.013994 t= 4.51s health=   394 start=x0
+  rep0 short lbfgs|spectral|0.35    f=0.014081 t= 4.51s health=   310 start=spectral(mix7)
+  rep0 short lbfgs|tone|0.35        f=0.013125 t= 4.51s health=   409 start=tone2
+  rep0 short lbfgs|path|0.35        f=0.013082 t= 4.51s health=   391 start=path_s0.1
+  rep0 short lbfgs|portfolio|0.35   f=0.013812 t= 4.51s health=   277 start=tone2
+  rep0 short cd|chirp|0.35          f=0.020535 t= 4.49s health=   116 start=x0
+  rep0 short cd|spectral|0.35       f=0.020734 t= 4.50s health=    75 start=spectral(v4)
+  rep0 short cd|tone|0.35           f=0.018600 t= 4.47s health=   106 start=tone2
+  rep0 short cd|path|0.35           f=0.019567 t= 4.47s health=    88 start=path_s0.1
+  rep0 short cd|portfolio|0.35      f=0.020843 t= 4.48s health=    59 start=tone2
+  rep0 short cd_lbfgs|spectral|0.35 f=0.016841 t= 4.52s health=    84 start=spectral(mix6)
+  rep0 short cd_lbfgs|portfolio|0.35 f=0.016133 t= 4.52s health=    87 start=tone2
+  rep0 short lbfgs|spectral|0.15    f=0.014088 t= 4.52s health=   354 start=spectral(v2)
+  rep0 short lbfgs|portfolio|0.15   f=0.013355 t= 4.52s health=   346 start=tone2
+  rep0 long  gd|chirp|0.35          f=0.018207 t=18.02s health=   502 start=x0
+  rep0 long  gd|spectral|0.35       f=0.015105 t=18.02s health=   502 start=spectral(mix5)
+  rep0 long  lbfgs|chirp|0.35       f=0.012245 t=18.01s health=  1616 start=x0
+  rep0 long  lbfgs|spectral|0.35    f=0.011968 t=18.01s health=  1106 start=spectral(mix3)
+  rep0 long  lbfgs|tone|0.35        f=0.012048 t=18.02s health=  1498 start=tone2
+  rep0 long  lbfgs|path|0.35        f=0.011976 t=18.02s health=  1438 start=path_s0.1
+  rep0 long  lbfgs|portfolio|0.35   f=0.012160 t=18.02s health=  1146 start=spectral(mix7)
+  rep0 long  cd|chirp|0.35          f=0.015720 t=18.00s health=   479 start=x0
+  rep0 long  cd|spectral|0.35       f=0.013793 t=17.97s health=   345 start=spectral(mix5)
+  rep0 long  cd|tone|0.35           f=0.015072 t=17.99s health=   450 start=tone2
+  rep0 long  cd|path|0.35           f=0.014517 t=18.00s health=   436 start=path_s0.1
+  rep0 long  cd|portfolio|0.35      f=0.014559 t=18.00s health=   312 start=spectral(mix5)
+  rep0 long  cd_lbfgs|spectral|0.35 f=0.012387 t=18.02s health=   371 start=spectral(mix5)
+  rep0 long  cd_lbfgs|portfolio|0.35 f=0.012777 t=18.02s health=   415 start=tone2
+  rep0 long  lbfgs|spectral|0.15    f=0.012063 t=18.01s health=  1715 start=spectral(mix7)
+  rep0 long  lbfgs|portfolio|0.15   f=0.011905 t=18.02s health=  1725 start=tone2
+  rep1 short lbfgs|portfolio|0.15   f=0.013175 t= 4.52s health=   396 start=tone2
+  rep1 short lbfgs|spectral|0.15    f=0.013320 t= 4.51s health=   442 start=spectral(v1)
+  rep1 short cd_lbfgs|portfolio|0.35 f=0.015646 t= 4.51s health=   105 start=tone2
+  rep1 short cd_lbfgs|spectral|0.35 f=0.015558 t= 4.51s health=   105 start=spectral(mix8)
+  rep1 short cd|portfolio|0.35      f=0.018737 t= 4.47s health=   102 start=tone2
+  rep1 short cd|path|0.35           f=0.017900 t= 4.50s health=   136 start=path_s0.1
+  rep1 short cd|tone|0.35           f=0.017476 t= 4.50s health=   144 start=tone2
+  rep1 short cd|spectral|0.35       f=0.019961 t= 4.48s health=   105 start=spectral(mix8)
+  rep1 short cd|chirp|0.35          f=0.019560 t= 4.48s health=   147 start=x0
+  rep1 short lbfgs|portfolio|0.35   f=0.013328 t= 4.52s health=   351 start=tone2
+  rep1 short lbfgs|path|0.35        f=0.012934 t= 4.51s health=   451 start=path_s0.1
+  rep1 short lbfgs|tone|0.35        f=0.012861 t= 4.52s health=   527 start=tone2
+  rep1 short lbfgs|spectral|0.35    f=0.013638 t= 4.52s health=   337 start=spectral(v1)
+  rep1 short lbfgs|chirp|0.35       f=0.013676 t= 4.51s health=   468 start=x0
+  rep1 short gd|spectral|0.35       f=0.023242 t= 4.51s health=   178 start=spectral(v1)
+  rep1 short gd|chirp|0.35          f=0.025326 t= 4.53s health=   268 start=x0
+  rep1 long  lbfgs|portfolio|0.15   f=0.011912 t=18.01s health=  1709 start=tone2
+  rep1 long  lbfgs|spectral|0.15    f=0.011865 t=18.02s health=  1626 start=spectral(mix6)
+  rep1 long  cd_lbfgs|portfolio|0.35 f=0.012734 t=18.01s health=   510 start=tone2
+  rep1 long  cd_lbfgs|spectral|0.35 f=0.012011 t=18.01s health=   413 start=spectral(mix6)
+  rep1 long  cd|portfolio|0.35      f=0.015216 t=18.00s health=   421 start=tone2
+  rep1 long  cd|path|0.35           f=0.013920 t=17.98s health=   591 start=path_s0.1
+  rep1 long  cd|tone|0.35           f=0.014597 t=18.00s health=   600 start=tone2
+  rep1 long  cd|spectral|0.35       f=0.013272 t=17.99s health=   422 start=spectral(mix6)
+  rep1 long  cd|chirp|0.35          f=0.015194 t=17.99s health=   592 start=x0
+  rep1 long  lbfgs|portfolio|0.35   f=0.012078 t=18.01s health=  1355 start=tone2
+  rep1 long  lbfgs|path|0.35        f=0.013098 t=491.18s health=   387 start=path_s0.1  LATE
+  rep1 long  lbfgs|tone|0.35        f=0.011884 t=18.02s health=  1878 start=tone2
+  rep1 long  lbfgs|spectral|0.35    f=0.011841 t=18.02s health=  1037 start=spectral(mix7)
+  rep1 long  lbfgs|chirp|0.35       f=0.012250 t=18.01s health=  1597 start=x0
+  rep1 long  gd|spectral|0.35       f=0.015252 t=18.03s health=   502 start=spectral(mix1)
+  rep1 long  gd|chirp|0.35          f=0.018057 t=18.05s health=   502 start=x0

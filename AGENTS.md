@@ -75,6 +75,9 @@ so the human can check that you read the history.
   to 80× (O1). Always use `init_spectral.lobpcg_timed`, which runs chunks and checks the clock between them
   (D10). It uses ≤ 0.93 of its budget, except that the first chunk always runs (~0.4 s on D).
 * Importing SciPy inside the timed window cost 0.9 s once. Import at module level.
+* **The laptop's standby ruins timings.** `time.perf_counter` keeps counting while the machine is in standby. One
+  E8 run "took" 491 s, and the E6b slowdowns were standby too (Windows power log, events 506/507). Disable sleep,
+  or keep the machine awake, for any experiment longer than a few minutes, and check for late rows.
 * `eigsh` for λ_max at its default tolerance costs 0.8–1.4 s on D. A 1% upper estimate (`baselines.lam_max_upper`,
   tol=1e-3) costs 0.22 s and is enough for a monotone MM step (D11).
 * `code/baselines.py` is shared by the baselines **and** the stage 1 solver. Changing it changes both (O5). Log such a change

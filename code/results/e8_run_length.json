@@ -1,0 +1,1556 @@
+{
+ "B_1.npz": {
+  "short": {
+   "gd|chirp|0.35": [
+    {
+     "f": 0.01989143429301221,
+     "time": 4.504517000052147,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.020968935593123673,
+     "time": 4.508324100053869,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "gd|spectral|0.35": [
+    {
+     "f": 0.01653145555061527,
+     "time": 4.503820299985819,
+     "health": 502,
+     "start": "spectral(mix4)",
+     "error": null
+    },
+    {
+     "f": 0.017743331979403483,
+     "time": 4.507108099991456,
+     "health": 502,
+     "start": "spectral(mix1)",
+     "error": null
+    }
+   ],
+   "lbfgs|chirp|0.35": [
+    {
+     "f": 0.013797068399229551,
+     "time": 4.503484399989247,
+     "health": 1686,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.013839030031281872,
+     "time": 4.5076111000962555,
+     "health": 1594,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.35": [
+    {
+     "f": 0.013845166464476298,
+     "time": 4.506568699958734,
+     "health": 1118,
+     "start": "spectral(mix5)",
+     "error": null
+    },
+    {
+     "f": 0.013905700506393302,
+     "time": 4.503843000042252,
+     "health": 1103,
+     "start": "spectral(mix4)",
+     "error": null
+    }
+   ],
+   "lbfgs|tone|0.35": [
+    {
+     "f": 0.014380333212920798,
+     "time": 4.017749099992216,
+     "health": 1386,
+     "start": "tone3",
+     "error": null
+    },
+    {
+     "f": 0.014380333212920798,
+     "time": 3.9786201999522746,
+     "health": 1386,
+     "start": "tone3",
+     "error": null
+    }
+   ],
+   "lbfgs|path|0.35": [
+    {
+     "f": 0.01424265580497611,
+     "time": 4.50456559995655,
+     "health": 1424,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.014134414642355108,
+     "time": 4.502953799907118,
+     "health": 1626,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.35": [
+    {
+     "f": 0.014459927823282051,
+     "time": 4.502519799978472,
+     "health": 1061,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.014320456273927949,
+     "time": 4.503411799902096,
+     "health": 1226,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "cd|chirp|0.35": [
+    {
+     "f": 0.01714151205938643,
+     "time": 4.502482799929567,
+     "health": 471,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.017514961152243706,
+     "time": 4.495745600084774,
+     "health": 409,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "cd|spectral|0.35": [
+    {
+     "f": 0.014965073237959755,
+     "time": 4.492563599953428,
+     "health": 367,
+     "start": "spectral(mix4)",
+     "error": null
+    },
+    {
+     "f": 0.01625488576981518,
+     "time": 4.497343600029126,
+     "health": 265,
+     "start": "spectral(mix2)",
+     "error": null
+    }
+   ],
+   "cd|tone|0.35": [
+    {
+     "f": 0.017168214573969238,
+     "time": 4.498522000038065,
+     "health": 510,
+     "start": "tone3",
+     "error": null
+    },
+    {
+     "f": 0.017794810501727848,
+     "time": 4.4912965999683365,
+     "health": 386,
+     "start": "tone3",
+     "error": null
+    }
+   ],
+   "cd|path|0.35": [
+    {
+     "f": 0.017273181487546713,
+     "time": 4.498524999944493,
+     "health": 468,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.017928474780993756,
+     "time": 4.495373899932019,
+     "health": 385,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "cd|portfolio|0.35": [
+    {
+     "f": 0.018490140723757903,
+     "time": 4.495808199979365,
+     "health": 307,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.018638734892094833,
+     "time": 4.496328299981542,
+     "health": 284,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|spectral|0.35": [
+    {
+     "f": 0.014275681533974467,
+     "time": 4.502536299987696,
+     "health": 347,
+     "start": "spectral(v4)",
+     "error": null
+    },
+    {
+     "f": 0.013990761077597145,
+     "time": 4.5037911999970675,
+     "health": 394,
+     "start": "spectral(v3)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|portfolio|0.35": [
+    {
+     "f": 0.014931783169089097,
+     "time": 4.503173799952492,
+     "health": 386,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.014836213286551013,
+     "time": 4.503186400048435,
+     "health": 390,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.15": [
+    {
+     "f": 0.014019790284095893,
+     "time": 4.505621199961752,
+     "health": 1473,
+     "start": "spectral(mix4)",
+     "error": null
+    },
+    {
+     "f": 0.013805735698374188,
+     "time": 4.503346900106408,
+     "health": 1524,
+     "start": "spectral(mix7)",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.15": [
+    {
+     "f": 0.014277727285640723,
+     "time": 4.503211600007489,
+     "health": 1392,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.014275514451349738,
+     "time": 4.507019700016826,
+     "health": 1394,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ]
+  },
+  "long": {
+   "gd|chirp|0.35": [
+    {
+     "f": 0.016519389310204996,
+     "time": 18.00784659991041,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.01651015791175218,
+     "time": 18.006959400023334,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "gd|spectral|0.35": [
+    {
+     "f": 0.015205071810604216,
+     "time": 18.00648139999248,
+     "health": 502,
+     "start": "spectral(v4)",
+     "error": null
+    },
+    {
+     "f": 0.014747047068620182,
+     "time": 18.00568210007623,
+     "health": 502,
+     "start": "spectral(v3)",
+     "error": null
+    }
+   ],
+   "lbfgs|chirp|0.35": [
+    {
+     "f": 0.0135107383824405,
+     "time": 6.738498700084165,
+     "health": 2424,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.0135107383824405,
+     "time": 6.123701399890706,
+     "health": 2424,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.35": [
+    {
+     "f": 0.01320022380614461,
+     "time": 12.123211900005117,
+     "health": 2489,
+     "start": "spectral(v4)",
+     "error": null
+    },
+    {
+     "f": 0.013471849584496463,
+     "time": 9.173131800023839,
+     "health": 1612,
+     "start": "spectral(v3)",
+     "error": null
+    }
+   ],
+   "lbfgs|tone|0.35": [
+    {
+     "f": 0.014380333212920798,
+     "time": 3.9700429999502376,
+     "health": 1386,
+     "start": "tone3",
+     "error": null
+    },
+    {
+     "f": 0.014380333212920798,
+     "time": 3.582520499941893,
+     "health": 1386,
+     "start": "tone3",
+     "error": null
+    }
+   ],
+   "lbfgs|path|0.35": [
+    {
+     "f": 0.013737829037782506,
+     "time": 6.849729600013234,
+     "health": 2941,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.013737829037782506,
+     "time": 8.025114399963059,
+     "health": 2941,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.35": [
+    {
+     "f": 0.013737829037782506,
+     "time": 13.583354200003669,
+     "health": 2941,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.013737829037782506,
+     "time": 13.201397800003178,
+     "health": 2941,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "cd|chirp|0.35": [
+    {
+     "f": 0.015347024401872373,
+     "time": 17.994596900069155,
+     "health": 1726,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.015594682811421222,
+     "time": 17.996073300018907,
+     "health": 1493,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "cd|spectral|0.35": [
+    {
+     "f": 0.01453458899666224,
+     "time": 17.999682000023313,
+     "health": 1139,
+     "start": "spectral(v4)",
+     "error": null
+    },
+    {
+     "f": 0.01441107066783105,
+     "time": 17.995242699980736,
+     "health": 1081,
+     "start": "spectral(mix1)",
+     "error": null
+    }
+   ],
+   "cd|tone|0.35": [
+    {
+     "f": 0.015334954298301395,
+     "time": 18.002834500046447,
+     "health": 1646,
+     "start": "tone3",
+     "error": null
+    },
+    {
+     "f": 0.01535420970110873,
+     "time": 17.994655100046657,
+     "health": 1588,
+     "start": "tone3",
+     "error": null
+    }
+   ],
+   "cd|path|0.35": [
+    {
+     "f": 0.015332632849023331,
+     "time": 17.990253600059077,
+     "health": 1645,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.015346935825640251,
+     "time": 17.989506599958986,
+     "health": 1598,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "cd|portfolio|0.35": [
+    {
+     "f": 0.01574510993332566,
+     "time": 17.99084970005788,
+     "health": 1062,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.015550490821944473,
+     "time": 17.998959799995646,
+     "health": 1174,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|spectral|0.35": [
+    {
+     "f": 0.013690834534107067,
+     "time": 17.6368625999894,
+     "health": 1235,
+     "start": "spectral(v4)",
+     "error": null
+    },
+    {
+     "f": 0.01359217790386055,
+     "time": 17.536621800041758,
+     "health": 1296,
+     "start": "spectral(mix1)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|portfolio|0.35": [
+    {
+     "f": 0.014138547612853103,
+     "time": 18.031070500030182,
+     "health": 1327,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.0141648476927255,
+     "time": 18.006890399963595,
+     "health": 1366,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.15": [
+    {
+     "f": 0.01328695995820701,
+     "time": 6.30256930005271,
+     "health": 1495,
+     "start": "spectral(mix4)",
+     "error": null
+    },
+    {
+     "f": 0.013150717955969522,
+     "time": 5.942133400007151,
+     "health": 1336,
+     "start": "spectral(mix8)",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.15": [
+    {
+     "f": 0.013737829037782506,
+     "time": 9.970775199937634,
+     "health": 2941,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.013737829037782506,
+     "time": 10.457742400001734,
+     "health": 2941,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ]
+  }
+ },
+ "C_1.npz": {
+  "short": {
+   "gd|chirp|0.35": [
+    {
+     "f": 0.021121435533820697,
+     "time": 4.504206800018437,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.02056358442438004,
+     "time": 4.506858799955808,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "gd|spectral|0.35": [
+    {
+     "f": 0.017266319546202842,
+     "time": 4.505615299916826,
+     "health": 502,
+     "start": "spectral(mix4)",
+     "error": null
+    },
+    {
+     "f": 0.01824345543849271,
+     "time": 4.504833200015128,
+     "health": 502,
+     "start": "spectral(v4)",
+     "error": null
+    }
+   ],
+   "lbfgs|chirp|0.35": [
+    {
+     "f": 0.014818297876801802,
+     "time": 4.5043374000815675,
+     "health": 1488,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.014370464006935577,
+     "time": 4.504422500031069,
+     "health": 1823,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.35": [
+    {
+     "f": 0.013526320363797388,
+     "time": 4.503450299962424,
+     "health": 1101,
+     "start": "spectral(mix5)",
+     "error": null
+    },
+    {
+     "f": 0.013590912605131986,
+     "time": 4.503299599979073,
+     "health": 1202,
+     "start": "spectral(mix8)",
+     "error": null
+    }
+   ],
+   "lbfgs|tone|0.35": [
+    {
+     "f": 0.015284645181819385,
+     "time": 3.8283266000216827,
+     "health": 1326,
+     "start": "tone1",
+     "error": null
+    },
+    {
+     "f": 0.015284645181819385,
+     "time": 3.3008677000179887,
+     "health": 1326,
+     "start": "tone1",
+     "error": null
+    }
+   ],
+   "lbfgs|path|0.35": [
+    {
+     "f": 0.014681347021972605,
+     "time": 4.5038860000204295,
+     "health": 1486,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.014681347021972605,
+     "time": 4.407951300032437,
+     "health": 1685,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.35": [
+    {
+     "f": 0.013513402483140896,
+     "time": 4.5048740999773145,
+     "health": 1096,
+     "start": "spectral(mix5)",
+     "error": null
+    },
+    {
+     "f": 0.014517165345641493,
+     "time": 4.50321479991544,
+     "health": 1267,
+     "start": "spectral(v4)",
+     "error": null
+    }
+   ],
+   "cd|chirp|0.35": [
+    {
+     "f": 0.019007923843313096,
+     "time": 4.4993413999909535,
+     "health": 368,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.018804017021838204,
+     "time": 4.491272000013851,
+     "health": 411,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "cd|spectral|0.35": [
+    {
+     "f": 0.015934221243679582,
+     "time": 4.486602200078778,
+     "health": 258,
+     "start": "spectral(mix4)",
+     "error": null
+    },
+    {
+     "f": 0.016208844927030036,
+     "time": 4.487642099964432,
+     "health": 297,
+     "start": "spectral(mix8)",
+     "error": null
+    }
+   ],
+   "cd|tone|0.35": [
+    {
+     "f": 0.0177772766431491,
+     "time": 4.48877789999824,
+     "health": 359,
+     "start": "tone1",
+     "error": null
+    },
+    {
+     "f": 0.01736802559379199,
+     "time": 4.502421100041829,
+     "health": 423,
+     "start": "tone1",
+     "error": null
+    }
+   ],
+   "cd|path|0.35": [
+    {
+     "f": 0.018123689287469547,
+     "time": 4.488903700024821,
+     "health": 354,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.018024991230644785,
+     "time": 4.499604400014505,
+     "health": 378,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "cd|portfolio|0.35": [
+    {
+     "f": 0.01890391114998003,
+     "time": 4.49759470007848,
+     "health": 254,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.016869692641229513,
+     "time": 4.4971745000220835,
+     "health": 301,
+     "start": "spectral(v4)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|spectral|0.35": [
+    {
+     "f": 0.015146877358580314,
+     "time": 4.504562700050883,
+     "health": 343,
+     "start": "spectral(mix6)",
+     "error": null
+    },
+    {
+     "f": 0.014327201095278541,
+     "time": 4.502951200003736,
+     "health": 386,
+     "start": "spectral(mix8)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|portfolio|0.35": [
+    {
+     "f": 0.015208425209752274,
+     "time": 4.502897899947129,
+     "health": 368,
+     "start": "spectral(mix1)",
+     "error": null
+    },
+    {
+     "f": 0.015162875321008695,
+     "time": 4.504874399979599,
+     "health": 361,
+     "start": "spectral(v4)",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.15": [
+    {
+     "f": 0.014540742072217588,
+     "time": 4.504650500020944,
+     "health": 1430,
+     "start": "spectral(mix6)",
+     "error": null
+    },
+    {
+     "f": 0.015215408743367551,
+     "time": 4.257336399983615,
+     "health": 1275,
+     "start": "spectral(mix4)",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.15": [
+    {
+     "f": 0.014681347021972605,
+     "time": 4.503486300003715,
+     "health": 1504,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.014681347021972605,
+     "time": 4.505486499983817,
+     "health": 1396,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ]
+  },
+  "long": {
+   "gd|chirp|0.35": [
+    {
+     "f": 0.017572000214856526,
+     "time": 18.007619100040756,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.01760461772275873,
+     "time": 18.005877900053747,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "gd|spectral|0.35": [
+    {
+     "f": 0.013343629844214036,
+     "time": 18.00749879993964,
+     "health": 502,
+     "start": "spectral(mix3)",
+     "error": null
+    },
+    {
+     "f": 0.013487607005518064,
+     "time": 18.006594700040296,
+     "health": 502,
+     "start": "spectral(mix5)",
+     "error": null
+    }
+   ],
+   "lbfgs|chirp|0.35": [
+    {
+     "f": 0.014360966547567638,
+     "time": 6.002078699995764,
+     "health": 2326,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.014360966547567638,
+     "time": 6.547159299952909,
+     "health": 2326,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.35": [
+    {
+     "f": 0.012020469850800727,
+     "time": 8.702635900001042,
+     "health": 1287,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.012347115786313752,
+     "time": 8.812678199959919,
+     "health": 1280,
+     "start": "spectral(mix5)",
+     "error": null
+    }
+   ],
+   "lbfgs|tone|0.35": [
+    {
+     "f": 0.015284645181819385,
+     "time": 3.79080790001899,
+     "health": 1326,
+     "start": "tone1",
+     "error": null
+    },
+    {
+     "f": 0.015284645181819385,
+     "time": 3.752542500034906,
+     "health": 1326,
+     "start": "tone1",
+     "error": null
+    }
+   ],
+   "lbfgs|path|0.35": [
+    {
+     "f": 0.014681347021972605,
+     "time": 4.928208299912512,
+     "health": 1685,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.014681347021972605,
+     "time": 4.928938500001095,
+     "health": 1685,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.35": [
+    {
+     "f": 0.012020469850800727,
+     "time": 8.867252100026235,
+     "health": 1287,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.012347115786313752,
+     "time": 8.85870340000838,
+     "health": 1280,
+     "start": "spectral(mix5)",
+     "error": null
+    }
+   ],
+   "cd|chirp|0.35": [
+    {
+     "f": 0.015955979421115426,
+     "time": 17.994915100047365,
+     "health": 1498,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.015875489585560953,
+     "time": 17.99084640003275,
+     "health": 1533,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "cd|spectral|0.35": [
+    {
+     "f": 0.012974723388970513,
+     "time": 17.99086260003969,
+     "health": 1095,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.012932462471315702,
+     "time": 17.99673590005841,
+     "health": 1176,
+     "start": "spectral(mix6)",
+     "error": null
+    }
+   ],
+   "cd|tone|0.35": [
+    {
+     "f": 0.01577103898149714,
+     "time": 17.994919599965215,
+     "health": 1674,
+     "start": "tone1",
+     "error": null
+    },
+    {
+     "f": 0.015765881916573913,
+     "time": 17.994364599930122,
+     "health": 1696,
+     "start": "tone1",
+     "error": null
+    }
+   ],
+   "cd|path|0.35": [
+    {
+     "f": 0.015988670261263244,
+     "time": 17.99897910002619,
+     "health": 1630,
+     "start": "path_s0.01",
+     "error": null
+    },
+    {
+     "f": 0.015980102367362123,
+     "time": 17.991057200008072,
+     "health": 1665,
+     "start": "path_s0.01",
+     "error": null
+    }
+   ],
+   "cd|portfolio|0.35": [
+    {
+     "f": 0.01290547777131999,
+     "time": 17.99431330000516,
+     "health": 1194,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.013149685424785302,
+     "time": 17.9950903999852,
+     "health": 1071,
+     "start": "spectral(mix5)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|spectral|0.35": [
+    {
+     "f": 0.012215989321080967,
+     "time": 17.622167199966498,
+     "health": 1247,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.012244691044686694,
+     "time": 17.098710800055414,
+     "health": 1062,
+     "start": "spectral(mix5)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|portfolio|0.35": [
+    {
+     "f": 0.01220948856367128,
+     "time": 18.004266900010407,
+     "health": 1354,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.012244615475665655,
+     "time": 17.323157099890523,
+     "health": 1186,
+     "start": "spectral(mix5)",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.15": [
+    {
+     "f": 0.011293374008367434,
+     "time": 6.200185800087638,
+     "health": 1368,
+     "start": "spectral(mix4)",
+     "error": null
+    },
+    {
+     "f": 0.01317140296374079,
+     "time": 6.341965300031006,
+     "health": 1478,
+     "start": "spectral(v3)",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.15": [
+    {
+     "f": 0.012627718157161023,
+     "time": 7.556246799998917,
+     "health": 1905,
+     "start": "spectral(mix3)",
+     "error": null
+    },
+    {
+     "f": 0.011307141257109745,
+     "time": 5.897151799988933,
+     "health": 1362,
+     "start": "spectral(mix1)",
+     "error": null
+    }
+   ]
+  }
+ },
+ "D_1.npz": {
+  "short": {
+   "gd|chirp|0.35": [
+    {
+     "f": 0.027687404027098232,
+     "time": 4.538416699972004,
+     "health": 206,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.025325970978454664,
+     "time": 4.527637399965897,
+     "health": 268,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "gd|spectral|0.35": [
+    {
+     "f": 0.02451058437893315,
+     "time": 4.527530899969861,
+     "health": 190,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.023242404421214745,
+     "time": 4.513460199930705,
+     "health": 178,
+     "start": "spectral(v1)",
+     "error": null
+    }
+   ],
+   "lbfgs|chirp|0.35": [
+    {
+     "f": 0.013993669658380073,
+     "time": 4.513088900013827,
+     "health": 394,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.013675874715600745,
+     "time": 4.512216400005855,
+     "health": 468,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.35": [
+    {
+     "f": 0.014081357711383458,
+     "time": 4.51214730006177,
+     "health": 310,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.013637725487338048,
+     "time": 4.515254499972798,
+     "health": 337,
+     "start": "spectral(v1)",
+     "error": null
+    }
+   ],
+   "lbfgs|tone|0.35": [
+    {
+     "f": 0.01312536037932009,
+     "time": 4.513526299968362,
+     "health": 409,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.012860682575998242,
+     "time": 4.515851099975407,
+     "health": 527,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "lbfgs|path|0.35": [
+    {
+     "f": 0.01308228389089387,
+     "time": 4.513447099947371,
+     "health": 391,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.01293360462599046,
+     "time": 4.50944840000011,
+     "health": 451,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.35": [
+    {
+     "f": 0.01381208811949207,
+     "time": 4.510517899994738,
+     "health": 277,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.013327886075098251,
+     "time": 4.515175599954091,
+     "health": 351,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "cd|chirp|0.35": [
+    {
+     "f": 0.02053471643281637,
+     "time": 4.490403699921444,
+     "health": 116,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.019559506983855394,
+     "time": 4.484006799990311,
+     "health": 147,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "cd|spectral|0.35": [
+    {
+     "f": 0.0207335899888441,
+     "time": 4.503167499904521,
+     "health": 75,
+     "start": "spectral(v4)",
+     "error": null
+    },
+    {
+     "f": 0.019960732847449834,
+     "time": 4.484633499989286,
+     "health": 105,
+     "start": "spectral(mix8)",
+     "error": null
+    }
+   ],
+   "cd|tone|0.35": [
+    {
+     "f": 0.01859968654378142,
+     "time": 4.467634300002828,
+     "health": 106,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.017476247101760482,
+     "time": 4.496817999985069,
+     "health": 144,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "cd|path|0.35": [
+    {
+     "f": 0.019567256744011923,
+     "time": 4.47223490010947,
+     "health": 88,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.017899833513622142,
+     "time": 4.497586700017564,
+     "health": 136,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "cd|portfolio|0.35": [
+    {
+     "f": 0.020843135235323065,
+     "time": 4.482024600030854,
+     "health": 59,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.018737476173771882,
+     "time": 4.474299199995585,
+     "health": 102,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|spectral|0.35": [
+    {
+     "f": 0.016840902239971974,
+     "time": 4.516400499967858,
+     "health": 84,
+     "start": "spectral(mix6)",
+     "error": null
+    },
+    {
+     "f": 0.015557734868083668,
+     "time": 4.5135409000795335,
+     "health": 105,
+     "start": "spectral(mix8)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|portfolio|0.35": [
+    {
+     "f": 0.016132821621933916,
+     "time": 4.516681400011294,
+     "health": 87,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.01564557314905997,
+     "time": 4.511397199938074,
+     "health": 105,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.15": [
+    {
+     "f": 0.014088219295641018,
+     "time": 4.51755799993407,
+     "health": 354,
+     "start": "spectral(v2)",
+     "error": null
+    },
+    {
+     "f": 0.013320006075144246,
+     "time": 4.509839399950579,
+     "health": 442,
+     "start": "spectral(v1)",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.15": [
+    {
+     "f": 0.013354828409184265,
+     "time": 4.516544999903999,
+     "health": 346,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.01317468263111507,
+     "time": 4.516152699943632,
+     "health": 396,
+     "start": "tone2",
+     "error": null
+    }
+   ]
+  },
+  "long": {
+   "gd|chirp|0.35": [
+    {
+     "f": 0.018207445625528666,
+     "time": 18.021905600093305,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.018056765022141794,
+     "time": 18.047281500068493,
+     "health": 502,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "gd|spectral|0.35": [
+    {
+     "f": 0.015104641823661183,
+     "time": 18.020796800032258,
+     "health": 502,
+     "start": "spectral(mix5)",
+     "error": null
+    },
+    {
+     "f": 0.015252358608296882,
+     "time": 18.02779229998123,
+     "health": 502,
+     "start": "spectral(mix1)",
+     "error": null
+    }
+   ],
+   "lbfgs|chirp|0.35": [
+    {
+     "f": 0.012245320720839857,
+     "time": 18.014323399984278,
+     "health": 1616,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.012250264384843734,
+     "time": 18.011215300066397,
+     "health": 1597,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.35": [
+    {
+     "f": 0.011967667919438738,
+     "time": 18.012623899965547,
+     "health": 1106,
+     "start": "spectral(mix3)",
+     "error": null
+    },
+    {
+     "f": 0.011841484504071829,
+     "time": 18.015242800000124,
+     "health": 1037,
+     "start": "spectral(mix7)",
+     "error": null
+    }
+   ],
+   "lbfgs|tone|0.35": [
+    {
+     "f": 0.01204841349934618,
+     "time": 18.019412400084548,
+     "health": 1498,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.011884012096651225,
+     "time": 18.017537700012326,
+     "health": 1878,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "lbfgs|path|0.35": [
+    {
+     "f": 0.011976262419986087,
+     "time": 18.019340500002727,
+     "health": 1438,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.01309777011970812,
+     "time": 491.18067340005655,
+     "health": 387,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.35": [
+    {
+     "f": 0.012159760453712035,
+     "time": 18.019425000064075,
+     "health": 1146,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.012078104677104561,
+     "time": 18.01115099992603,
+     "health": 1355,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "cd|chirp|0.35": [
+    {
+     "f": 0.015719872288289683,
+     "time": 17.996980999945663,
+     "health": 479,
+     "start": "x0",
+     "error": null
+    },
+    {
+     "f": 0.0151937351899968,
+     "time": 17.987686099950224,
+     "health": 592,
+     "start": "x0",
+     "error": null
+    }
+   ],
+   "cd|spectral|0.35": [
+    {
+     "f": 0.013793019026300025,
+     "time": 17.965209200046957,
+     "health": 345,
+     "start": "spectral(mix5)",
+     "error": null
+    },
+    {
+     "f": 0.01327191963351531,
+     "time": 17.989855600055307,
+     "health": 422,
+     "start": "spectral(mix6)",
+     "error": null
+    }
+   ],
+   "cd|tone|0.35": [
+    {
+     "f": 0.0150718676180523,
+     "time": 17.985187500016764,
+     "health": 450,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.014596798199285185,
+     "time": 17.996809200034477,
+     "health": 600,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "cd|path|0.35": [
+    {
+     "f": 0.014517251126409652,
+     "time": 17.999472900060937,
+     "health": 436,
+     "start": "path_s0.1",
+     "error": null
+    },
+    {
+     "f": 0.013920000335255204,
+     "time": 17.97643939999398,
+     "health": 591,
+     "start": "path_s0.1",
+     "error": null
+    }
+   ],
+   "cd|portfolio|0.35": [
+    {
+     "f": 0.01455859039043392,
+     "time": 18.002799100009724,
+     "health": 312,
+     "start": "spectral(mix5)",
+     "error": null
+    },
+    {
+     "f": 0.01521647812689306,
+     "time": 17.99816129996907,
+     "health": 421,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|spectral|0.35": [
+    {
+     "f": 0.012386749459972212,
+     "time": 18.01641240005847,
+     "health": 371,
+     "start": "spectral(mix5)",
+     "error": null
+    },
+    {
+     "f": 0.01201090504203976,
+     "time": 18.012728399946354,
+     "health": 413,
+     "start": "spectral(mix6)",
+     "error": null
+    }
+   ],
+   "cd_lbfgs|portfolio|0.35": [
+    {
+     "f": 0.012776542430901395,
+     "time": 18.015873899916187,
+     "health": 415,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.012734473136330035,
+     "time": 18.013321699923836,
+     "health": 510,
+     "start": "tone2",
+     "error": null
+    }
+   ],
+   "lbfgs|spectral|0.15": [
+    {
+     "f": 0.012062845290463246,
+     "time": 18.013972499989904,
+     "health": 1715,
+     "start": "spectral(mix7)",
+     "error": null
+    },
+    {
+     "f": 0.011865270925319943,
+     "time": 18.01702720008325,
+     "health": 1626,
+     "start": "spectral(mix6)",
+     "error": null
+    }
+   ],
+   "lbfgs|portfolio|0.15": [
+    {
+     "f": 0.011904890914373856,
+     "time": 18.016512600006536,
+     "health": 1725,
+     "start": "tone2",
+     "error": null
+    },
+    {
+     "f": 0.011912248956532222,
+     "time": 18.01446840004064,
+     "health": 1709,
+     "start": "tone2",
+     "error": null
+    }
+   ]
+  }
+ }
+}

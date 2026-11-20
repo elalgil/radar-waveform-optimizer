@@ -296,6 +296,32 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * The machine was under memory pressure: 3.8 GB free, with Chrome, VS Code and Discord running. The repeats
     and the evaluation counts were nevertheless consistent.
   * The L-BFGS memory (10) and init_frac (0.35) were not tuned for L-BFGS.
+* **Status:** superseded by D15 (same main algorithm, spectral start only).
+
+### D15. One combination for both run lengths: spectral start + L-BFGS, init_frac 0.35 (`v01_lbfgs_spec`) (2026-11-20, elalgil; supersedes D14)
+* **Question (from the team):** should the solver behave differently in the 5 s and the 20 s run, with a different
+  start, main algorithm or start budget?
+* **Evidence (E8):** 16 combinations × both runs × B_1/C_1/D_1 × 2 repeats.
+  * **Main algorithm:** L-BFGS wins in both runs. Every L-BFGS combination beats every CD and GD combination,
+    and CD → L-BFGS is behind pure L-BFGS.
+  * **The best combination is the same in both runs: L-BFGS + the spectral start, init_frac 0.35.** Mean regret
+    is 2.4% (short) and 0.9% (long). The cross regret (the long winner in the short run, and the reverse) is 0,
+    because it is the same combination. In the short run the top 7 L-BFGS combinations are within 2.4–5.6% of
+    each other, which is inside the repeat spread (up to 7%).
+  * **The start matters more in the long run.** There, chirp, tone and path starts fall to 8–12% regret, because
+    L-BFGS stops early from them (see O6), while the spectral start stays best.
+  * Against the D14 default (portfolio + L-BFGS): the spectral start alone is better in 5 of 6 rows (2.4% vs 4.0%
+    short, 0.9% vs 2.5% long). The gap is within the noise but goes the same way everywhere, and the spectral
+    start alone is simpler and cheaper (no tone/path computation).
+  * init_frac 0.15 vs 0.35 for L-BFGS + spectral: 0.35 is slightly better in the short run (2.4% vs 5.3% regret,
+    within the 5.6% spread), and they tie in the long run (0.9% vs 0.9%). Keep 0.35 (D12).
+* **Decision:**
+  * `model_v0_1.pipeline.DEFAULT_CONFIG = "v01_lbfgs_spec"` (wrapper `solver_v01_lbfgs_spec.py`).
+  * **No branching on max_time** for the choice of start and algorithm.
+  * The run-length difference that *does* matter is the time L-BFGS leaves unused in the long run (O6). That is
+    where a long-run-specific behaviour should go.
+* **Official grader** (`results/v01_lbfgs_spec_grader_check.log`): all `ok`. A_1 −3.650098 in both runs; B_1
+  0.01432 short and 0.01320 long. The B_1 long run returned at 11.7 s (O6).
 * **Status:** active.
 
 ---
@@ -321,6 +347,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E6b | init_frac on the v2 (complex64) GD, with gd from x0 back to back (part of O5) | done, C/D disturbed | `code/results/e6b_init_frac_v2.{json,log}` |
 | V3 | Model v0.1 correctness: CD/MM monotone, D − A ⪰ 0, time limits, starts | done | `code/experiments/check_v01.py`, `code/results/check_v01.{json,log}` |
 | E7 | Model v0.1 benchmark: gd, spec_gd and 5 v01 configurations, B_1/C_1/D_1, both runs, 2 repeats | done | `code/results/bench_v01_rep{1,2}.{json,log}`, NOTES.md |
+| E8 | Should the 5 s and 20 s runs use different (start × main algorithm × start budget)? 16 combinations, B_1/C_1/D_1, 2 repeats | done | `code/experiments/e8_run_length.py` (run / report / selftest), `code/results/e8_run_length.{json,log}`, `e8_run_length_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -777,10 +804,52 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * The portfolio alone, with GD (`v01_gd`), is no better than stage 1 on B/C (0.0187 vs 0.0171 on B_1 short).
     So the gain comes from the local solver, not from the extra starts.
 
+### E8. Short vs long run: 16 combinations of start × main algorithm × start budget (2026-11-20, elalgil)
+* **Question:** is the best (start, main algorithm, init_frac) different for the 5 s and the 20 s run?
+* **Setup:**
+  * `experiments/e8_run_length.py run --preset full`: B_1, C_1 and D_1, both runs, 2 repeats (the second in
+    reverse order), one process.
+  * Combinations:
+    * references gd/chirp and gd/spectral;
+    * {lbfgs, cd} × {chirp, spectral, tone, path, portfolio};
+    * cd_lbfgs/{spectral, portfolio};
+    * lbfgs/{spectral, portfolio} at init_frac 0.15.
+  * The suite passed a self-test first (`selftest`: all 16 combinations, 1 s runs on A_1/B_1).
+  * Windows laptop, 4.6 GB free.
+* **Machine event:** one run (D_1 long, lbfgs/path, repeat 2) took **491 s**. The Windows power log shows the
+  laptop in standby from 15:19:41 to 15:32:59. The run is dropped by the report.
+  * There was also a standby from 13:39 to 13:54, which explains the mysterious slowdowns of E6b.
+  * `time.perf_counter` keeps counting during standby. **Disable sleep during long experiments.**
+* **Result:** the full tables are in `code/results/e8_run_length_report.md`. Mean regret (% above the best
+  combination of each row, averaged over B_1/C_1/D_1):
+
+  | combination | short | long |
+  |---|---|---|
+  | lbfgs / spectral / 0.35 | **2.4%** | **0.9%** |
+  | lbfgs / portfolio / 0.35 (D14 default) | 4.0% | 2.5% |
+  | lbfgs / chirp / 0.35 | 4.7% | 8.4% |
+  | lbfgs / path / 0.35 | 3.7% | 9.1% |
+  | lbfgs / tone / 0.35 | 5.6% | 12.3% |
+  | cd_lbfgs / spectral / 0.35 | 11.9% | 2.6% |
+  | cd / spectral / 0.35 | 29.4% | 10.5% |
+  | gd / spectral / 0.35 (stage 1) | 46.2% | 17.6% |
+  | gd / chirp / 0.35 (baseline) | 68.5% | 41.4% |
+
+  The repeat spread was up to 7% (short) and 15% (long, lbfgs/spectral/0.15).
+* **L-BFGS return times:**
+  * In the long run on B_1 and C_1 (N = 2048), **every L-BFGS variant stops early**: spectral at 8.7–12.1 s,
+    portfolio at 8.9–13.6 s, chirp at 6.0–6.7 s, path at 4.9–8.0 s, tone at 3.6–4.0 s, all of an 18 s budget.
+    On D_1 (N = 4096) it uses all 18 s.
+  * In the short run it uses its time, except from the tone start (3.3–4.0 s).
+* **Conclusion:**
+  * Same winner in both runs: **no need to branch on max_time** for the choice of start and algorithm → D15.
+  * The real short/long difference is the idle time L-BFGS leaves in the long run → O6.
+
 ## 4. Current state (update this section when it changes)
-* **Best solver so far:** **model v0.1, `v01_lbfgs`** (portfolio of starts + L-BFGS; D14, E7)
-  (`code/model_v0_1/solver_v01_lbfgs.py`). Over the GD baseline it gains 17–48%, and over stage 1 4–47% (on
-  B_1/C_1/D_1, both runs).
+* **Best solver so far:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
+  (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
+  variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
+  ~1.5% better on average (E8).
   Previous best: stage 1, spectral start (LOBPCG) + GD, init_frac 0.35 (D9, D12;
   `code/improved_baseline/solver_spectral_gd.py`).
 * **Baselines are v2 (D11):** complex64 and a fair λ_max. The v2 reference values are in
@@ -794,9 +863,11 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
      (PLAN.md). **Started as model v0.1 (D13):** L-BFGS, coordinate descent, Gershgorin MM, and the quiet
      tone/path starts are implemented and checked (V3). Benchmarked in E7, and the default is v01_lbfgs (D14).
      Next for v0.1:
-     * confirm on all 9 B/C/D public instances, and on type A for safety, with the official grader;
-     * tune the L-BFGS memory and init_frac for L-BFGS;
-     * ablate the starts (is the portfolio needed with L-BFGS, or is the spectral start enough?).
+     * **O6: use the long-run time that L-BFGS leaves idle** on N = 2048. Candidates: continue in complex128
+       when the float32 line search fails, or restart L-BFGS from the next-best start and keep the best.
+     * confirm on all 12 public instances with the official grader;
+     * tune the L-BFGS memory;
+     * ~~ablate the starts~~: done in E8 (the spectral start alone is best, D15).
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -835,10 +906,20 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     * D_1 short: +13%.
 
     The long runs on C_1 and D_1 were disturbed by machine load and are still open.
+* **O6. L-BFGS stops early in the long run and leaves time unused (2026-11-20, elalgil; from E8).**
+  * On B_1 and C_1 (N = 2048) every L-BFGS variant returns at 3.6–13.6 s of an 18 s budget. The default
+    (spectral) returns at 8.7–12.1 s, and the official grader saw 11.7 s on B_1 long.
+  * Likely cause: the gradient is computed in complex64 (D11). Near the end, the improvement per step falls below
+    float32 resolution, scipy's line search fails ("ABNORMAL_TERMINATION_IN_LNSRCH"), and the up to 20
+    restarts fail the same way.
+  * **This is the place for long-run-specific behaviour.** When L-BFGS stalls with time left, either continue in
+    complex128 from the best point, or restart from another start and keep the best.
+  * To do: verify the cause (log scipy's message per restart), implement one of the two, and re-run the long
+    rows of E8.
 
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14 |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6 |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries |
 | _(add yours)_ | | |

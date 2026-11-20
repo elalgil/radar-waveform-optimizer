@@ -287,6 +287,13 @@ Mean (repeat 1 / repeat 2; repeat 2 ran the solvers in reverse order). Best mean
 GD evaluation counts (health check), repeat 1 / repeat 2: B_1 short 937/916, C_1 short 956/903, D_1 short 211/250,
 D_1 long 965/942. Decision: D14 (default v01_lbfgs).
 
+## Results: short vs long run (E8, 2026-11-20)
+The full report, with 16 combinations, the f per instance, regret, rank and repeat spread for both runs, is in
+`code/results/e8_run_length_report.md` (regenerate it with `python experiments/e8_run_length.py report`).
+Summary in work_process.md E8.
+* Same winner in both runs: spectral start + L-BFGS, init_frac 0.35 (D15).
+* L-BFGS returns early in the long run on N = 2048 (O6).
+
 ## Ideas queue
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
 - complex64 iterations (matvec about 2× faster), float64 polish.
