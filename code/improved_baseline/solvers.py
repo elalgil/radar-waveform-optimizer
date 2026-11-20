@@ -26,7 +26,9 @@ from core import Clock
 from .init_sdr import sdr_start
 from .init_spectral import spectral_start
 
-INIT_FRAC = 0.3          # default fraction of the time budget given to the starting point (tuned in E3)
+INIT_FRAC = 0.35         # default fraction of the time budget given to the starting point.
+                         # E3 chose 0.3; E6/E6b (after the O1 fix) found 0.35 best in the short run and the long
+                         # run flat over 0.1-0.5, so 0.35 was adopted (work_process.md D12)
 
 
 def chirp_start(param, budget, rng):

@@ -217,6 +217,31 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
      you compare.
 * **Status:** active.
 
+### D12. init_frac 0.3 → 0.35 (2026-11-20, elalgil; supersedes the init_frac part of D9)
+* **Decision:** `improved_baseline/solvers.INIT_FRAC = 0.35` (was 0.3). One value for both runs and every N.
+* **Evidence:**
+  * **E6** (v1 GD, clean, repeats agree within 1–7%): in the short run 0.35 is best on all three instances.
+
+    | short run | 0.15 | 0.25 | 0.35 | 0.5 | 0.65 |
+    |---|---|---|---|---|---|
+    | B_1 | 0.0171 | 0.0172 | 0.0170 | 0.0179 | 0.0186 |
+    | C_1 | 0.0174 | 0.0152 | **0.0141** | 0.0149 | 0.0162 |
+    | D_1 | 0.0253 | 0.0227 | **0.0215** | 0.0220 | 0.0227 |
+
+  * **E6b** (v2 GD), only the rows run at normal machine speed: 0.35 is best on B_1 short (0.0154) and D_1 short
+    (0.0193, against 0.0207 at 0.25).
+  * The long run is flat over 0.1–0.5 in both E6 and E6b, within the noise, so it does not pull the value either
+    way.
+* **Why one value and not per N:**
+  * E3 hinted that D short wants 0.5. With the time-checked LOBPCG (D10), E6 shows that 0.5 is worse than 0.35
+    on D_1 short as well.
+  * No instance size prefers a different value, so a per-N rule would only add complexity.
+* **Caveats:**
+  * 0.3 itself was not in the E6 short grid. The gain from 0.3 to 0.35 is expected to be small (a few %) and has
+    not been measured directly.
+  * Revisit after stage 2. A faster local solver changes the trade-off between start time and local time.
+* **Status:** active.
+
 ---
 
 ## 3. Experiment log
@@ -236,6 +261,8 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | V2 | Power v2: is the loose λ ≥ λ_max, and is f monotone? | done | `code/experiments/check_power_monotone.py`, NOTES.md (Checks) |
 | B1 | Baselines v2 (complex64 + fair power), all 12 × 2 runs | done | `code/results/bench.json`, `bench_baselines.log`, `values.json`, `objective_vs_time_*.png`; v1 archived as `*_v1_complex128.*` |
 | G1 | Official grader on baselines v2, all 12 × 2 runs, plain and `--compare` | done | `code/results/official_{gd,power}{,_compare}.log` |
+| E6 | Re-tune init_frac after the O1 fix (v1 complex128 GD) | done | `code/experiments/e6_init_frac.py`, `code/results/e6_init_frac.{json,log}` |
+| E6b | init_frac on the v2 (complex64) GD, with gd from x0 back to back (part of O5) | done, C/D disturbed | `code/results/e6b_init_frac_v2.{json,log}` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -526,8 +553,87 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   **Single runs can't separate solvers within ~10–20% of each other.** That is more evidence for O2/O3, and the
   reason O5 must be checked back to back.
 
+### E6. Re-tune init_frac after the O1 fix (2026-11-20, elalgil)
+* **Question:** now that the spectral start respects its budget (D10), which share of the time should it get?
+  E3 tuned this with the old LOBPCG and in parallel with E2.
+* **Setup:**
+  * `experiments/e6_init_frac.py`: spectral + GD on B_1, C_1 and D_1.
+  * Grids: short run frac ∈ {0.15, 0.25, 0.35, 0.5, 0.65}; long run frac ∈ {0.05, 0.1, 0.2, 0.3, 0.5}.
+  * Two repeats, the second in reverse order, seeds 0 and 1. One process, nothing else of ours running.
+  * **The GD phase was v1 (complex128):** the run started at 13:13, before D11 reached this checkout at 13:22,
+    and Python had already imported `baselines.py`.
+  * Windows laptop.
+* **Result** (mean of the 2 repeats):
+
+  | short run | 0.15 | 0.25 | 0.35 | 0.5 | 0.65 |
+  |---|---|---|---|---|---|
+  | B_1 | 0.0171 | 0.0172 | 0.0170 | 0.0179 | 0.0186 |
+  | C_1 | 0.0174 | 0.0152 | **0.0141** | 0.0149 | 0.0162 |
+  | D_1 | 0.0253 | 0.0227 | **0.0215** | 0.0220 | 0.0227 |
+
+  | long run | 0.05 | 0.1 | 0.2 | 0.3 | 0.5 |
+  |---|---|---|---|---|---|
+  | B_1 | 0.0153 | 0.0146 | 0.0144 | 0.0153 | **0.0142** |
+  | C_1 | 0.0139 | 0.0131 | 0.0147 † | 0.0132 † | **0.0130** † |
+  | D_1 | 0.0178 | 0.0166 | 0.0202 † | 0.0165 | **0.0158** |
+
+  * The short-run repeats agree closely: D_1 at 0.35 gave 0.02142 / 0.02148, and the evaluation counts per
+    setting matched within a few %.
+  * † In these cells one repeat ran during a machine slowdown, with 3–5× fewer GD evaluations (e.g. D_1 long
+    0.2: 148 vs 688). Their means are not reliable.
+* **Conclusion:**
+  * **Short run: 0.35 is best on every instance.** 0.15 starves the start, and 0.5 or more starves GD.
+  * **Long run: flat** over 0.1–0.5, within the noise. A slight edge for 0.5, which is not significant.
+  * This led to D12.
+
+### E6b. init_frac on the v2 (complex64) GD, with GD from x0 as a reference (2026-11-20, elalgil)
+* **Question:**
+  * Does the init_frac optimum move when the GD phase is the ~2× faster v2 GD (D11)?
+  * Does spectral + GD still beat GD from x0 on v2 (O5)?
+* **Setup:**
+  * `e6_init_frac.py --out e6b_init_frac_v2 --with-gd --short 0.15 0.25 0.35 0.5 --long 0.1 0.3 0.5` on B_1,
+    C_1 and D_1.
+  * Two repeats, the second in reverse order. Plain GD from x0 (`baselines.run_gd`, v2) runs in the same
+    sequence.
+  * A partial copy of the result files was committed mid-run (373d13a); the final files replace it.
+* **Machine:** **badly disturbed from the middle of C_1 on.** Within a repeat, the GD evaluation count fell
+  4–17× (D_1 short: 425 → 25), from load outside our process. B_1 is clean.
+* **Result:**
+  * **B_1 (clean, both repeats agree within 1%):**
+
+    | | gd from x0 | 0.15 | 0.25 | 0.35 | 0.5 |
+    |---|---|---|---|---|---|
+    | short | 0.0182 | 0.0160 | 0.0158 | **0.0154** | 0.0163 |
+
+    | | gd from x0 | 0.1 | 0.3 | 0.5 |
+    |---|---|---|---|---|
+    | long | 0.0158 | 0.0141 | 0.0143 | **0.0135** |
+
+  * **C_1 short, repeat 0, first three rows at normal speed:** gd 0.0187, 0.15 → 0.0161, 0.25 → 0.0135. The
+    0.35 and 0.5 rows were slowed 5×, so they are not usable.
+  * **D_1 short, repeat 0, first four rows at normal speed:** gd 0.0222, 0.15 → 0.0217, 0.25 → 0.0207,
+    0.35 → **0.0193**. The 0.5 row was slowed.
+  * **Long runs on C_1 and D_1:** too disturbed to compare. The speed changed between rows within each repeat.
+* **Conclusion:**
+  * On v2 the short-run optimum is still about 0.35. That supports D12.
+  * O5, in part: on v2, spectral + GD beats GD from x0 in every clean comparison:
+    * B_1: short +16%, long +15%;
+    * C_1 short: +28%, at 0.25;
+    * D_1 short: +13%.
+  * The long runs on C and D still need a clean back-to-back check.
+  * **Lesson:** this laptop is not usable for timing while other heavy apps run, because 5× slowdowns come and
+    go within minutes. Run deciding experiments on an otherwise idle machine, or on the M4, and check the
+    evaluation counts of every row.
+  * **Likely cause, measured right after:** memory pressure.
+    * Committed memory was 19.6 of 24.1 GB, with only 3.5 GB of RAM free.
+    * Windows was compressing about 1 GB (the "Memory Compression" process).
+    * Discord, Chrome, two VS Code windows and two Claude sessions were open.
+    * A grader smoke check then hit `startup-timeout`: loading B_1 in the child took > 180 s, against 4–6 s
+      normally. The retry a few minutes later was `ok` (4.51 s, 0.0170).
+    * **Close the heavy apps before timing experiments on this laptop.**
+
 ## 4. Current state (update this section when it changes)
-* **Best solver so far:** spectral start (LOBPCG) + GD baseline, with init_frac 0.3
+* **Best solver so far:** spectral start (LOBPCG) + GD baseline, with init_frac **0.35** (D12)
   (`code/improved_baseline/solver_spectral_gd.py`).
   On B and C it beats GD from x0 by 17–53%, and on D by 17–50%. It wins all 18 B/C/D (instance, run) pairs
   once E2b replaced the disturbed D rows. The stage 1 default is frozen (D9).
@@ -535,9 +641,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   `code/results/values.json` (Apple M4). This also changes the GD phase of the stage 1 solver (D11, consequence 2).
 * **Being run:** nothing. E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
 * **Next:**
-  0. **O5:** re-check spectral + GD against GD from x0, both on the v2 baselines, back to back (B_1, C_1, D_1 at least).
-     That confirms D9 still holds with complex64 GD.
-  1. Re-tune init_frac now that O1 is fixed, possibly per N (E3 hints that D short wants 0.5).
+  0. **O5, remaining part:** a clean back-to-back check of spectral + GD against GD from x0 on v2, long runs on
+     C_1 and D_1 (E6b covered B_1 and the short runs). Run it on an idle machine.
+  1. ~~Re-tune init_frac~~: done (E6, E6b → D12: 0.35).
   2. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
      (PLAN.md).
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
@@ -571,10 +677,17 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **To do:** `bench.py --solvers gd spec_gd --only B_1.npz C_1.npz D_1.npz`, both runs, back to back on one
     machine. Then update D9 and §4.
   * If the ranking holds, close this issue. If it doesn't, decide whether the stage 1 solver should pin the v1 GD.
+  * **Partly answered by E6b (2026-11-20, elalgil):** on v2, spectral + GD beats GD from x0 in every clean
+    comparison:
+    * B_1: short +16%, long +15%;
+    * C_1 short: +28%;
+    * D_1 short: +13%.
+
+    The long runs on C_1 and D_1 were disturbed by machine load and are still open.
 
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5 |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12 |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries |
 | _(add yours)_ | | |

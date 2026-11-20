@@ -43,7 +43,7 @@ python test_solver.py ../code/improved_baseline/solver_spectral_gd.py --run shor
 ```
 
 ## Parameters to tune (experiment E3 in PLAN.md)
-* `solvers.INIT_FRAC` (0.3): the share of the time budget given to the start.
+* `solvers.INIT_FRAC` (0.35, D12; was 0.3): the share of the time budget given to the start.
 * spectral: `k` (4) bottom eigenvectors, `n_mix` (8) random combinations, `block` (LOBPCG block size), `method`
   ("auto", "dense" or "lobpcg").
 * sdr: `r` (8) rank, `m` (32) roundings, `round_frac` (0.15).
