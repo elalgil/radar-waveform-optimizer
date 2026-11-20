@@ -12,7 +12,7 @@ Fix every phase except x_n. With r_n = (A x)_n - A_nn x_n (the field that the ot
 
 which lowers x^H A x by 2 (|r_n| + Re(conj(x_n_old) r_n)) >= 0. So every single coordinate step is monotone and
 *exact*: it is the true minimizer along that coordinate, not a majorizer bound as in MM. This is the
-Gauss-Seidel idea (week 1). The power method / PMLI updates all coordinates at once from the old x (Jacobi
+Gauss-Seidel idea (week 1). The power method / PMLI (Soltanalian & Stoica, IEEE TSP 2014) updates all coordinates at once from the old x (Jacobi
 style, damped by lambda); CD uses every new value immediately.
 
 Cost and implementation

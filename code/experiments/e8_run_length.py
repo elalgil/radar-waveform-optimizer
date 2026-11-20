@@ -185,11 +185,17 @@ def cmd_report(a):
     if len(winners) == 2:
         lines.append("\n### Short vs long\n")
         for run, other in (("short", "long"), ("long", "short")):
+            # Cross regret: how much worse the other run's winner is than *this* run's winner, per instance
+            # (mean over instances). Not regret[w_other], which is measured against the best combination of each
+            # row and is not 0 when both runs have the same winner.
             labels, mean, regret = tables[run]
-            w_other = winners[other]
-            r_other = regret.get(w_other, np.nan)
-            lines.append(f"* best {run}: **{show(winners[run])}**; the best {other}-run combination ({show(w_other)}) "
-                         f"would be {100 * r_other:.1f}% worse here.")
+            w, w_other = winners[run], winners[other]
+            rel = [(mean[(i, w_other)] - mean[(i, w)]) / abs(mean[(i, w)])
+                   for i in insts if (i, w) in mean and (i, w_other) in mean]
+            r_other = float(np.mean(rel)) if rel else np.nan
+            same = " (the same combination)" if w == w_other else ""
+            lines.append(f"* best {run}: **{show(w)}**; the best {other}-run combination ({show(w_other)}){same} "
+                         f"would be {100 * r_other:.1f}% worse here (cross regret).")
         lines.append("* Branch on max_time only if these cross regrets clearly exceed the repeat spread.")
     print("\n".join(lines))
 

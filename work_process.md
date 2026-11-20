@@ -844,6 +844,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **Conclusion:**
   * Same winner in both runs: **no need to branch on max_time** for the choice of start and algorithm → D15.
   * The real short/long difference is the idle time L-BFGS leaves in the long run → O6.
+* **Report fix (2026-11-20, eytanezer):** the report's "Short vs long" lines printed the winner's mean regret
+  (2.4% / 0.9%) as the cross regret. The script now compares the other run's winner with this run's winner per
+  instance. The cross regret is 0.0% in both directions (same combination), as stated above. The tables are
+  unchanged; `e8_run_length_report.md` was regenerated from the same json.
 
 ## 4. Current state (update this section when it changes)
 * **Best solver so far:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
@@ -921,5 +925,5 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6 |
-| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix |
 | _(add yours)_ | | |

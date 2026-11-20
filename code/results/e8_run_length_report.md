@@ -45,6 +45,6 @@ Returned early (time left unused): 33 runs, e.g. B_1.npz short lbfgs / tone / 0.
 
 ### Short vs long
 
-* best short: **lbfgs / spectral / 0.35**; the best long-run combination (lbfgs / spectral / 0.35) would be 2.4% worse here.
-* best long: **lbfgs / spectral / 0.35**; the best short-run combination (lbfgs / spectral / 0.35) would be 0.9% worse here.
+* best short: **lbfgs / spectral / 0.35**; the best long-run combination (lbfgs / spectral / 0.35) (the same combination) would be 0.0% worse here (cross regret).
+* best long: **lbfgs / spectral / 0.35**; the best short-run combination (lbfgs / spectral / 0.35) (the same combination) would be 0.0% worse here (cross regret).
 * Branch on max_time only if these cross regrets clearly exceed the repeat spread.

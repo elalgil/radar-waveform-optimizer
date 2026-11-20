@@ -24,6 +24,13 @@ uneven row activity and weak cancellation.
 
 The option `scale` multiplies D by a factor: scale < 1 is no longer guaranteed monotone (D - A may stop being
 PSD), so it is only for experiments. The best point is kept either way.
+
+References
+----------
+* Soltanalian, Stoica, "Designing unimodular codes via quadratic optimization", IEEE TSP 2014. Source of the
+  power baseline (their PMLI, s <- exp(j arg(R s))), of the diagonal-loading argument (adding lambda I does not
+  change the optimum on the torus) and of its monotonicity proof. The per-row diagonal D (Gershgorin) is our
+  generalization (research summary, section 6), not part of the paper.
 """
 import time
 

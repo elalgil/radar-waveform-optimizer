@@ -26,6 +26,17 @@ Frequencies are in cycles/sample, on the circle [-0.5, 0.5) (`_cdist` is the cir
 Section 5.1 (minimal eigenvector) is `improved_baseline.init_spectral.spectral_start` (LOBPCG on a time budget,
 D5/D10). The summary's power iteration on lambda_max I - A is not used: the bottom of the spectrum is clustered,
 so it converges far too slowly (NOTES.md, "What didn't work").
+
+References
+----------
+* Aubry, De Maio, Piezzo, Farina, "Radar waveform design in a spectrally crowded environment via nonconvex
+  quadratic optimization", IEEE TAES 2014. They cap the energy the code puts into each licensed frequency band
+  (x^H R_I x <= E_I) and solve an SDP relaxation. The quiet tone and the quiet path borrow only the *physical
+  idea*: put the pulse's energy where the band is empty. The construction (an occupancy model from the source
+  parameters, and a Viterbi path through the time-frequency plane) is our own, not the paper's method.
+* Soltanalian, Stoica, "Designing unimodular codes via quadratic optimization", IEEE TSP 2014, Theorem 2:
+  if the extreme eigenspace contains a unimodular vector, that vector is globally optimal. That is the reason
+  for the spectral start (improved_baseline/init_spectral.py), which this portfolio reuses.
 """
 import time
 
