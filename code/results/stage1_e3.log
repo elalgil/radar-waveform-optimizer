@@ -50,3 +50,8 @@
   long  spec_gd_frac0.1          f=0.017934  t=18.01s  start f=0.2164 in 1.28s lobpcg(26 it)
   long  spec_gd_frac0.2          f=0.016579  t=18.01s  start f=0.2052 in 2.43s lobpcg(53 it)
   long  spec_gd_frac0.3          f=0.020859  t=18.03s  start f=0.2080 in 7.15s lobpcg(82 it)
+  long  spec_gd_frac0.5          f=0.021358  t=18.00s  start f=0.2139 in 4.84s lobpcg(36 it)
+  long  spec_gd_lobpcg_frac0.1   f=0.022037  t=18.00s  start f=0.2383 in 1.52s lobpcg(8 it)
+  long  spec_gd_lobpcg_frac0.3   f=0.018622  t=18.01s  start f=0.2073 in 3.43s lobpcg(76 it)
+  long  sdr_gd_r4                f=0.032868  t=18.07s  start f=0.2087 in 5.25s 
+  long  sdr_gd_r16               f=0.032319  t=18.02s  start f=0.2644 in 5.12s 
