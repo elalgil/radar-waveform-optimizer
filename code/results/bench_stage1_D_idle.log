@@ -1,0 +1,8 @@
+D_1.npz  short gd           f=+0.02742081  t=  4.51s  evals=   209
+D_1.npz  short spec_gd      f=+0.02204959  t=  4.51s  evals=   160
+D_1.npz  long  gd           f=+0.01853284  t= 18.01s  evals=   823
+D_1.npz  long  spec_gd      f=+0.01487472  t= 18.00s  evals=   654
+D_2.npz  short gd           f=+0.02985058  t=  4.51s  evals=   186
+D_2.npz  short spec_gd      f=+0.02280479  t=  4.51s  evals=   164
+D_2.npz  long  gd           f=+0.02048925  t= 18.04s  evals=   686
+D_2.npz  long  spec_gd      f=+0.02217873  t= 18.00s  evals=   163

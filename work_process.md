@@ -117,7 +117,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
     at r = 16, N = 64, but not proven.
 
 ### D7. Stage 1 winner: spectral start + GD; the SDR start is not worth its cost at these budgets (2026-11-20, tentative)
-* **Evidence:** E1, E2 (partial) and E3 (partial), in section 3.
+* **Evidence:** E1, E2 and E3, in section 3.
   * Spectral + GD beats GD from x0 on every B instance measured so far, in both runs:
 
     | run | spectral + GD | GD from x0 |
@@ -130,10 +130,11 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * The power method stays behind GD with every start.
 * **Tentative settings:** `init_frac` ≈ 0.3 in the short run, and 0.1–0.3 in the long run (flat). The noise
   level is about ±10% (E3), so differences smaller than that are not decisions yet.
-* **Update (E2/E3 C and D rows, 12:47):** confirmed on C, where spectral + GD wins every row by 31–53%. On D_1,
-  spectral + GD beats the grader-run GD baseline by ~20–30%.
-* **Status:** **adopted as the stage 1 default** (spectral + GD, init_frac 0.3). Two things remain: an end-to-end
-  D comparison in one session (O4), and the O1 fix.
+* **Update (E2/E3 complete, 12:57):**
+  * Confirmed on C, where spectral + GD wins every row by 31–53%.
+  * On D it wins all 4 undisturbed rows: by 17–18% in the short run, and by 20–50% in the long run.
+* **Status:** **adopted as the stage 1 default** (spectral + GD, init_frac 0.3). Two things remain: a clean
+  re-run of the two disturbed D rows (O4), and the O1 fix.
 
 ### D8. Documentation and agent instructions (2026-11-20, elalgil)
 * **Decision:**
@@ -145,6 +146,21 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * The handout requires every member to explain everything, and it requires an AI-usage slide.
   * Agents that skip the history repeat finished experiments or contradict decisions already made.
 
+### D9. Stage 1 is frozen: spectral start (LOBPCG) + GD baseline, init_frac 0.3; the SDR start is dropped from the solver (2026-11-20, elalgil; confirms D7)
+* **Evidence:**
+  * E2 + E2b: spectral + GD beats GD from x0 on all 18 B/C/D (instance, run) pairs, by +17% to +53%. The two
+    rows that lost in E2 were disturbed by machine load, and they win in the clean re-run (E2b, O4 resolved).
+  * SDR + GD loses to spectral + GD on every row (E2), and at r = 4 and r = 16 (E3).
+  * E3: init_frac ≤ 0.1 hurts. 0.3–0.5 is best in the short run, and 0.2–0.5 is flat in the long run.
+* **Decision:**
+  * The stage 1 solver is `improved_baseline/solver_spectral_gd.py` with `INIT_FRAC = 0.3`, unchanged.
+  * The SDR start is dropped from the solver path. `init_sdr.py` stays, as an offline tool for estimating the
+    SDP bound (slides) and for small-N multi-start (stage 4).
+* **Why 0.3 and not 0.5:** 0.5 was slightly better in some rows, but within the noise. O1 makes long starts on D
+  unpredictable (7.15 s for a 5.4 s budget).
+* **Status:** active. D7 is confirmed and no longer tentative. Revisit init_frac after stage 2 and after the O1
+  fix.
+
 ---
 
 ## 3. Experiment log
@@ -155,9 +171,10 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | B0 | Baseline values and convergence (bench + official grader) | done | `code/results/bench.json`, `bench_baselines.log`, `baseline_values_grader.json`, `objective_vs_time_*.png` |
 | R1 | Pre-test: which start helps the baselines? | done | `docs/BASELINE_REVIEW.md` §8 |
 | E1 | Quality and cost of each start | done | `code/results/stage1_e1.{json,log}` |
-| E2 | End to end: {x0, spectral, sdr} × {gd, power}, both runs | **stopped early** (A, B, C_1, C_2 done; C_3 partial; no D) | `code/results/bench_stage1.{json,log}` |
-| E3 | Sensitivity: init_frac, eigensolver, SDR rank | **stopped early** (B_1, C_1 done; D_1 all but 2 rows) | `code/results/stage1_e3.{json,log}` |
+| E2 | End to end: {x0, spectral, sdr} × {gd, power}, both runs | done (D rows noisy, see O4) | `code/results/bench_stage1.{json,log}` |
+| E3 | Sensitivity: init_frac, eigensolver, SDR rank | done | `code/results/stage1_e3.{json,log}` |
 | E4 | Type A: local minima vs the SDP value | done | `code/results/stage1_e4.{json,log}` |
+| E2b | Clean re-run of the disturbed D rows: gd vs spec_gd (resolves O4) | done | `code/results/bench_stage1_D_idle.{json,log}`, `bench_stage1_D2_rerun.{json,log}`, NOTES.md |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -211,14 +228,14 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 
     This is open issue O1. On A the production path uses dense `eigh`, so it is not affected there.
 
-### E2. End to end, stage 1 against the baselines (2026-11-20, stopped early at 12:47)
-Both E2 and E3 stopped at 12:47 with no error in the logs, probably because the terminal running them closed.
-Missing from E2: C_3 short `sdr_power`, C_3 long, and all of D. Re-run them (O4).
+### E2. End to end, stage 1 against the baselines (2026-11-20, done at 12:57)
+Correction: an earlier version of this file said that E2 and E3 "stopped early at 12:47". That was a wrong
+reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete.
 * **Setup:** `bench.py --solvers gd power spec_gd spec_power sdr_gd sdr_power`, 12 instances × 2 runs, with
   init_frac = 0.3.
 * **Caveat:** E3 ran at the same time on the same machine. GD on B_1 short did only 143 evaluations here,
   against ~335 normally, so absolute values are pessimistic. Compare within a row.
-* **Results** (A_1–A_3, B_1–B_3, C_1–C_2, C_3 short):
+* **Results** (all 12 instances):
 
   | inst | run | gd | power | spec_gd | spec_power | sdr_gd | sdr_power |
   |---|---|---|---|---|---|---|---|
@@ -234,17 +251,33 @@ Missing from E2: C_3 short `sdr_power`, C_3 long, and all of D. Re-run them (O4)
   | C_2 | short | 0.0334 | 0.0354 | **0.0158** | 0.0160 | 0.0223 | 0.0281 |
   | C_2 | long | 0.0163 | 0.0183 | **0.0097** | 0.0128 | 0.0157 | 0.0176 |
   | C_3 | short | 0.0221 | 0.0261 | **0.0117** | 0.0137 | 0.0306 | 0.0434 |
+  | C_3 | long | 0.0220 | 0.0253 | **0.0129** | 0.0130 | 0.0189 | 0.0161 |
+  | D_1 | short | 0.0271 | 0.0374 | **0.0222** | 0.0266 | 0.0294 | 0.0383 |
+  | D_1 | long † | **0.0186** | 0.0394 | 0.0212 | 0.0203 | 0.0192 | 0.0218 |
+  | D_2 | short † | **0.0391** | 0.1129 | 0.0498 | 0.0935 | 0.0576 | 0.1243 |
+  | D_2 | long | 0.0301 | 0.0279 | **0.0149** | 0.0171 | 0.0197 | 0.0229 |
+  | D_3 | short | 0.0281 | 0.0380 | **0.0232** | 0.0282 | 0.0292 | 0.0391 |
+  | D_3 | long | 0.0189 | 0.0226 | **0.0151** | 0.0168 | 0.0193 | 0.0220 |
 
   On A, all solvers reach the A optimum (D6).
+
+  † **Rows disturbed by machine load**, judged by how many objective evaluations each solver managed:
+  * D_1 long: spec_gd did 151 evaluations, against 809 for gd.
+  * D_2 short: spec_gd did 34, against 95 for gd (normal is ~200 for D short); all six D_2 short values are
+    far above the other D instances.
+
+  The cause is not known for sure: E3 was running D_1 at the same time until 12:47, and the E2 process held
+  ~1 GB. These rows cannot be used for decisions (O4).
 * **Conclusion:**
-  * Spectral + GD wins **all 11 B and C rows**: by 17–37% over GD from x0 on B, and by 31–53% on C. Spectral +
+  * Spectral + GD wins **all 12 B and C rows**: by 17–37% over GD from x0 on B, and by 31–53% on C. Spectral +
     power is second on every C row, so the start helps both local solvers.
   * SDR starts help a little in the long run, but they lose to spectral everywhere, and in the short run they are
     sometimes worse than no start at all (C_3: 0.0306 against 0.0221).
-* For D, see E3, which has the end-to-end D_1 numbers for spectral + GD. Re-run the missing rows (O4), then re-run
-  the top 2–3 solvers back to back on an idle machine.
+  * On D, spectral + GD wins all 4 undisturbed rows: by 17–18% in the short run, and by 20% (D_3) to 50% (D_2)
+    in the long run. The two disturbed rows (†) go the other way and must be re-run (O4).
+  * Spectral + power is 2nd on every C row and on most D rows.
 
-### E3. Sensitivity (2026-11-20, stopped early; B_1 and C_1 done; D_1 done except the two long SDR rows)
+### E3. Sensitivity (2026-11-20, done at 12:47; B_1, C_1, D_1)
 * **Results** (spectral + GD, final f):
 
   | init_frac | B_1 short | B_1 long | C_1 short | C_1 long | D_1 short | D_1 long |
@@ -263,7 +296,8 @@ Missing from E2: C_3 short `sdr_power`, C_3 long, and all of D. Re-run them (O4)
     it overshoots in the long run (O1).
   * D_1 long: frac 0.3 and 0.5 got *worse* (0.0209, 0.0214) because the start overshot or used too few
     iterations. A time-checked LOBPCG (O1) should make the frac curve smooth.
-  * SDR + GD on D_1 short: 0.0360 (r = 4) and 0.0349 (r = 16). That is no better than the baseline.
+  * SDR + GD on D_1: short 0.0360 (r = 4) and 0.0349 (r = 16), long 0.0329 and 0.0323. That is no better than
+    the baseline.
 
   * Forcing LOBPCG in the long run on B_1 at frac 0.1 gave 0.0152, against 0.0169 with auto. In the short run
     auto already uses LOBPCG, so the forced rows repeat the same setting. Their spread (0.0228 against 0.0261 at
@@ -283,20 +317,66 @@ Missing from E2: C_3 short `sdr_power`, C_3 long, and all of D. Re-run them (O4)
   and the wanted signal, run until it stalls. The SDP value comes from Burer–Monteiro at r = 16.
 * **Result:** one distinct local minimum per instance, reached by 100% of the 1010 starts. It equals the SDP
   value to 6 digits. **Conclusion: D6.**
+* **Certificate (added 2026-11-20):** the caveat in D6 is closed by the standard dual certificate.
+  * Take the point x and the multipliers y_n = Re(conj(x_n) (A x)_n). Then A x = Diag(y) x holds to 1e-14 (the
+    KKT conditions).
+  * λ_min(A − Diag(y)) = 5e-15, −9e-16 and 9e-16 on A_1, A_2 and A_3, i.e. A − Diag(y) ⪰ 0 to machine precision.
+  * The dual bound Σy/N + λ_min(A − Diag(y)) equals f(x) to 9 digits.
+  * So **the baseline point is certified globally optimal on A_1–A_3**, not only "equal to the Burer–Monteiro
+    value".
+  * The same formula, f* ≥ Σy/N + λ_min(A − Diag(y)), is a valid lower bound at *any* x on any instance. It is
+    worth computing offline on B/C/D for the slides, to show how far from optimal we are.
+  * Computed in a one-off script in the session, not saved in the repo. It is 10 lines and can be re-created
+    from this description.
+
+### E2b. Clean re-run of the disturbed D rows (2026-11-20, elalgil; resolves O4)
+* **Question:** do the two D rows where spectral + GD lost in E2 (D_1 long, D_2 short) survive a run with
+  nothing else of ours running?
+* **Setup:**
+  * `bench.py --solvers gd spec_gd --only D_1.npz D_2.npz --out results/bench_stage1_D_idle.json`, both runs.
+  * Then `--solvers gd spec_gd gd spec_gd --only D_2.npz --runs long --out results/bench_stage1_D2_rerun.json`:
+    two back-to-back pairs. The json keeps only the last pair; the log has both.
+  * Windows laptop on AC power, no other experiment running. VS Code held one core busy (measured).
+* **Result:**
+
+  | run | gd | spec_gd | evaluations gd / spec_gd |
+  |---|---|---|---|
+  | D_1 short | 0.0274 | **0.0220** | 209 / 160 |
+  | D_1 long | 0.0185 | **0.0149** | 823 / 654 |
+  | D_2 short | 0.0299 | **0.0228** | 186 / 164 |
+  | D_2 long, first run | 0.0205 | 0.0222 ✗ | 686 / **163** |
+  | D_2 long, pair 1 | 0.0234 | **0.0184** | 400 / 222 |
+  | D_2 long, pair 2 | 0.0273 | **0.0214** | 241 / 177 |
+
+* **About the ✗ run:**
+  * Its start took 3.94 s, which is normal, but LOBPCG did only 34 iterations in that time, against 105–115 in
+    other D long runs.
+  * GD then did 163 evaluations in 14 s, against ~650.
+  * So the whole machine was ~4× slower for that run. This is a slowdown episode, not the method.
+  * In the two pairs right after it, GD itself only did 241–400 evaluations (vs ~690–820 earlier), so the
+    machine was still slow, but both pairs ran under the same conditions.
+* **Conclusion:**
+  * **O4 is resolved.** Spectral + GD beats GD from x0 in every clean comparison: D_1 by +20% in both runs,
+    D_2 by +24% short and +21–22% long.
+  * Together with E2, **spectral + GD wins all 18 B/C/D (instance, run) pairs.**
+  * Lesson for O2/O3: on this laptop the machine speed changes 2–4× over minutes. Use evaluation counts as a
+    health check on every run, and only trust back-to-back pairs.
 
 ---
 
 ## 4. Current state (update this section when it changes)
 * **Best solver so far:** spectral start (LOBPCG) + GD baseline, with init_frac 0.3
   (`code/improved_baseline/solver_spectral_gd.py`).
-  On B and C it beats GD from x0 by 17–53%, and on D_1 by ~20–30%.
-* **Being run:** nothing. E2 and E3 stopped at 12:47 (O4).
+  On B and C it beats GD from x0 by 17–53%, and on D by 17–50%. It wins all 18 B/C/D (instance, run) pairs
+  once E2b replaced the disturbed D rows. The stage 1 default is frozen (D9).
+* **Being run:** nothing. E1–E4 and E2b are complete.
 * **Next:**
-  1. Fix O1 (time-checked LOBPCG).
-  2. Re-run the missing E2 rows (C_3 long, D_1–D_3) and the two missing E3 rows, alone on an idle machine.
-  3. Re-tune init_frac after O1, possibly per N.
-  4. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
+  1. Fix O1 (time-checked LOBPCG). It is the only safety risk in the current best solver.
+  2. Re-tune init_frac after O1, possibly per N (E3 hints that D short wants 0.5).
+  3. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
      (PLAN.md).
+  4. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
+     E4, "Certificate").
 
 ## 5. Open issues
 * **O1. The LOBPCG budget is not enforced** (`init_spectral.bottom_eigvecs`). maxiter is derived from the time
@@ -310,14 +390,14 @@ Missing from E2: C_3 short `sdr_power`, C_3 long, and all of D. Re-run them (O4)
   comparisons on an idle machine.
 * **O3. Machine differences.** One teammate develops on an Apple M4 and another on a Windows laptop. The
   grader's CPU is unknown. Keep the 0.9·max_time deadline and test D on the slowest machine we have.
-* **O4. E2 and E3 stopped early** (12:47, no error logged). Missing rows:
-  * E2: C_3 short `sdr_power`, C_3 long, and D_1–D_3 (all solvers).
-  * E3: D_1 long `sdr_gd_r4` and `sdr_gd_r16`.
-
-  Re-run them alone. D loads in 30–100 s per instance, so expect about an hour for the E2 D rows.
+* **O4. Two D rows of E2 were disturbed by machine load:** D_1 long and D_2 short (see E2, †). Re-run gd and
+  spec_gd on D_1–D_3 alone on an idle machine. D loads in 30–100 s per instance, so expect about 10 minutes for
+  2 solvers × 3 instances × 2 runs.
+  (Corrected: an earlier version said E2 and E3 stopped early. They did not.)
+  **Resolved by E2b (2026-11-20):** in a clean re-run, spectral + GD wins D_1 and D_2 in both runs.
 
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md |
 | _(add yours)_ | | |

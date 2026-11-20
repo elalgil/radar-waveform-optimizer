@@ -108,6 +108,82 @@ Findings:
 Official check (`radar_package/test_solver.py`, short run): both wrappers return "ok" at 4.50 s; peak memory 236–260 MB on A
 (that's mostly Python+NumPy+SciPy) and 411 MB on B_1 (A itself is 67 MB, C is 134 MB).
 
+## Results: stage 1 starting points (E2, bench.py, 2026-11-20, Windows laptop)
+`python bench.py --solvers gd power spec_gd spec_power sdr_gd sdr_power --out results/bench_stage1.json`
+(init_frac 0.3). **Machine conditions:** E1 and E3 ran at the same time until the middle of D_2. D_3 is the only
+fully clean instance. See work_process.md E2 for the re-runs.
+
+Final f, with the best of each row in bold. The A rows are identical for every solver (the A optimum, D6) and are left out.
+
+| inst | run | gd | power | spec_gd | spec_power | sdr_gd | sdr_power | spec_gd vs gd |
+|---|---|---|---|---|---|---|---|---|
+| B_1 | short | 0.0326 | 0.0368 | **0.0204** | 0.0244 | 0.0300 | 0.0376 | +37% |
+| B_1 | long | 0.0211 | 0.0264 | **0.0158** | 0.0166 | 0.0187 | 0.0244 | +25% |
+| B_2 | short | 0.0288 | 0.0366 | **0.0235** | 0.0284 | 0.0306 | 0.0467 | +19% |
+| B_2 | long | 0.0213 | 0.0234 | **0.0145** | 0.0209 | 0.0195 | 0.0199 | +32% |
+| B_3 | short | 0.0231 | 0.0291 | **0.0179** | 0.0199 | 0.0249 | 0.0302 | +22% |
+| B_3 | long | 0.0180 | 0.0217 | **0.0150** | 0.0161 | 0.0191 | 0.0199 | +17% |
+| C_1 | short | 0.0245 | 0.0293 | **0.0160** | 0.0198 | 0.0232 | 0.0272 | +35% |
+| C_1 | long | 0.0189 | 0.0206 | **0.0131** | 0.0152 | 0.0187 | 0.0200 | +31% |
+| C_2 | short | 0.0334 | 0.0354 | **0.0158** | 0.0160 | 0.0223 | 0.0281 | +53% |
+| C_2 | long | 0.0163 | 0.0183 | **0.0097** | 0.0128 | 0.0157 | 0.0176 | +40% |
+| C_3 | short | 0.0221 | 0.0261 | **0.0117** | 0.0137 | 0.0306 | 0.0434 | +47% |
+| C_3 | long | 0.0220 | 0.0253 | **0.0129** | 0.0130 | 0.0189 | 0.0161 | +41% |
+| D_1 | short | 0.0271 | 0.0374 | **0.0222** | 0.0266 | 0.0294 | 0.0383 | +18% |
+| D_1 | long | **0.0186** | 0.0394 | 0.0212 † | 0.0203 | 0.0192 | 0.0218 | −14% † |
+| D_2 | short | **0.0391** | 0.1129 † | 0.0498 † | 0.0935 † | 0.0576 † | 0.1243 † | −28% † |
+| D_2 | long | 0.0301 | 0.0279 | **0.0149** | 0.0171 | 0.0197 | 0.0229 | +50% |
+| D_3 | short | 0.0281 | 0.0380 | **0.0232** | 0.0282 | 0.0292 | 0.0391 | +17% |
+| D_3 | long | 0.0189 | 0.0226 | **0.0151** | 0.0168 | 0.0193 | 0.0220 | +20% |
+
+† These runs were starved by contention: spec_gd did 151 evaluations on D_1 long (vs 633 on D_3 long), and the
+D_2 short runs did 16–95. They were re-run back to back with nothing else running:
+
+| inst | run | gd | spec_gd | file |
+|---|---|---|---|---|
+| D_1 | short | 0.0274 | **0.0220** | `results/bench_stage1_D_idle.log` |
+| D_1 | long | 0.0185 | **0.0149** | `results/bench_stage1_D_idle.log` |
+| D_2 | short | 0.0299 | **0.0228** | `results/bench_stage1_D_idle.log` |
+| D_2 | long, pair 1 | 0.0234 | **0.0184** | `results/bench_stage1_D2_rerun.log` |
+| D_2 | long, pair 2 | 0.0273 | **0.0214** | `results/bench_stage1_D2_rerun.log` |
+
+(An earlier D_2 long spec_gd in `bench_stage1_D_idle.log`, 0.0222 with 163 evaluations, hit a slowdown in which
+the machine was about 4× slower for the whole run: LOBPCG did 34 iterations instead of ~110 in the same budget. In
+the re-run, GD itself did only 241–400 evaluations against ~690–820 earlier.)
+
+Findings:
+1. **Spectral + GD wins every B/C/D instance in both runs** once the starved runs are replaced: 18 of 18,
+   by +17% to +53% over GD from x0. The gain is largest on C (+31–53%).
+2. The start helps the power method too (spec_power beats power everywhere), but GD stays ahead of the power
+   method with every start.
+3. **The SDR start does not pay off end to end.** sdr_gd beats gd on most rows, but it loses to spec_gd on all of
+   them. It costs the same 30% of the budget, its rounded points (f ≈ 0.13–0.20) are not better starting
+   points for GD than phase(v) (≈ 0.20), and on D its Burer–Monteiro solve gets only 7–20 iterations.
+4. **Machine speed on this laptop varies 2–4× over minutes** (other processes, power state). The same solver on
+   the same instance did 241 to 826 evaluations in 18 s. Only back-to-back pairs are evidence.
+
+## Results: stage 1 sensitivity (E3, experiments/stage1_init.py e3, 2026-11-20)
+Spectral + GD, final f, as a function of init_frac. **B_1 and C_1 ran at the same time as E2; D_1 ran at the
+same time as E2's D_1/D_2.** Noise is ±10% or more.
+
+| init_frac | B_1 short | B_1 long | C_1 short | C_1 long | D_1 short | D_1 long |
+|---|---|---|---|---|---|---|
+| 0.05 | 0.0296 | 0.0201 | 0.0241 | 0.0154 | 0.0338 | 0.0214 |
+| 0.1 | 0.0271 | 0.0169 | 0.0220 | 0.0147 | 0.0319 | 0.0179 |
+| 0.2 | 0.0249 | 0.0158 | 0.0195 | 0.0136 | 0.0286 | **0.0166** |
+| 0.3 | **0.0228** | 0.0158 | **0.0160** | 0.0135 | 0.0270 | 0.0209 ‡ |
+| 0.5 | 0.0239 | **0.0150** | 0.0171 | **0.0131** | **0.0250** | 0.0214 |
+| 0.1, LOBPCG forced | 0.0314 | 0.0152 | 0.0211 | 0.0131 | 0.0327 | 0.0220 |
+| 0.3, LOBPCG forced | 0.0261 | 0.0155 | 0.0172 | 0.0143 | 0.0254 | 0.0186 |
+| SDR + GD, r = 4 | 0.0360 | 0.0175 | 0.0332 | 0.0178 | 0.0360 | 0.0329 |
+| SDR + GD, r = 16 | 0.0328 | 0.0184 | 0.0274 | 0.0180 | 0.0349 | 0.0323 |
+
+‡ The start took 7.15 s against a 5.4 s budget (open issue O1).
+
+Findings: init_frac ≤ 0.1 is clearly too little. In the short run 0.3–0.5 is best; in the long run 0.2–0.5 is
+flat within the noise. The "dense" choice at frac 0.5 in the long run (exact eigenvectors, ~3.6–4.3 s) is no
+better than LOBPCG. SDR + GD loses at both ranks.
+
 ## Ideas queue
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
 - complex64 iterations (matvec about 2× faster), float64 polish.
@@ -119,3 +195,7 @@ Official check (`radar_package/test_solver.py`, short run): both wrappers return
 - `eigsh(A, which="SA")` and shift-invert `eigsh(sigma=-1)` for λmin at N=4096: both ran > 10 min (clustered small
   eigenvalues; shift-invert does a sparse LU of a dense matrix). For offline stats we use a full `eigvalsh` (~55 s).
   Inside a solver, λmin isn't affordable at N=4096. We'll need a cheap lower bound or none at all.
+- **SDR start (low-rank Burer–Monteiro + Gaussian randomization) as a starting point for GD** (E1–E3,
+  2026-11-20). It gives the lowest f(start) at r = 2 (≈ 0.13), but end to end it loses to the spectral start on
+  every B/C/D row at the same 30% budget, and at r = 4 and r = 16. On D only 4–20 Burer–Monteiro iterations
+  fit. It is still useful offline, as an estimate of the SDP bound.
