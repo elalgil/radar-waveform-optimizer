@@ -1,0 +1,24 @@
+--- A_1.npz: N=64 K=16 J=1 (load 0 s)
+  spectral   n=   8 best=-3.650098 median=-3.650098 at best=100% distinct=1 (600 it, 0.0s)
+  sdr_round  n= 500 best=-3.650098 median=-3.650098 at best=100% distinct=1 (400 it, 0.9s)
+  random     n= 500 best=-3.650098 median=-3.650098 at best=100% distinct=1 (600 it, 1.1s)
+  chirp      n=   1 best=-3.650098 median=-3.650098 at best=100% distinct=1 (400 it, 0.0s)
+  wanted     n=   1 best=-3.650098 median=-3.650098 at best=100% distinct=1 (400 it, 0.0s)
+  lambda_min=-3.727847  SDP (BM r=16, 86 it) ~ -3.650098  best found=-3.650098
+  lowest local minima (value, count): [[-3.650098, 1010]]
+--- A_2.npz: N=64 K=16 J=1 (load 0 s)
+  spectral   n=   8 best=-3.971316 median=-3.971316 at best=100% distinct=1 (400 it, 0.0s)
+  sdr_round  n= 500 best=-3.971316 median=-3.971316 at best=100% distinct=1 (200 it, 0.3s)
+  random     n= 500 best=-3.971316 median=-3.971316 at best=100% distinct=1 (400 it, 0.6s)
+  chirp      n=   1 best=-3.971316 median=-3.971316 at best=100% distinct=1 (400 it, 0.0s)
+  wanted     n=   1 best=-3.971316 median=-3.971316 at best=100% distinct=1 (400 it, 0.0s)
+  lambda_min=-3.975785  SDP (BM r=16, 220 it) ~ -3.971316  best found=-3.971316
+  lowest local minima (value, count): [[-3.971316, 1010]]
+--- A_3.npz: N=64 K=16 J=1 (load 0 s)
+  spectral   n=   8 best=-3.864359 median=-3.864359 at best=100% distinct=1 (400 it, 0.0s)
+  sdr_round  n= 500 best=-3.864359 median=-3.864359 at best=100% distinct=1 (200 it, 0.3s)
+  random     n= 500 best=-3.864359 median=-3.864359 at best=100% distinct=1 (400 it, 0.6s)
+  chirp      n=   1 best=-3.864359 median=-3.864359 at best=100% distinct=1 (400 it, 0.0s)
+  wanted     n=   1 best=-3.864359 median=-3.864359 at best=100% distinct=1 (400 it, 0.0s)
+  lambda_min=-3.925874  SDP (BM r=16, 76 it) ~ -3.864359  best found=-3.864359
+  lowest local minima (value, count): [[-3.864359, 1010]]

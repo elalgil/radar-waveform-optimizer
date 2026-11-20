@@ -1,0 +1,36 @@
+A_1.npz  short gd           f=-3.65009793  t=  4.50s  evals=167276
+A_1.npz  short power        f=-3.65009793  t=  4.50s  evals=308225
+A_1.npz  short spec_gd      f=-3.65009793  t=  4.51s  evals=177592
+A_1.npz  short spec_power   f=-3.65009793  t=  4.51s  evals=336368
+A_1.npz  short sdr_gd       f=-3.65009793  t=  4.51s  evals=170603
+A_1.npz  short sdr_power    f=-3.65009793  t=  4.51s  evals=319787
+A_1.npz  long  gd           f=-3.65009793  t= 18.01s  evals=667769
+A_1.npz  long  power        f=-3.65009793  t= 18.01s  evals=1228805
+A_1.npz  long  spec_gd      f=-3.65009793  t= 18.03s  evals=611716
+A_1.npz  long  spec_power   f=-3.65009793  t= 18.02s  evals=1249537
+A_1.npz  long  sdr_gd       f=-3.65009793  t= 18.03s  evals=689529
+A_1.npz  long  sdr_power    f=-3.65009793  t= 18.04s  evals=1200955
+A_2.npz  short gd           f=-3.97131553  t=  4.53s  evals=149540
+A_2.npz  short power        f=-3.97131553  t=  4.50s  evals=284650
+A_2.npz  short spec_gd      f=-3.97131553  t=  4.50s  evals=153149
+A_2.npz  short spec_power   f=-3.97131553  t=  4.50s  evals=293291
+A_2.npz  short sdr_gd       f=-3.97131553  t=  4.51s  evals=158856
+A_2.npz  short sdr_power    f=-3.97131553  t=  4.50s  evals=292192
+A_2.npz  long  gd           f=-3.97131553  t= 18.01s  evals=610962
+A_2.npz  long  power        f=-3.97131553  t= 18.01s  evals=1170222
+A_2.npz  long  spec_gd      f=-3.97131553  t= 18.03s  evals=636162
+A_2.npz  long  spec_power   f=-3.97131553  t= 18.02s  evals=1200445
+A_2.npz  long  sdr_gd       f=-3.97131553  t= 18.09s  evals=478393
+A_2.npz  long  sdr_power    f=-3.97131553  t= 18.03s  evals=346286
+A_3.npz  short gd           f=-3.86435930  t=  4.52s  evals= 58855
+A_3.npz  short power        f=-3.86435930  t=  4.50s  evals=108188
+A_3.npz  short spec_gd      f=-3.86435930  t=  4.51s  evals= 58025
+A_3.npz  short spec_power   f=-3.86435930  t=  4.51s  evals=103508
+A_3.npz  short sdr_gd       f=-3.86435930  t=  4.50s  evals= 44792
+A_3.npz  short sdr_power    f=-3.86435930  t=  4.50s  evals= 73947
+A_3.npz  long  gd           f=-3.86435930  t= 18.00s  evals=223777
+A_3.npz  long  power        f=-3.86435930  t= 18.01s  evals=497144
+A_3.npz  long  spec_gd      f=-3.86435930  t= 18.02s  evals=245923
+A_3.npz  long  spec_power   f=-3.86435930  t= 18.01s  evals=466232
+A_3.npz  long  sdr_gd       f=-3.86435930  t= 18.03s  evals=239748
+A_3.npz  long  sdr_power    f=-3.86435930  t= 18.01s  evals=444076

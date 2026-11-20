@@ -1,0 +1,100 @@
+--- A_1.npz: N=64 K=16 J=1 (load 0 s)
+  f_chirp                0.59840
+  spectral_lobpcg_0.4s   f_start=-3.61694  t=1.65s  chosen=v1
+  spectral_lobpcg_1.3s   f_start=-3.61694  t=0.04s  chosen=v1
+  spectral_dense         f_start=-3.61694  t=0.00s  chosen=v1
+  sdr_r2_1.3s            f_start=-3.65010  t=0.01s  chosen=g15  bm=-3.65010 (121 it)
+  sdr_r4_1.3s            f_start=-3.65010  t=0.01s  chosen=g22  bm=-3.65010 (146 it)
+  sdr_r8_1.3s            f_start=-3.65010  t=0.01s  chosen=g31  bm=-3.65010 (99 it)
+  sdr_r16_1.3s           f_start=-3.65010  t=0.01s  chosen=g6  bm=-3.65010 (86 it)
+  sdr_r8_5.4s            f_start=-3.65010  t=0.01s  chosen=g31  bm=-3.65010 (99 it)
+--- A_2.npz: N=64 K=16 J=1 (load 0 s)
+  f_chirp                0.91347
+  spectral_lobpcg_0.4s   f_start=-3.97044  t=4.16s  chosen=v1
+  spectral_lobpcg_1.3s   f_start=-3.97044  t=32.07s  chosen=v1
+  spectral_dense         f_start=-3.97044  t=0.00s  chosen=v1
+  sdr_r2_1.3s            f_start=-3.97132  t=0.01s  chosen=g15  bm=-3.97132 (91 it)
+  sdr_r4_1.3s            f_start=-3.97132  t=0.01s  chosen=g18  bm=-3.97132 (65 it)
+  sdr_r8_1.3s            f_start=-3.97132  t=0.01s  chosen=g20  bm=-3.97132 (84 it)
+  sdr_r16_1.3s           f_start=-3.97132  t=0.03s  chosen=g23  bm=-3.97132 (220 it)
+  sdr_r8_5.4s            f_start=-3.97132  t=0.01s  chosen=g20  bm=-3.97132 (84 it)
+--- A_3.npz: N=64 K=16 J=1 (load 0 s)
+  f_chirp                0.78474
+  spectral_lobpcg_0.4s   f_start=-3.82022  t=2.70s  chosen=v1
+  spectral_lobpcg_1.3s   f_start=-3.82022  t=5.85s  chosen=v1
+  spectral_dense         f_start=-3.82022  t=0.00s  chosen=v1
+  sdr_r2_1.3s            f_start=-3.86436  t=0.01s  chosen=g18  bm=-3.86436 (75 it)
+  sdr_r4_1.3s            f_start=-3.86436  t=0.01s  chosen=g26  bm=-3.86436 (83 it)
+  sdr_r8_1.3s            f_start=-3.86436  t=0.01s  chosen=g6  bm=-3.86436 (154 it)
+  sdr_r16_1.3s           f_start=-3.86436  t=0.01s  chosen=g19  bm=-3.86436 (76 it)
+  sdr_r8_5.4s            f_start=-3.86436  t=0.02s  chosen=g6  bm=-3.86436 (154 it)
+--- B_1.npz: N=2048 K=4096 J=0 (load 6 s)
+  f_chirp                0.99499
+  spectral_lobpcg_0.4s   f_start=0.21087  t=0.35s  chosen=mix4
+  spectral_lobpcg_1.3s   f_start=0.20919  t=1.02s  chosen=v2
+  spectral_dense         f_start=0.21683  t=3.89s  chosen=mix2
+  sdr_r2_1.3s            f_start=0.13289  t=1.16s  chosen=g3  bm=0.03719 (49 it)
+  sdr_r4_1.3s            f_start=0.18096  t=1.16s  chosen=g3  bm=0.03824 (40 it)
+  sdr_r8_1.3s            f_start=0.20068  t=1.16s  chosen=g18  bm=0.04427 (29 it)
+  sdr_r16_1.3s           f_start=0.22375  t=1.17s  chosen=g2  bm=0.05129 (24 it)
+  sdr_r8_5.4s            f_start=0.19183  t=4.67s  chosen=g12  bm=0.01715 (130 it)
+--- B_2.npz: N=2048 K=4096 J=0 (load 6 s)
+  f_chirp                1.01494
+  spectral_lobpcg_0.4s   f_start=0.22516  t=0.35s  chosen=mix4
+  spectral_lobpcg_1.3s   f_start=0.20255  t=0.87s  chosen=mix1
+  spectral_dense         f_start=0.19901  t=3.43s  chosen=mix3
+  sdr_r2_1.3s            f_start=0.13488  t=1.16s  chosen=g9  bm=0.03615 (47 it)
+  sdr_r4_1.3s            f_start=0.17726  t=1.16s  chosen=g2  bm=0.03612 (41 it)
+  sdr_r8_1.3s            f_start=0.19596  t=1.17s  chosen=g11  bm=0.04051 (32 it)
+  sdr_r16_1.3s           f_start=0.22232  t=1.16s  chosen=g10  bm=0.04840 (24 it)
+  sdr_r8_5.4s            f_start=0.17547  t=4.65s  chosen=g11  bm=0.01648 (133 it)
+--- B_3.npz: N=2048 K=4096 J=0 (load 6 s)
+  f_chirp                0.97770
+  spectral_lobpcg_0.4s   f_start=0.21727  t=0.34s  chosen=mix8
+  spectral_lobpcg_1.3s   f_start=0.20400  t=0.96s  chosen=mix8
+  spectral_dense         f_start=0.20192  t=3.68s  chosen=v4
+  sdr_r2_1.3s            f_start=0.13602  t=1.16s  chosen=g20  bm=0.03441 (47 it)
+  sdr_r4_1.3s            f_start=0.18119  t=1.15s  chosen=g6  bm=0.03412 (43 it)
+  sdr_r8_1.3s            f_start=0.19687  t=1.17s  chosen=g9  bm=0.03863 (34 it)
+  sdr_r16_1.3s           f_start=0.22424  t=1.17s  chosen=g6  bm=0.04911 (23 it)
+  sdr_r8_5.4s            f_start=0.17879  t=4.63s  chosen=g30  bm=0.01624 (133 it)
+--- C_1.npz: N=2048 K=4096 J=16 (load 6 s)
+  f_chirp                1.02268
+  spectral_lobpcg_0.4s   f_start=0.21604  t=0.32s  chosen=mix7
+  spectral_lobpcg_1.3s   f_start=0.20201  t=0.88s  chosen=mix1
+  spectral_dense         f_start=0.19774  t=3.21s  chosen=v4
+  sdr_r2_1.3s            f_start=0.13534  t=1.15s  chosen=g4  bm=0.03773 (51 it)
+  sdr_r4_1.3s            f_start=0.17610  t=1.16s  chosen=svd1  bm=0.03039 (43 it)
+  sdr_r8_1.3s            f_start=0.20326  t=1.17s  chosen=g28  bm=0.03307 (33 it)
+  sdr_r16_1.3s           f_start=0.22044  t=1.17s  chosen=g6  bm=0.04184 (23 it)
+  sdr_r8_5.4s            f_start=0.18213  t=4.63s  chosen=g26  bm=0.01170 (170 it)
+--- C_2.npz: N=2048 K=4096 J=16 (load 6 s)
+  f_chirp                0.99601
+  spectral_lobpcg_0.4s   f_start=0.21483  t=0.36s  chosen=v4
+  spectral_lobpcg_1.3s   f_start=0.20853  t=0.99s  chosen=v4
+  spectral_dense         f_start=0.18623  t=3.81s  chosen=mix2
+  sdr_r2_1.3s            f_start=0.12288  t=1.15s  chosen=g2  bm=0.02606 (63 it)
+  sdr_r4_1.3s            f_start=0.16925  t=1.15s  chosen=g12  bm=0.02460 (52 it)
+  sdr_r8_1.3s            f_start=0.19568  t=1.14s  chosen=g16  bm=0.02985 (42 it)
+  sdr_r16_1.3s           f_start=0.20590  t=1.16s  chosen=g26  bm=0.03702 (29 it)
+  sdr_r8_5.4s            f_start=0.17853  t=4.64s  chosen=g13  bm=0.01211 (169 it)
+--- C_3.npz: N=2048 K=4096 J=16 (load 6 s)
+  f_chirp                0.98971
+  spectral_lobpcg_0.4s   f_start=0.21906  t=0.28s  chosen=v3
+  spectral_lobpcg_1.3s   f_start=0.18994  t=0.93s  chosen=v1
+  spectral_dense         f_start=0.19113  t=2.84s  chosen=mix3
+  sdr_r2_1.3s            f_start=0.12612  t=1.15s  chosen=g26  bm=0.02775 (68 it)
+  sdr_r4_1.3s            f_start=0.16443  t=1.14s  chosen=g17  bm=0.02442 (55 it)
+  sdr_r8_1.3s            f_start=0.18461  t=1.16s  chosen=svd1  bm=0.02693 (44 it)
+  sdr_r16_1.3s           f_start=0.21342  t=1.16s  chosen=g29  bm=0.03391 (30 it)
+  sdr_r8_5.4s            f_start=0.18413  t=4.63s  chosen=svd1  bm=0.01292 (138 it)
+--- D_1.npz: N=4096 K=8192 J=0 (load 97 s)
+  f_chirp                0.98751
+  spectral_lobpcg_0.4s   f_start=0.28236  t=1.00s  chosen=v2
+  spectral_lobpcg_1.3s   f_start=0.23651  t=1.25s  chosen=v3
+  sdr_r2_1.3s            f_start=0.22630  t=1.85s  chosen=g11  bm=0.13694 (7 it)
+  sdr_r4_1.3s            f_start=0.24307  t=1.48s  chosen=g16  bm=0.10749 (8 it)
+  sdr_r8_1.3s            f_start=0.27001  t=1.43s  chosen=g29  bm=0.11987 (7 it)
+  sdr_r16_1.3s           f_start=0.33355  t=1.57s  chosen=g25  bm=0.17786 (6 it)
+  sdr_r8_5.4s            f_start=0.22393  t=5.52s  chosen=g29  bm=0.05432 (20 it)
+--- D_2.npz: N=4096 K=8192 J=0 (load 91 s)

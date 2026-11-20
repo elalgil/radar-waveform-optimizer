@@ -34,6 +34,11 @@ RUNS = {"short": 5.0, "long": 20.0}
 SOLVERS = {                      # name -> "module:function"
     "gd": "baselines:run_gd",
     "power": "baselines:run_power",
+    # stage 1 (improved_baseline/): better starting point + the same baseline local solver
+    "spec_gd": "improved_baseline.solvers:run_spectral_gd",
+    "spec_power": "improved_baseline.solvers:run_spectral_power",
+    "sdr_gd": "improved_baseline.solvers:run_sdr_gd",
+    "sdr_power": "improved_baseline.solvers:run_sdr_power",
 }
 
 
@@ -74,7 +79,8 @@ def main():
                 val = float(problem.objective(problem.project(best.x, param), param))
                 ok = el <= RUNS[r]
                 res.setdefault(name, {}).setdefault(r, {})[s] = {
-                    "f": val, "time": el, "ok": ok, "iters": len(best.hist), "hist": thin(best.hist)}
+                    "f": val, "time": el, "ok": ok, "iters": len(best.hist), "hist": thin(best.hist),
+                    "info": getattr(best, "info", None)}          # start diagnostics (improved_baseline)
                 print(f"{name:8s} {r:5s} {s:12s} f={val:+.8f}  t={el:6.2f}s  evals={len(best.hist):6d}"
                       f"{'' if ok else '  LATE'}", flush=True)
         json.dump(res, open(a.out, "w"))
