@@ -348,6 +348,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | V3 | Model v0.1 correctness: CD/MM monotone, D − A ⪰ 0, time limits, starts | done | `code/experiments/check_v01.py`, `code/results/check_v01.{json,log}` |
 | E7 | Model v0.1 benchmark: gd, spec_gd and 5 v01 configurations, B_1/C_1/D_1, both runs, 2 repeats | done | `code/results/bench_v01_rep{1,2}.{json,log}`, NOTES.md |
 | E8 | Should the 5 s and 20 s runs use different (start × main algorithm × start budget)? 16 combinations, B_1/C_1/D_1, 2 repeats | done | `code/experiments/e8_run_length.py` (run / report / selftest), `code/results/e8_run_length.{json,log}`, `e8_run_length_report.md` |
+| E9 | O6 diagnosis: why L-BFGS stops early on N = 2048, and does complex128 continue? B_1/C_1, 2 seeds | done | `code/experiments/o6_diagnose.py`, `code/results/o6_diagnose.{json,log}` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -849,6 +850,49 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   instance. The cross regret is 0.0% in both directions (same combination), as stated above. The tables are
   unchanged; `e8_run_length_report.md` was regenerated from the same json.
 
+### E9. O6 diagnosis: is the long-run stall a local minimum? (2026-11-20, eytanezer)
+* **Question:** on N = 2048 the default (`v01_lbfgs_spec`, D15) returns long before 18 s (O6). Why does L-BFGS
+  stop, and is the stall point already a local minimum (then the idle time must go to exploration), or would double
+  precision keep descending (then a complex128 continuation pays)?
+* **Setup:** `experiments/o6_diagnose.py --seeds 0 1`: B_1 and C_1, the default pipeline with max_time 20, with
+  scipy's `minimize` wrapped to log every L-BFGS call. At the returned x*: the float64 f, the phase-gradient norm,
+  and the float32 rounding noise of f. Then two 5 s continuations from x*: L-BFGS in complex128 (every array in
+  double), and the default complex64 L-BFGS as the control. Apple M4, one thread, `caffeinate -i`, otherwise idle
+  (load ~1.3, no other Python job).
+* **Result:**
+
+  | inst / seed | returned | f* | ‖g‖ at x* (at x0) | float32 noise of f | gain, complex128 5 s | gain, complex64 5 s |
+  |---|---|---|---|---|---|---|
+  | B_1 / 0 | 6.40 s | 0.0134967 | 4.2e-6 (5.1e-2) | 5.0e-7 rel. | **1.08e-2** (1.80 s used) | 2.6e-9 |
+  | B_1 / 1 | 8.31 s | 0.0134329 | 7.2e-6 | 9.2e-7 rel. | **2.20e-3** (2.96 s) | −3.7e-9 |
+  | C_1 / 0 | 7.15 s | 0.0121833 | 2.9e-6 | 1.1e-6 rel. | 3.0e-5 (1.43 s) | 1.5e-6 |
+  | C_1 / 1 | 6.89 s | 0.0119291 | 2.2e-6 | 1.0e-6 rel. | 8.2e-6 (1.40 s) | 1.2e-7 |
+
+  (gain = relative decrease of the float64 f.)
+  * **Why it stops:** the first L-BFGS call runs 1–3 s, then ends with "CONVERGENCE: RELATIVE REDUCTION OF F <=
+    FACTR*EPSMCH" (once "ABNORMAL" in the line search). With ftol = 0 that test fires when the float32 f does
+    not decrease at all. Each of the 20 restarts then does 1–2 iterations and stops the same way (~0.3 s in all),
+    and the solver returns. **The cause in O6 is confirmed: float32 resolution**, not a time or iteration limit.
+    The message is mostly the ftol test, not the line-search failure that O6 guessed.
+  * The complex64 control gains nothing (≤ 1.5e-6): restarting in single precision is useless.
+  * **complex128 continues on B_1 by 0.2–1.1%**, above the grader's 1e-4 tie tolerance, in under 3 s. On C_1 it
+    gains only 1e-5–3e-5, below the tie tolerance. After 1.4–3 s complex128 L-BFGS also stops (‖g‖ ≈ 2e-10):
+    then x* is a true local minimum, and about 9–11 s of the 18 s are still unused.
+  * On the M4 the default returns even earlier (6.4–8.3 s) than on the Windows laptop in E8 (8.7–12.1 s).
+  * The two seeds (different LOBPCG blocks) end 0.5% apart on B_1 and **2.1% apart on C_1**: different spectral
+    starts reach different local minima.
+* **Conclusion:**
+  * The stall is float32 resolution. On B_1 the float32 stall point is *not* yet a local minimum: a complex128
+    continuation is worth 0.2–1.1% there, and it is cheap (≤ 3 s). On C_1 it is already a local minimum.
+  * Even after the complex128 continuation, ~9–11 s of the long run remain unused on N = 2048. Only exploration
+    (other starts, perturbations) can use that, and the seed-to-seed spread (up to 2.1%) shows there are better
+    local minima to find.
+  * Proposed fix (not implemented yet): when complex64 L-BFGS stalls, continue in complex128 from the best point;
+    when that stalls too, spend the rest on exploration. Neither branches on max_time: both are triggered by time
+    left after convergence.
+  * Caveats: 2 instances, 2 seeds, one machine. Whether the short run stalls too (the first call took 1.0–2.9 s
+    here, against ~2.9 s of L-BFGS time in the short run) was not measured.
+
 ## 4. Current state (update this section when it changes)
 * **Best solver so far:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
@@ -867,8 +911,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
      (PLAN.md). **Started as model v0.1 (D13):** L-BFGS, coordinate descent, Gershgorin MM, and the quiet
      tone/path starts are implemented and checked (V3). Benchmarked in E7, and the default is v01_lbfgs (D14).
      Next for v0.1:
-     * **O6: use the long-run time that L-BFGS leaves idle** on N = 2048. Candidates: continue in complex128
-       when the float32 line search fails, or restart L-BFGS from the next-best start and keep the best.
+     * **O6: use the long-run time that L-BFGS leaves idle** on N = 2048. E9: the cause is float32 resolution;
+       continue in complex128 when complex64 L-BFGS stalls (0.2–1.1% on B_1, ~0 on C_1), then explore other
+       starts / perturbations with the ~9–11 s still left.
      * confirm on all 12 public instances with the official grader;
      * tune the L-BFGS memory;
      * ~~ablate the starts~~: done in E8 (the spectral start alone is best, D15).
@@ -920,10 +965,14 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     complex128 from the best point, or restart from another start and keep the best.
   * To do: verify the cause (log scipy's message per restart), implement one of the two, and re-run the long
     rows of E8.
+  * **Cause verified by E9 (2026-11-20, eytanezer):** float32 resolution (scipy's ftol test with ftol = 0, then
+    1-iteration restarts). A complex128 continuation gains 0.2–1.1% on B_1 and ≤ 3e-5 on C_1, then stops at a
+    true local minimum, still leaving ~9–11 s of 18 s. So both candidates are needed: complex128 first (cheap),
+    then exploration for the rest. Still open: implement, and re-run the long rows on all 6 B/C public instances.
 
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6 |
-| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`) |
 | _(add yours)_ | | |

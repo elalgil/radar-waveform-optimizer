@@ -1,0 +1,2230 @@
+{
+ "B_1.npz": {
+  "0": {
+   "returned": 6.402216124999541,
+   "lbfgs_info": {
+    "local": "lbfgs",
+    "evals": 1225,
+    "restarts": 21,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "memory": 10
+   },
+   "calls": [
+    {
+     "message": "ABNORMAL: ",
+     "nit": 838,
+     "nfev": 891,
+     "f": 0.013496744446456432,
+     "t_start": 5.113466124999832,
+     "t_end": 6.095149374999892
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 8,
+     "nfev": 49,
+     "f": 0.013496700674295425,
+     "t_start": 6.095253542000137,
+     "t_end": 6.139755374999368
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.1398740419972455,
+     "t_end": 6.153712583996821
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.153795208996598,
+     "t_end": 6.167078541999217
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.167219083999953,
+     "t_end": 6.181078541998431
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.181169041999965,
+     "t_end": 6.195007958998758
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.195074583996757,
+     "t_end": 6.2091152089997195
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.209193374997994,
+     "t_end": 6.223276166998403
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.223348333998729,
+     "t_end": 6.2369097089977
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.236994708997372,
+     "t_end": 6.2508506669983035
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.25094045899823,
+     "t_end": 6.264103791996604
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.264174333999108,
+     "t_end": 6.278018541997881
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.278079208997951,
+     "t_end": 6.2923118749968125
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.292368458998681,
+     "t_end": 6.305765166998754
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.305825499999628,
+     "t_end": 6.319199416997435
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.319262083998183,
+     "t_end": 6.332942458997422
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.333004000000074,
+     "t_end": 6.3465288749976025
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.346605583999917,
+     "t_end": 6.360408249998727
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.360460291998606,
+     "t_end": 6.374055791999126
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.374113499998202,
+     "t_end": 6.387892416998511
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 15,
+     "f": 0.01349669974297285,
+     "t_start": 6.3879537919965514,
+     "t_end": 6.401212249998935
+    }
+   ],
+   "at_xstar": {
+    "f64": 0.013496706552032167,
+    "gnorm": 4.2227035900711736e-06,
+    "gmax": 3.498038896001503e-07,
+    "f32_noise": 6.809059316381649e-09
+   },
+   "at_x0": {
+    "f64": 0.9949860152332222,
+    "gnorm": 0.05144582057989542,
+    "gmax": 0.0040589584363820656,
+    "f32_noise": 1.755637279998723e-08
+   },
+   "continue": {
+    "complex128": {
+     "stats": {
+      "f64": 0.013350680448338457,
+      "gnorm": 2.517145736492046e-10,
+      "gmax": 2.445309257546182e-11,
+      "f32_noise": 1.884773306176646e-09
+     },
+     "calls": [
+      {
+       "message": "ABNORMAL: ",
+       "nit": 646,
+       "nfev": 722,
+       "f": 0.013350680448338464,
+       "t_start": 20256.200473291,
+       "t_end": 20257.455921666
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.456023541,
+       "t_end": 20257.480857833
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.480946875,
+       "t_end": 20257.507127666
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.507182083,
+       "t_end": 20257.532280541
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.53232325,
+       "t_end": 20257.558151541
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.558244708,
+       "t_end": 20257.583585791
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.583622958,
+       "t_end": 20257.60975575
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.609789708,
+       "t_end": 20257.636868416
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.636907875,
+       "t_end": 20257.662677041
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.662713333,
+       "t_end": 20257.688915791
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.688948708,
+       "t_end": 20257.716699541
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.716745458,
+       "t_end": 20257.753781208
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.753860208,
+       "t_end": 20257.781505708
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.78161025,
+       "t_end": 20257.809009458
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.809108958,
+       "t_end": 20257.836467666
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.836555625,
+       "t_end": 20257.865941666
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.866035375,
+       "t_end": 20257.892665458
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.892765125,
+       "t_end": 20257.920167916
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.920250125,
+       "t_end": 20257.945369541
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.94546475,
+       "t_end": 20257.972652125
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 17,
+       "f": 0.013350680448338459,
+       "t_start": 20257.972711375,
+       "t_end": 20258.00314725
+      }
+     ],
+     "time": 1.8028940000003786,
+     "evals": 1062,
+     "rel_gain": 0.01081938790998783
+    },
+    "complex64": {
+     "stats": {
+      "f64": 0.013496706516392712,
+      "gnorm": 4.209946239937581e-06,
+      "gmax": 3.49166127349265e-07,
+      "f32_noise": 1.1430032734530138e-08
+     },
+     "calls": [
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 20,
+       "f": 0.013496702536940575,
+       "t_start": 20258.01911475,
+       "t_end": 20258.0433915
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 3,
+       "nfev": 47,
+       "f": 0.013496695086359978,
+       "t_start": 20258.043489166,
+       "t_end": 20258.091273791
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.091407666,
+       "t_end": 20258.105665916
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.1057875,
+       "t_end": 20258.12020525
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.120330083,
+       "t_end": 20258.13405825
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.13414675,
+       "t_end": 20258.147646416
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.147758125,
+       "t_end": 20258.161031208
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.161121416,
+       "t_end": 20258.175000708
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.175119916,
+       "t_end": 20258.191537791
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.191615208,
+       "t_end": 20258.204681458
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.204798041,
+       "t_end": 20258.218699041
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.218808791,
+       "t_end": 20258.23257425
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.232692291,
+       "t_end": 20258.246392625
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.246475333,
+       "t_end": 20258.259410125
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.259518041,
+       "t_end": 20258.272995833
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.273059041,
+       "t_end": 20258.286140166
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.286212041,
+       "t_end": 20258.300058458
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.300125583,
+       "t_end": 20258.31511675
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.315189,
+       "t_end": 20258.329563208
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.32968275,
+       "t_end": 20258.343752291
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013496696949005127,
+       "t_start": 20258.343819958,
+       "t_end": 20258.358564833
+      }
+     ],
+     "time": 0.3452377499997965,
+     "evals": 333,
+     "rel_gain": 2.6406038237186043e-09
+    }
+   }
+  },
+  "1": {
+   "returned": 8.314544374999969,
+   "lbfgs_info": {
+    "local": "lbfgs",
+    "evals": 2666,
+    "restarts": 21,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "memory": 10
+   },
+   "calls": [
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2303,
+     "nfev": 2386,
+     "f": 0.01343291811645031,
+     "t_start": 5.1170116670000425,
+     "t_end": 8.059248916997603
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.059352374999435,
+     "t_end": 8.072291499996936
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.072378208998998,
+     "t_end": 8.08467487499729
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.084736834000068,
+     "t_end": 8.097445791998325
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.097512874999666,
+     "t_end": 8.110033624998323
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.110091833998013,
+     "t_end": 8.122500958997989
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.122566624999308,
+     "t_end": 8.135195958999248
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.135282041999744,
+     "t_end": 8.147918291997485
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.14801133400033,
+     "t_end": 8.160511209000106
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.160561791999498,
+     "t_end": 8.173063541999
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.173122624997632,
+     "t_end": 8.18582024999705
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.185887666997587,
+     "t_end": 8.198287374998472
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.19833962499979,
+     "t_end": 8.21099591699749
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.211047916996904,
+     "t_end": 8.223768374999054
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.223823958996945,
+     "t_end": 8.236518333997083
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.236570749999373,
+     "t_end": 8.249717249997047
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.249786249998579,
+     "t_end": 8.26239270899896
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.262479624998377,
+     "t_end": 8.275128208999377
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.275198791998264,
+     "t_end": 8.287772166997456
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.287832416997844,
+     "t_end": 8.30041454199818
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 14,
+     "f": 0.013432919047772884,
+     "t_start": 8.300473541999963,
+     "t_end": 8.313395249999303
+    }
+   ],
+   "at_xstar": {
+    "f64": 0.013432930409820605,
+    "gnorm": 7.24931045654117e-06,
+    "gmax": 4.6692318204885967e-07,
+    "f32_noise": 1.229337029569344e-08
+   },
+   "at_x0": {
+    "f64": 0.9949860152332222,
+    "gnorm": 0.05144582057989542,
+    "gmax": 0.0040589584363820656,
+    "f32_noise": 1.755637279998723e-08
+   },
+   "continue": {
+    "complex128": {
+     "stats": {
+      "f64": 0.013403347776824504,
+      "gnorm": 2.1837448723138532e-10,
+      "gmax": 2.0240116502936416e-11,
+      "f32_noise": 6.435817212491202e-09
+     },
+     "calls": [
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1386,
+       "nfev": 1438,
+       "f": 0.013403347776824535,
+       "t_start": 20266.700578541,
+       "t_end": 20269.163282041
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 3,
+       "nfev": 16,
+       "f": 0.013403347776824504,
+       "t_start": 20269.163378166,
+       "t_end": 20269.188602416
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.188666375,
+       "t_end": 20269.213104416
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.213150541,
+       "t_end": 20269.2387785
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.2388185,
+       "t_end": 20269.26222225
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.26226,
+       "t_end": 20269.286906083
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.286939833,
+       "t_end": 20269.312068958
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.312100375,
+       "t_end": 20269.336486666
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.336519333,
+       "t_end": 20269.3621665
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.362198458,
+       "t_end": 20269.387405125
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.387449208,
+       "t_end": 20269.412205833
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.41224675,
+       "t_end": 20269.437792416
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.437826041,
+       "t_end": 20269.463735875
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.463773166,
+       "t_end": 20269.489274083
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.489306916,
+       "t_end": 20269.513770916
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.513802291,
+       "t_end": 20269.539078333
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.539108375,
+       "t_end": 20269.564615
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.564651083,
+       "t_end": 20269.589604833
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.589635375,
+       "t_end": 20269.614195125
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.614229083,
+       "t_end": 20269.63955975
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 17,
+       "f": 0.013403347776824504,
+       "t_start": 20269.63959075,
+       "t_end": 20269.665387958
+      }
+     ],
+     "time": 2.9649154159997124,
+     "evals": 1777,
+     "rel_gain": 0.0022022471712110215
+    },
+    "complex64": {
+     "stats": {
+      "f64": 0.013432930459793723,
+      "gnorm": 7.249302772792166e-06,
+      "gmax": 4.6686149664838303e-07,
+      "f32_noise": 1.0480698264120347e-08
+     },
+     "calls": [
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.678117416,
+       "t_end": 20269.691112125
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.691202958,
+       "t_end": 20269.703711041
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.703800666,
+       "t_end": 20269.717329333
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.717396291,
+       "t_end": 20269.729989541
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.730047916,
+       "t_end": 20269.742654708
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.742735166,
+       "t_end": 20269.755527583
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.755624583,
+       "t_end": 20269.768211458
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.7682725,
+       "t_end": 20269.780727083
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.780807,
+       "t_end": 20269.793464375
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.793554375,
+       "t_end": 20269.806578458
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.806662333,
+       "t_end": 20269.818991208
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.819044541,
+       "t_end": 20269.831793875
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.83185725,
+       "t_end": 20269.844227833
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.844282708,
+       "t_end": 20269.857516458
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.857642,
+       "t_end": 20269.870432625
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.8705435,
+       "t_end": 20269.883329666
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.883420416,
+       "t_end": 20269.89594875
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.896018208,
+       "t_end": 20269.90867775
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.908752125,
+       "t_end": 20269.921407541
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.921471416,
+       "t_end": 20269.933884166
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 14,
+       "f": 0.013432919979095459,
+       "t_start": 20269.933955916,
+       "t_end": 20269.946621375
+      }
+     ],
+     "time": 0.2743014999978186,
+     "evals": 294,
+     "rel_gain": -3.7201947849986495e-09
+    }
+   }
+  }
+ },
+ "C_1.npz": {
+  "0": {
+   "returned": 7.15487445799954,
+   "lbfgs_info": {
+    "local": "lbfgs",
+    "evals": 1949,
+    "restarts": 21,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "memory": 10
+   },
+   "calls": [
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1619,
+     "nfev": 1689,
+     "f": 0.012183325365185738,
+     "t_start": 5.121314374999201,
+     "t_end": 6.919554374999279
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 6.9196530420013005,
+     "t_end": 6.931544499999291
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 6.931634083000972,
+     "t_end": 6.943342082999152
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 6.94341975000134,
+     "t_end": 6.954864583000017
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 6.9549218749998545,
+     "t_end": 6.966670499998145
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 6.96673274999921,
+     "t_end": 6.978301667000778
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 6.978364499998861,
+     "t_end": 6.989799374998256
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 6.989881917001185,
+     "t_end": 7.001730416999635
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.001783667001291,
+     "t_end": 7.013343916998565
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.013406750000286,
+     "t_end": 7.02510304200041
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.02519270799894,
+     "t_end": 7.036842958001216
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.036901457999193,
+     "t_end": 7.0484338749993185
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.048504499998671,
+     "t_end": 7.05991533300039
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.060008042000845,
+     "t_end": 7.071774167001422
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.071825916998932,
+     "t_end": 7.083390374998999
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.083443332998286,
+     "t_end": 7.095044166999287
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.095098875000986,
+     "t_end": 7.106827291998343
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.1068870419985615,
+     "t_end": 7.118271167000785
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.11833362499965,
+     "t_end": 7.130207041998801
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.130277125001157,
+     "t_end": 7.142049375001079
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 1,
+     "nfev": 13,
+     "f": 0.012183325365185738,
+     "t_start": 7.142100124998251,
+     "t_end": 7.153897042000608
+    }
+   ],
+   "at_xstar": {
+    "f64": 0.012183338193553904,
+    "gnorm": 2.86912801865543e-06,
+    "gmax": 2.6645975798841935e-07,
+    "f32_noise": 1.2828368166351023e-08
+   },
+   "at_x0": {
+    "f64": 1.022684061096605,
+    "gnorm": 0.05096869269833462,
+    "gmax": 0.003683863947604476,
+    "f32_noise": 2.0222514507395317e-07
+   },
+   "continue": {
+    "complex128": {
+     "stats": {
+      "f64": 0.012182973114198015,
+      "gnorm": 2.4662705053582154e-10,
+      "gmax": 2.4874595788733154e-11,
+      "f32_noise": 7.202680570028708e-10
+     },
+     "calls": [
+      {
+       "message": "ABNORMAL: ",
+       "nit": 482,
+       "nfev": 527,
+       "f": 0.012182973114198015,
+       "t_start": 20278.578077416,
+       "t_end": 20279.466976333
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.4670435,
+       "t_end": 20279.496006916
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.496051416,
+       "t_end": 20279.521535916
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.52157425,
+       "t_end": 20279.548927583
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.548959541,
+       "t_end": 20279.5774195
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.577450958,
+       "t_end": 20279.605666791
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.605700708,
+       "t_end": 20279.632117125
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.632151666,
+       "t_end": 20279.658840083
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.658870125,
+       "t_end": 20279.685929041
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.685964208,
+       "t_end": 20279.712541791
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.712572291,
+       "t_end": 20279.739607541
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.739638833,
+       "t_end": 20279.767016041
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.767045583,
+       "t_end": 20279.794833958
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.794867333,
+       "t_end": 20279.82041125
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.820443666,
+       "t_end": 20279.848080041
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.848110458,
+       "t_end": 20279.875290875
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.875338791,
+       "t_end": 20279.90202625
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.902058291,
+       "t_end": 20279.928185083
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.9282165,
+       "t_end": 20279.956022458
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.956051958,
+       "t_end": 20279.983088333
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 19,
+       "f": 0.012182973114198019,
+       "t_start": 20279.983119833,
+       "t_end": 20280.011636208
+      }
+     ],
+     "time": 1.4336586250028631,
+     "evals": 907,
+     "rel_gain": 2.9965461853613712e-05
+    },
+    "complex64": {
+     "stats": {
+      "f64": 0.012183320576271198,
+      "gnorm": 2.1861760161365503e-06,
+      "gmax": 1.7283480835508817e-07,
+      "f32_noise": 1.5700182102312832e-08
+     },
+     "calls": [
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 5,
+       "nfev": 29,
+       "f": 0.012183314189314842,
+       "t_start": 20280.024131666,
+       "t_end": 20280.053864125
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 3,
+       "nfev": 25,
+       "f": 0.01218330580741167,
+       "t_start": 20280.0539595,
+       "t_end": 20280.077792125
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 21,
+       "f": 0.012183304876089096,
+       "t_start": 20280.077906291,
+       "t_end": 20280.097313166
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.097388875,
+       "t_end": 20280.111416791
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.111527916,
+       "t_end": 20280.125291166
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.125377291,
+       "t_end": 20280.139147416
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.139217875,
+       "t_end": 20280.152603041
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.152661208,
+       "t_end": 20280.166119041
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.16620825,
+       "t_end": 20280.180079458
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.18016625,
+       "t_end": 20280.193700166
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.193754416,
+       "t_end": 20280.207304208
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.207385583,
+       "t_end": 20280.221033458
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.22109625,
+       "t_end": 20280.234540625
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.234616375,
+       "t_end": 20280.248033041
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.24809325,
+       "t_end": 20280.261500375
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.261566833,
+       "t_end": 20280.274952208
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.27501225,
+       "t_end": 20280.288367083
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.288430958,
+       "t_end": 20280.301824333
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.301882166,
+       "t_end": 20280.3154505
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.315517708,
+       "t_end": 20280.329103375
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 1,
+       "nfev": 15,
+       "f": 0.012183304876089096,
+       "t_start": 20280.329166875,
+       "t_end": 20280.342557833
+      }
+     ],
+     "time": 0.32386154199775774,
+     "evals": 345,
+     "rel_gain": 1.4460144195044891e-06
+    }
+   }
+  },
+  "1": {
+   "returned": 6.887627291998797,
+   "lbfgs_info": {
+    "local": "lbfgs",
+    "evals": 1589,
+    "restarts": 21,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "memory": 10
+   },
+   "calls": [
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 968,
+     "nfev": 1024,
+     "f": 0.011929129250347614,
+     "t_start": 5.1245459999991,
+     "t_end": 6.339988916999573
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 14,
+     "f": 0.011929122731089592,
+     "t_start": 6.340092541999184,
+     "t_end": 6.3536406669991266
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.353723333999369,
+     "t_end": 6.381190833999426
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.381259624999075,
+     "t_end": 6.4096895000002405
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.409803874998033,
+     "t_end": 6.4376048339981935
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.437729291999858,
+     "t_end": 6.465268083997216
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.46535058399968,
+     "t_end": 6.4923772500005725
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.492432416998781,
+     "t_end": 6.519703292000486
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.519758833997912,
+     "t_end": 6.548280958999385
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.548349000000599,
+     "t_end": 6.578022541998507
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.578088499998557,
+     "t_end": 6.60852949999753
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.608588333998341,
+     "t_end": 6.636996875000477
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.637058249998518,
+     "t_end": 6.664322624998022
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.6644232500002545,
+     "t_end": 6.692562124997494
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.692652375000762,
+     "t_end": 6.721285874999012
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.721363624998048,
+     "t_end": 6.749089417000505
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.74923674999809,
+     "t_end": 6.77623345900065
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.776329291998991,
+     "t_end": 6.804185417000554
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.804331584000465,
+     "t_end": 6.831964541997877
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.832090500000049,
+     "t_end": 6.859523291997903
+    },
+    {
+     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+     "nit": 2,
+     "nfev": 29,
+     "f": 0.011929122731089592,
+     "t_start": 6.859629833998042,
+     "t_end": 6.886436875000072
+    }
+   ],
+   "at_xstar": {
+    "f64": 0.01192913503207732,
+    "gnorm": 2.193018197178283e-06,
+    "gmax": 1.624235877811845e-07,
+    "f32_noise": 1.2300987728419699e-08
+   },
+   "at_x0": {
+    "f64": 1.022684061096605,
+    "gnorm": 0.05096869269833462,
+    "gmax": 0.003683863947604476,
+    "f32_noise": 2.0222514507395317e-07
+   },
+   "continue": {
+    "complex128": {
+     "stats": {
+      "f64": 0.011929036783422936,
+      "gnorm": 2.1597638240446075e-10,
+      "gmax": 1.6370331024461066e-11,
+      "f32_noise": 2.6598979095682207e-10
+     },
+     "calls": [
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 486,
+       "nfev": 512,
+       "f": 0.011929036783422942,
+       "t_start": 20287.25837675,
+       "t_end": 20288.167545958
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422952,
+       "t_start": 20288.167626875,
+       "t_end": 20288.191035166
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422936,
+       "t_start": 20288.191083541,
+       "t_end": 20288.215313083
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.215350875,
+       "t_end": 20288.240847833
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.240883166,
+       "t_end": 20288.26590325
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.265936125,
+       "t_end": 20288.288877208
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.288908166,
+       "t_end": 20288.31433025
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.314366666,
+       "t_end": 20288.3377335
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.33776675,
+       "t_end": 20288.361997083
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.362028291,
+       "t_end": 20288.386050916
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.386083291,
+       "t_end": 20288.409750875
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.409781416,
+       "t_end": 20288.434049708
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.434080833,
+       "t_end": 20288.458346166
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.458378625,
+       "t_end": 20288.483177791
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.483209791,
+       "t_end": 20288.50741175
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.507442541,
+       "t_end": 20288.531243791
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.531276875,
+       "t_end": 20288.554575833
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.554606208,
+       "t_end": 20288.578796666
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.578830083,
+       "t_end": 20288.604086
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.604117625,
+       "t_end": 20288.629373125
+      },
+      {
+       "message": "ABNORMAL: ",
+       "nit": 0,
+       "nfev": 16,
+       "f": 0.011929036783422949,
+       "t_start": 20288.629404166,
+       "t_end": 20288.653530333
+      }
+     ],
+     "time": 1.3952604579972103,
+     "evals": 832,
+     "rel_gain": 8.236025002635223e-06
+    },
+    "complex64": {
+     "stats": {
+      "f64": 0.011929133561813656,
+      "gnorm": 2.745961420284242e-06,
+      "gmax": 2.2821185211590256e-07,
+      "f32_noise": 1.7349982086439786e-08
+     },
+     "calls": [
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 3,
+       "nfev": 21,
+       "f": 0.011929119005799294,
+       "t_start": 20288.666413416,
+       "t_end": 20288.687231791
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 44,
+       "f": 0.01192911621183157,
+       "t_start": 20288.687280791,
+       "t_end": 20288.728448875
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.728510291,
+       "t_end": 20288.753065375
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.7531215,
+       "t_end": 20288.77685275
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.776921291,
+       "t_end": 20288.80105975
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.801117291,
+       "t_end": 20288.825581708
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.825646208,
+       "t_end": 20288.850284958
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.850356416,
+       "t_end": 20288.875215
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.875291208,
+       "t_end": 20288.899372833
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.899427666,
+       "t_end": 20288.923890583
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.9239435,
+       "t_end": 20288.94841425
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.948563125,
+       "t_end": 20288.973259916
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.973335125,
+       "t_end": 20288.998339916
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20288.998407208,
+       "t_end": 20289.023161583
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20289.023222541,
+       "t_end": 20289.0473955
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20289.047453291,
+       "t_end": 20289.073919833
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20289.073990583,
+       "t_end": 20289.099143125
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20289.099200708,
+       "t_end": 20289.124040208
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20289.124153666,
+       "t_end": 20289.148242583
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20289.148340833,
+       "t_end": 20289.173264416
+      },
+      {
+       "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+       "nit": 2,
+       "nfev": 26,
+       "f": 0.011929117143154144,
+       "t_start": 20289.173328666,
+       "t_end": 20289.198034
+      }
+     ],
+     "time": 0.537291415999789,
+     "evals": 559,
+     "rel_gain": 1.2324981319557025e-07
+    }
+   }
+  }
+ }
+}

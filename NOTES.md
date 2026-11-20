@@ -294,6 +294,20 @@ Summary in work_process.md E8.
 * Same winner in both runs: spectral start + L-BFGS, init_frac 0.35 (D15).
 * L-BFGS returns early in the long run on N = 2048 (O6).
 
+## Results: O6 diagnosis (E9, 2026-11-20, Apple M4, idle, caffeinate)
+Default `v01_lbfgs_spec`, max_time 20, then 5 s continuations from the returned x*. Gain = relative decrease of
+the float64 f.
+
+| inst / seed | returned | f* | gain complex128 | gain complex64 |
+|---|---|---|---|---|
+| B_1 / 0 | 6.40 s | 0.0134967 | 1.08e-2 | 2.6e-9 |
+| B_1 / 1 | 8.31 s | 0.0134329 | 2.20e-3 | −3.7e-9 |
+| C_1 / 0 | 7.15 s | 0.0121833 | 3.0e-5 | 1.5e-6 |
+| C_1 / 1 | 6.89 s | 0.0119291 | 8.2e-6 | 1.2e-7 |
+
+Stop cause: float32 f stops decreasing (scipy's ftol test with ftol = 0), then 20 one-iteration restarts.
+complex128 L-BFGS itself stops after 1.4–3.0 s at ‖g‖ ≈ 2e-10. Per-call logs in `code/results/o6_diagnose.log`.
+
 ## Ideas queue
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
 - complex64 iterations (matvec about 2× faster), float64 polish.

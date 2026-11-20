@@ -1,0 +1,102 @@
+== B_1.npz  N=2048  (load 2.1 s)
+  seed 0: returned at 6.40 s, f64 = 0.01349671, L-BFGS evals 1225, restarts 21, last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 0:   5.11-  6.10 s  nit=  838  nfev=  891  f=0.01349674  ABNORMAL: 
+    call 1:   6.10-  6.14 s  nit=    8  nfev=   49  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 2:   6.14-  6.15 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 3:   6.15-  6.17 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 4:   6.17-  6.18 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 5:   6.18-  6.20 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 6:   6.20-  6.21 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 7:   6.21-  6.22 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 8:   6.22-  6.24 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 9:   6.24-  6.25 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 10:   6.25-  6.26 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 11:   6.26-  6.28 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 12:   6.28-  6.29 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 13:   6.29-  6.31 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 14:   6.31-  6.32 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 15:   6.32-  6.33 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 16:   6.33-  6.35 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 17:   6.35-  6.36 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 18:   6.36-  6.37 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 19:   6.37-  6.39 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 20:   6.39-  6.40 s  nit=    1  nfev=   15  f=0.01349670  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    at x*: ||g|| = 4.223e-06  max|g_n| = 3.498e-07  (at x0: ||g|| = 5.145e-02);  float32 noise of f = 6.81e-09 (5.0e-07 relative)
+    continue complex128 5 s: f64 = 0.01335068  gain = 1.08e-02 relative  ||g|| = 2.517e-10  evals 1062, used 1.80 s, 21 call(s), last: ABNORMAL: 
+    continue complex64  5 s: f64 = 0.01349671  gain = 2.64e-09 relative  ||g|| = 4.210e-06  evals 333, used 0.35 s, 21 call(s), last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+  seed 1: returned at 8.31 s, f64 = 0.01343293, L-BFGS evals 2666, restarts 21, last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 0:   5.12-  8.06 s  nit= 2303  nfev= 2386  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 1:   8.06-  8.07 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 2:   8.07-  8.08 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 3:   8.08-  8.10 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 4:   8.10-  8.11 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 5:   8.11-  8.12 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 6:   8.12-  8.14 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 7:   8.14-  8.15 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 8:   8.15-  8.16 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 9:   8.16-  8.17 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 10:   8.17-  8.19 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 11:   8.19-  8.20 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 12:   8.20-  8.21 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 13:   8.21-  8.22 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 14:   8.22-  8.24 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 15:   8.24-  8.25 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 16:   8.25-  8.26 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 17:   8.26-  8.28 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 18:   8.28-  8.29 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 19:   8.29-  8.30 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 20:   8.30-  8.31 s  nit=    1  nfev=   14  f=0.01343292  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    at x*: ||g|| = 7.249e-06  max|g_n| = 4.669e-07  (at x0: ||g|| = 5.145e-02);  float32 noise of f = 1.23e-08 (9.2e-07 relative)
+    continue complex128 5 s: f64 = 0.01340335  gain = 2.20e-03 relative  ||g|| = 2.184e-10  evals 1777, used 2.96 s, 21 call(s), last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    continue complex64  5 s: f64 = 0.01343293  gain = -3.72e-09 relative  ||g|| = 7.249e-06  evals 294, used 0.27 s, 21 call(s), last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+== C_1.npz  N=2048  (load 1.5 s)
+  seed 0: returned at 7.15 s, f64 = 0.01218334, L-BFGS evals 1949, restarts 21, last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 0:   5.12-  6.92 s  nit= 1619  nfev= 1689  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 1:   6.92-  6.93 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 2:   6.93-  6.94 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 3:   6.94-  6.95 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 4:   6.95-  6.97 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 5:   6.97-  6.98 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 6:   6.98-  6.99 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 7:   6.99-  7.00 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 8:   7.00-  7.01 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 9:   7.01-  7.03 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 10:   7.03-  7.04 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 11:   7.04-  7.05 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 12:   7.05-  7.06 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 13:   7.06-  7.07 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 14:   7.07-  7.08 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 15:   7.08-  7.10 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 16:   7.10-  7.11 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 17:   7.11-  7.12 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 18:   7.12-  7.13 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 19:   7.13-  7.14 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 20:   7.14-  7.15 s  nit=    1  nfev=   13  f=0.01218333  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    at x*: ||g|| = 2.869e-06  max|g_n| = 2.665e-07  (at x0: ||g|| = 5.097e-02);  float32 noise of f = 1.28e-08 (1.1e-06 relative)
+    continue complex128 5 s: f64 = 0.01218297  gain = 3.00e-05 relative  ||g|| = 2.466e-10  evals 907, used 1.43 s, 21 call(s), last: ABNORMAL: 
+    continue complex64  5 s: f64 = 0.01218332  gain = 1.45e-06 relative  ||g|| = 2.186e-06  evals 345, used 0.32 s, 21 call(s), last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+  seed 1: returned at 6.89 s, f64 = 0.01192914, L-BFGS evals 1589, restarts 21, last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 0:   5.12-  6.34 s  nit=  968  nfev= 1024  f=0.01192913  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 1:   6.34-  6.35 s  nit=    2  nfev=   14  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 2:   6.35-  6.38 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 3:   6.38-  6.41 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 4:   6.41-  6.44 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 5:   6.44-  6.47 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 6:   6.47-  6.49 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 7:   6.49-  6.52 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 8:   6.52-  6.55 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 9:   6.55-  6.58 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 10:   6.58-  6.61 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 11:   6.61-  6.64 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 12:   6.64-  6.66 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 13:   6.66-  6.69 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 14:   6.69-  6.72 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 15:   6.72-  6.75 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 16:   6.75-  6.78 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 17:   6.78-  6.80 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 18:   6.80-  6.83 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 19:   6.83-  6.86 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    call 20:   6.86-  6.89 s  nit=    2  nfev=   29  f=0.01192912  CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
+    at x*: ||g|| = 2.193e-06  max|g_n| = 1.624e-07  (at x0: ||g|| = 5.097e-02);  float32 noise of f = 1.23e-08 (1.0e-06 relative)
+    continue complex128 5 s: f64 = 0.01192904  gain = 8.24e-06 relative  ||g|| = 2.160e-10  evals 832, used 1.40 s, 21 call(s), last: ABNORMAL: 
+    continue complex64  5 s: f64 = 0.01192913  gain = 1.23e-07 relative  ||g|| = 2.746e-06  evals 559, used 0.54 s, 21 call(s), last: CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH
