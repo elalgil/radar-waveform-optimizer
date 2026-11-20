@@ -1,0 +1,6 @@
+== v01_lbfgs
+instance   run   status     time        objective  memory
+B_1.npz    short ok         4.50    0.01437638813   393MB
+== v01_summary
+instance   run   status     time        objective  memory
+B_1.npz    short ok         4.50    0.01427638537   394MB

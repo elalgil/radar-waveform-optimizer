@@ -1,0 +1,164 @@
+"""Model v0.1 pipeline: portfolio of starts -> (exploration) -> main local solver -> (polish).
+
+    1. portfolio   every requested start, scored exactly with one block product   (inits.portfolio)
+    2. explore     optional: a short run of `explore` from each of the top-k starts; the winner goes on
+    3. local       the main local solver on the best point so far
+    4. polish      optional: a second local solver for the last share of the time
+
+The time split is in shares of the remaining budget: `init_frac` of it for the portfolio, `explore_frac` for
+the exploration (split equally over the k starts), and `polish_frac` of what is left after that for the polish.
+Every stage runs on a utils.SubClock inside one core.Clock (deadline 0.9 * max_time). One complex64 copy of A is
+made once and shared by all stages. The result is one core.Best with a merged history and `.info` per stage.
+
+Local solvers (all have the signature run(param, max_time, x_init, clock, ...) -> core.Best):
+    gd     baselines.run_gd (v2, complex64; D11). The stage 1 local solver.
+    power  baselines.run_power (v2).
+    cd     local_cd.run_cd: coordinate descent, exact per coordinate (summary 6).
+    gmm    local_mm.run_gmm: Gershgorin-weighted MM (summary 6).
+    lbfgs  local_lbfgs.run_lbfgs: L-BFGS on the phases (summary 6).
+
+Named configurations (CONFIGS) are what bench.py and the solver_*.py wrappers run:
+    v01_gd        all starts + GD: stage 1 plus the new starts. This isolates the effect of the portfolio.
+    v01_cd        all starts + coordinate descent.
+    v01_lbfgs     all starts + L-BFGS.
+    v01_gmm       all starts + Gershgorin MM (summary experiment 3).
+    v01_cd_lbfgs  all starts + CD, then an L-BFGS polish on the last 30%.
+    v01_summary   the research summary's section 7 as written: chirp, eigenvector and tone starts (plus the
+                  path when N <= 1024), Gershgorin MM from every start for 60% of the time, then L-BFGS.
+None of these is the decided default yet: that is for the experiments (README.md, "Next").
+"""
+import traceback
+
+import numpy as np
+
+from baselines import run_gd, run_power
+from core import Best, Clock
+
+from .inits import ALL_INITS, portfolio
+from .local_cd import run_cd
+from .local_lbfgs import run_lbfgs
+from .local_mm import run_gmm
+from .utils import SubClock, as_c64, merge_best
+
+LOCALS = {"gd": run_gd, "power": run_power, "cd": run_cd, "gmm": run_gmm, "lbfgs": run_lbfgs}
+_TAKES_A64 = {"cd", "gmm", "lbfgs"}          # the baselines make their own complex64 copy (D11, unchanged)
+
+
+def _run_local(name, param, x, clock, A64):
+    fn = LOCALS[name]
+    if name in _TAKES_A64:
+        return fn(param, None, x_init=x, clock=clock, A64=A64)
+    return fn(param, None, x_init=x, clock=clock)
+
+
+def run_pipeline(param, max_time, inits=ALL_INITS, init_frac=0.35, local="cd",
+                 explore=None, explore_top=1, explore_frac=0.0, polish=None, polish_frac=0.0,
+                 seed=0, spectral_kw=None):
+    """Run the whole pipeline (see the module docstring). Returns a core.Best with `.info`.
+
+    Parameters
+    ----------
+    inits : starts for the portfolio. init_frac : share of the budget for the portfolio (D12: 0.35 for the
+        spectral start; the analytic starts cost little on top).
+    local : main local solver (a key of LOCALS).
+    explore, explore_top, explore_frac : if `explore` is set, run it from each of the explore_top best starts
+        with explore_frac of the remaining time split equally, then continue from the best result.
+    polish, polish_frac : if `polish` is set, it gets polish_frac of the time left after the explore stage.
+    seed : random seed (LOBPCG block, CD sweep order).
+    """
+    clock = Clock(max_time)
+    rng = np.random.default_rng(seed)
+    N = param.N
+    info = {}
+    b0 = Best(clock, N)
+    b0.offer(np.asarray(param.x0, dtype=complex), param.objective(param.x0))   # safety net: x0 is always there
+    parts = [b0]
+    try:
+        A64 = as_c64(param.A)
+
+        # 1. portfolio
+        cands, info["portfolio"] = portfolio(param, init_frac * clock.left(), rng, inits=inits, A64=A64,
+                                             spectral_kw=spectral_kw)
+        f0, lab0, x = cands[0]
+        info["start"] = {"label": lab0, "f": f0}
+        bs = Best(clock, N)
+        bs.offer(x, f0)
+        parts.append(bs)
+
+        # 2. exploration
+        if explore is not None and explore_frac > 0:
+            top = cands[:max(1, explore_top)]
+            each = explore_frac * clock.left() / len(top)
+            results = []
+            for f_c, lab, xc in top:
+                b = _run_local(explore, param, xc, SubClock(clock, each), A64)
+                results.append((b.f, lab, b))
+                parts.append(b)
+            results.sort(key=lambda r: r[0])
+            x = results[0][2].x
+            info["explore"] = {"local": explore, "per_start": {lab: fv for fv, lab, _ in results},
+                               "winner": results[0][1]}
+
+        # 3. main local solver, leaving polish_frac of the time for stage 4
+        main_time = clock.left() * (1.0 - (polish_frac if polish else 0.0))
+        b = _run_local(local, param, x, SubClock(clock, main_time), A64)
+        parts.append(b)
+        info["local"] = getattr(b, "info", {"local": local})
+        x = b.x
+
+        # 4. polish
+        if polish is not None and clock.left() > 0:
+            bp = _run_local(polish, param, x, clock, A64)
+            parts.append(bp)
+            info["polish"] = getattr(bp, "info", {"local": polish})
+    except Exception:                       # never fail: return the best point found before the error
+        info["error"] = traceback.format_exc(limit=4)
+
+    best = merge_best(clock, N, parts)
+    best.info = info
+    return best
+
+
+CONFIGS = {
+    "v01_gd": dict(local="gd"),
+    "v01_cd": dict(local="cd"),
+    "v01_lbfgs": dict(local="lbfgs"),
+    "v01_gmm": dict(local="gmm"),
+    "v01_cd_lbfgs": dict(local="cd", polish="lbfgs", polish_frac=0.3),
+    # The research summary, section 7: explore with Gershgorin MM from each start (60% of the budget), then
+    # L-BFGS. Starts: chirp, eigenvector, tone, plus the quiet path only when N <= 1024 (as written there).
+    "v01_summary": dict(local="lbfgs", explore="gmm", explore_top=4, explore_frac=0.6),
+}
+
+
+def run_config(param, max_time, name, **overrides):
+    """Run a named configuration (CONFIGS), with optional overrides of its parameters."""
+    kw = dict(CONFIGS[name])
+    if name == "v01_summary":
+        kw["inits"] = ("chirp", "spectral", "tone") + (("path",) if param.N <= 1024 else ())
+    kw.update(overrides)
+    return run_pipeline(param, max_time, **kw)
+
+
+def _runner(name):
+    def run(param, max_time):
+        return run_config(param, max_time, name)
+    run.__name__ = f"run_{name}"
+    run.__doc__ = f"bench.py form of configuration {name!r}: returns core.Best."
+    return run
+
+
+def _solver(name):
+    def solver(param, max_time):
+        return run_config(param, max_time, name).x
+    solver.__name__ = f"solver_{name}"
+    solver.__doc__ = f"Grading interface for configuration {name!r}: returns x."
+    return solver
+
+
+RUNNERS = {name: _runner(name) for name in CONFIGS}
+SOLVERS = {name: _solver(name) for name in CONFIGS}
+# Module-level names, so bench.py can refer to "model_v0_1.pipeline:run_v01_cd" and the wrappers can import
+# solver_v01_cd: run_v01_gd, solver_v01_gd, run_v01_cd, solver_v01_cd, ...
+globals().update({f"run_{n}": f for n, f in RUNNERS.items()})
+globals().update({f"solver_{n}": f for n, f in SOLVERS.items()})

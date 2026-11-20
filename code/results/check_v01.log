@@ -1,0 +1,36 @@
+--- A_1.npz: N=64 (load 0 s)
+  CD 2 s: f=-3.650098 sweeps=27141 sweep=1 ms max rel. increase=6.5e-08 fixed-point residual=8.3e-05 gap to optimum=3.9e-09
+  GMM 2 s: f=-3.650098 iters=124892 max rel. increase=1.3e-07 D/lambda_max median=1.1 (min 0.9) lambda_min(D-A)=2.40e+00
+  L-BFGS 2 s: f=-3.650098 (x0 0.5984) evals=363 restarts=21 returned at 0.02s (budget 1.80 s) [CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH]
+  starts: spectral(v1)=-3.6169, path_s0.01=-1.4583, path_s0.1=-0.8402, path_s1=-0.5816, tone1=-0.1904, tone2=-0.1775, tone3=0.0154, x0=0.5984
+  start times: tone=0.00s, path=0.00s, spectral=0.00s, portfolio total 0.00s
+  v01_gd        short: f=-3.650098 t=4.50s start=spectral(v1)
+  v01_cd        short: f=-3.650098 t=4.50s start=spectral(v1)
+  v01_lbfgs     short: f=-3.650098 t=0.02s start=spectral(v1)
+  v01_gmm       short: f=-3.650098 t=4.51s start=spectral(v1)
+  v01_cd_lbfgs  short: f=-3.650098 t=3.17s start=spectral(v1)
+  v01_summary   short: f=-3.650098 t=2.74s start=spectral(v1)
+--- B_1.npz: N=2048 (load 6 s)
+  CD 2 s: f=0.020638 sweeps=168 sweep=13 ms max rel. increase=0.0e+00 fixed-point residual=2.6e-02
+  GMM 2 s: f=0.058388 iters=774 max rel. increase=0.0e+00 D/lambda_max median=4.8 (min 4.3) lambda_min(D-A)=5.36e+01
+  L-BFGS 2 s: f=0.014688 (x0 0.9950) evals=648 restarts=0 returned at 1.80s (budget 1.80 s) [out of time]
+  starts: path_s0.1=0.1959, path_s1=0.1959, path_s0.01=0.1959, tone3=0.2027, spectral(mix4)=0.2087, tone1=0.2117, tone2=0.2281, x0=0.9950
+  start times: tone=0.00s, path=0.27s, spectral=0.99s, portfolio total 1.28s
+  v01_gd        short: f=0.021113 t=4.51s start=path_s0.1
+  v01_cd        short: f=0.019044 t=4.49s start=path_s0.1
+  v01_lbfgs     short: f=0.014435 t=4.50s start=path_s0.1
+  v01_gmm       short: f=0.038330 t=4.51s start=path_s0.1
+  v01_cd_lbfgs  short: f=0.015192 t=4.51s start=path_s0.1
+  v01_summary   short: f=0.014471 t=4.51s start=tone3
+--- C_1.npz: N=2048 (load 7 s)
+  CD 2 s: f=0.021987 sweeps=147 sweep=11 ms max rel. increase=0.0e+00 fixed-point residual=2.0e-02
+  GMM 2 s: f=0.063989 iters=746 max rel. increase=0.0e+00 D/lambda_max median=6.5 (min 5.8) lambda_min(D-A)=5.54e+01
+  L-BFGS 2 s: f=0.015582 (x0 1.0227) evals=609 restarts=0 returned at 1.80s (budget 1.80 s) [out of time]
+  starts: path_s0.1=0.2081, path_s1=0.2081, path_s0.01=0.2081, tone1=0.2178, spectral(mix8)=0.2183, tone2=0.2317, tone3=0.2356, x0=1.0227
+  start times: tone=0.01s, path=0.27s, spectral=0.96s, portfolio total 1.24s
+  v01_gd        short: f=0.020464 t=4.51s start=path_s0.1
+  v01_cd        short: f=0.016348 t=4.49s start=spectral(mix7)
+  v01_lbfgs     short: f=0.014681 t=4.51s start=path_s0.1
+  v01_gmm       short: f=0.027237 t=4.51s start=spectral(mix4)
+  v01_cd_lbfgs  short: f=0.014204 t=4.51s start=spectral(mix4)
+  v01_summary   short: f=0.014457 t=4.50s start=spectral(mix6)

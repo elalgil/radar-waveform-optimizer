@@ -39,6 +39,13 @@ SOLVERS = {                      # name -> "module:function"
     "spec_power": "improved_baseline.solvers:run_spectral_power",
     "sdr_gd": "improved_baseline.solvers:run_sdr_gd",
     "sdr_power": "improved_baseline.solvers:run_sdr_power",
+    # model v0.1 (model_v0_1/): the research-summary algorithms, see model_v0_1/README.md
+    "v01_gd": "model_v0_1.pipeline:run_v01_gd",
+    "v01_cd": "model_v0_1.pipeline:run_v01_cd",
+    "v01_lbfgs": "model_v0_1.pipeline:run_v01_lbfgs",
+    "v01_gmm": "model_v0_1.pipeline:run_v01_gmm",
+    "v01_cd_lbfgs": "model_v0_1.pipeline:run_v01_cd_lbfgs",
+    "v01_summary": "model_v0_1.pipeline:run_v01_summary",
 }
 
 

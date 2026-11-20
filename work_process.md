@@ -242,6 +242,28 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * Revisit after stage 2. A faster local solver changes the trade-off between start time and local time.
 * **Status:** active.
 
+### D13. Model v0.1: implement the research-summary algorithms in `code/model_v0_1/` (2026-11-20, elalgil)
+* **Decision:** implement `docs/radar_waveform_research_summary.md` §5–§7 as a new package next to stage 1,
+  reusing `core`, `baselines` and `improved_baseline`:
+  * starts: quiet tone, quiet path (DP) and the portfolio;
+  * local solvers: coordinate descent, L-BFGS and Gershgorin MM;
+  * the pipeline, with six named configurations, one of them the summary's §7 exactly.
+* **Adopted from the summary, with changes:**
+  * The minimal-eigenvector start is the existing LOBPCG start (D5, D10), not the summary's power iteration on
+    λI − A, which is too slow on our clustered spectrum.
+  * The quiet path is used at every N, not only N ≤ 1024, because it costs only ~0.3–0.45 s at N ≥ 2048.
+* **Not adopted:**
+  * the λ_min bound via `eigsh(which="SA")`, which ran > 10 min at N = 4096 (pitfalls);
+  * Burer–Monteiro as a start, already dropped in D9.
+* **Why a separate package:**
+  * stage 1 (D9, D12) stays frozen as the reference;
+  * every v0.1 configuration can be benchmarked against it back to back (`bench.py` keys `v01_*`).
+* **Why "v0_1" and not a separate GitHub repository:**
+  * a Python package name cannot contain a dot;
+  * a separate repository would lose the shared `core.py` and `baselines.py`.
+* **Status:** implemented and checked for correctness (V3). **No v0.1 configuration is the default yet:** that
+  waits for a clean back-to-back benchmark (`model_v0_1/README.md`, "Next").
+
 ---
 
 ## 3. Experiment log
@@ -263,6 +285,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | G1 | Official grader on baselines v2, all 12 × 2 runs, plain and `--compare` | done | `code/results/official_{gd,power}{,_compare}.log` |
 | E6 | Re-tune init_frac after the O1 fix (v1 complex128 GD) | done | `code/experiments/e6_init_frac.py`, `code/results/e6_init_frac.{json,log}` |
 | E6b | init_frac on the v2 (complex64) GD, with gd from x0 back to back (part of O5) | done, C/D disturbed | `code/results/e6b_init_frac_v2.{json,log}` |
+| V3 | Model v0.1 correctness: CD/MM monotone, D − A ⪰ 0, time limits, starts | done | `code/experiments/check_v01.py`, `code/results/check_v01.{json,log}` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -632,6 +655,62 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
       normally. The retry a few minutes later was `ok` (4.51 s, 0.0170).
     * **Close the heavy apps before timing experiments on this laptop.**
 
+### V3. Model v0.1 correctness checks (2026-11-20, elalgil)
+* **Question:** are the new algorithms (D13) correct and safe before any performance comparison?
+* **Setup:** `experiments/check_v01.py` on A_1, B_1 and C_1 (see its docstring), plus ad-hoc checks of the
+  starts on D_1. Windows laptop.
+* **Results:**
+  * **Coordinate descent:**
+    * monotone between sweeps (max relative increase 6.5e-8, float32 rounding);
+    * on A_1 it ends at a coordinate-wise fixed point and reaches the certified optimum (gap 3.9e-9);
+    * one sweep costs 9–13 ms on B/C, against 2.9 ms for a matvec (Python overhead);
+    * one sweep from the chirp takes B_1 from 0.995 to 0.224.
+  * **Gershgorin MM:**
+    * D − A ⪰ 0 (λ_min(D − A) = 2.4 on A_1, 53.6 on B_1, 55.4 on C_1), and monotone.
+    * D_n / λ_max ≈ 1.1 on A_1, but **4.3–6.5 on B/C**: its steps are ~5× shorter than the power baseline's.
+    * Measured in a 2 s run: 0.060 (B_1) and 0.062 (C_1), far behind GD.
+  * **L-BFGS:** returns at its deadline exactly (1.80 s of 1.80 s). From the chirp, 2 s gives 0.0147 (B_1) and
+    0.0155 (C_1).
+  * **Every configuration** returned by 4.51 s in the short run.
+  * **Starts, after the fixes:**
+
+    | | chirp | best tone | best path | spectral |
+    |---|---|---|---|---|
+    | A_1 | 0.598 | −0.190 | −1.458 | **−3.617** |
+    | B_1 | 0.995 | 0.203 | **0.196** | 0.22 |
+    | C_1 | 1.023 | 0.218 | **0.208** | 0.214 |
+    | D_1 | 0.988 | **0.207** | 0.244 | ~0.21 (E5) |
+
+    The tone takes ~0.01 s, and the path 0.25–0.45 s at N ≥ 2048.
+* **Bugs found and fixed:**
+  1. Merging stage histories after the deadline cost ~0.1 s on A (returns at 4.56–4.61 s). Fix: thin each
+     history before merging (`utils.merge_best`).
+  2. The quiet path was worse than the chirp: B_1 1.16–1.73, D_1 6.7. Two causes, both explained in the
+     `inits.tf_density` docstring:
+     * a frequency grid (45 bins) coarser than the long tones;
+     * a width floor of the bin resolution, which ignored that a pulse holding a frequency collects a
+       stationary interferer coherently. On D_1 the DP chose f = 0.4463, where 41 long tones sit.
+
+     Fixes: F = min(N, 512) bins, and each source's own bandwidth. The tone occupancy was moved to the same
+     FFT-convolution code, which took it from 0.5 s to 0.01 s.
+* **First single-run indications** (short run, not a ranking; the machine was possibly busy):
+
+  | | v01_lbfgs | v01_summary | v01_cd_lbfgs | v01_cd | v01_gd | v01_gmm |
+  |---|---|---|---|---|---|---|
+  | B_1 | **0.0144** | 0.0145 | 0.0152 | 0.0190 | 0.0211 | 0.0383 |
+  | C_1 | 0.0147 | 0.0145 | **0.0142** | 0.0163 | 0.0205 | 0.0272 |
+
+  For reference: stage 1 gave ~0.0154–0.0176 and the GD baseline v2 ~0.0182 on B_1 short (E6b). Final run on
+  the fixed code (`results/check_v01.log`). The three configurations with L-BFGS are within ~7% of each other,
+  which is inside the single-run noise.
+* **Conclusion:**
+  * The v0.1 code is correct and within time.
+  * L-BFGS looks like the strongest new local solver, by a wide margin. That is plausible: the problem is badly
+    conditioned (D3), and L-BFGS adapts to the curvature.
+  * Gershgorin MM is slower than the power baseline on B/C/D, for the reason measured above. That answers
+    summary experiment 3.
+  * Next: a clean back-to-back benchmark to choose v0.1's default (`model_v0_1/README.md`, "Next").
+
 ## 4. Current state (update this section when it changes)
 * **Best solver so far:** spectral start (LOBPCG) + GD baseline, with init_frac **0.35** (D12)
   (`code/improved_baseline/solver_spectral_gd.py`).
@@ -645,7 +724,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
      C_1 and D_1 (E6b covered B_1 and the short runs). Run it on an idle machine.
   1. ~~Re-tune init_frac~~: done (E6, E6b → D12: 0.35).
   2. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
-     (PLAN.md).
+     (PLAN.md). **Started as model v0.1 (D13):** L-BFGS, coordinate descent, Gershgorin MM, and the quiet
+     tone/path starts are implemented and checked (V3). Next: a clean back-to-back benchmark of the v01_*
+     configurations against gd and spec_gd, on B_1, C_1 and D_1, both runs, 2 repeats, idle machine.
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -688,6 +769,6 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12 |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3 |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries |
 | _(add yours)_ | | |

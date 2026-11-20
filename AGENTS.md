@@ -99,6 +99,8 @@ code/
   bench.py           in-process benchmark (1 thread, histories) -> results/*.json; plot_bench.py
   make_values.py     results/bench.json -> results/values.json (the test_solver.py --compare file); rerun after each bench
   improved_baseline/ stage 1: spectral and SDR starting points + baseline local solvers (see its README, PLAN)
+  model_v0_1/        research-summary algorithms (D13): quiet tone/path starts, portfolio, coordinate descent,
+                     L-BFGS, Gershgorin MM, pipeline + v01_* configurations (see its README; checks V3)
   experiments/       one-off experiment scripts (instance_stats.py, stage1_init.py, o1_lobpcg_timing.py,
                      check_gradient.py, check_power_monotone.py)
   results/           raw results: json + log + png
