@@ -1,0 +1,225 @@
+== B_1.npz N=2048 (load 1 s)
+B_1.npz short rep0 v01_lbfgs_spec         f=0.01347106 t= 4.47 evals=2273 n_explore=0
+B_1.npz short rep0 v01_spec_f64           f=0.01339619 t= 4.50 evals=2441 n_explore=0
+B_1.npz short rep0 v01_spec_f64_starts    f=0.01336828 t= 4.50 evals=2588 n_explore=0
+B_1.npz short rep0 v01_spec_f64_perturb   f=0.01337482 t= 4.50 evals=2503 n_explore=0
+B_1.npz short rep1 v01_spec_f64           f=0.01280980 t= 4.50 evals=2677 n_explore=0
+B_1.npz short rep1 v01_spec_f64_starts    f=0.01280980 t= 4.50 evals=2728 n_explore=0
+B_1.npz short rep1 v01_spec_f64_perturb   f=0.01280980 t= 4.50 evals=2632 n_explore=0
+B_1.npz short rep1 v01_lbfgs_spec         f=0.01280996 t= 4.05 evals=2626 n_explore=0
+B_1.npz short rep2 v01_spec_f64_starts    f=0.01305701 t= 4.50 evals=2455 n_explore=0
+B_1.npz short rep2 v01_spec_f64_perturb   f=0.01305701 t= 4.50 evals=2224 n_explore=0
+B_1.npz short rep2 v01_lbfgs_spec         f=0.01305710 t= 3.82 evals=2196 n_explore=0
+B_1.npz short rep2 v01_spec_f64           f=0.01344013 t= 4.50 evals=2084 n_explore=0
+B_1.npz long  rep0 v01_lbfgs_spec         f=0.01361263 t= 7.20 evals=1984 n_explore=0
+B_1.npz long  rep0 v01_spec_f64           f=0.01303917 t= 9.42 evals=2930 n_explore=0
+B_1.npz long  rep0 v01_spec_f64_starts    f=0.01303917 t=17.90 evals=2710 n_explore=3
+B_1.npz long  rep0 v01_spec_f64_perturb   f=0.01315211 t=17.71 evals=1874 n_explore=5
+B_1.npz long  rep1 v01_spec_f64           f=0.01322702 t= 8.56 evals=2752 n_explore=0
+B_1.npz long  rep1 v01_spec_f64_starts    f=0.01319491 t=18.00 evals=2413 n_explore=4
+B_1.npz long  rep1 v01_spec_f64_perturb   f=0.01321099 t=18.00 evals=2347 n_explore=6
+B_1.npz long  rep1 v01_lbfgs_spec         f=0.01364692 t= 6.74 evals=1605 n_explore=0
+B_1.npz long  rep2 v01_spec_f64_starts    f=0.01308495 t=18.00 evals=1974 n_explore=3
+B_1.npz long  rep2 v01_spec_f64_perturb   f=0.01262625 t=18.00 evals=2104 n_explore=5
+B_1.npz long  rep2 v01_lbfgs_spec         f=0.01331346 t= 6.44 evals=1250 n_explore=0
+B_1.npz long  rep2 v01_spec_f64           f=0.01319477 t= 8.66 evals=2404 n_explore=0
+== B_2.npz N=2048 (load 1 s)
+B_2.npz short rep0 v01_lbfgs_spec         f=0.01357666 t= 3.26 evals=1647 n_explore=0
+B_2.npz short rep0 v01_spec_f64           f=0.01357582 t= 4.50 evals=2279 n_explore=0
+B_2.npz short rep0 v01_spec_f64_starts    f=0.01357582 t= 4.35 evals=2220 n_explore=0
+B_2.npz short rep0 v01_spec_f64_perturb   f=0.01357582 t= 4.33 evals=2220 n_explore=0
+B_2.npz short rep1 v01_spec_f64           f=0.01341333 t= 3.80 evals=1939 n_explore=0
+B_2.npz short rep1 v01_spec_f64_starts    f=0.01290879 t= 4.50 evals=2302 n_explore=0
+B_2.npz short rep1 v01_spec_f64_perturb   f=0.01319882 t= 4.50 evals=1619 n_explore=1
+B_2.npz short rep1 v01_lbfgs_spec         f=0.01341350 t= 2.96 evals=1625 n_explore=0
+B_2.npz short rep2 v01_spec_f64_starts    f=0.01332778 t= 4.50 evals=2079 n_explore=1
+B_2.npz short rep2 v01_spec_f64_perturb   f=0.01332778 t= 4.50 evals=2079 n_explore=1
+B_2.npz short rep2 v01_lbfgs_spec         f=0.01333823 t= 3.11 evals=1668 n_explore=0
+B_2.npz short rep2 v01_spec_f64           f=0.01332778 t= 4.50 evals=2411 n_explore=0
+B_2.npz long  rep0 v01_lbfgs_spec         f=0.01346319 t= 7.15 evals=1984 n_explore=0
+B_2.npz long  rep0 v01_spec_f64           f=0.01346029 t= 8.39 evals=2564 n_explore=0
+B_2.npz long  rep0 v01_spec_f64_starts    f=0.01307880 t=18.00 evals=2211 n_explore=4
+B_2.npz long  rep0 v01_spec_f64_perturb   f=0.01321043 t=18.00 evals=2211 n_explore=6
+B_2.npz long  rep1 v01_spec_f64           f=0.01298274 t= 9.33 evals=2960 n_explore=0
+B_2.npz long  rep1 v01_spec_f64_starts    f=0.01308601 t=18.00 evals=1872 n_explore=5
+B_2.npz long  rep1 v01_spec_f64_perturb   f=0.01309196 t=18.00 evals=1872 n_explore=5
+B_2.npz long  rep1 v01_lbfgs_spec         f=0.01324893 t= 7.10 evals=1798 n_explore=0
+B_2.npz long  rep2 v01_spec_f64_starts    f=0.01298859 t=18.00 evals=1937 n_explore=4
+B_2.npz long  rep2 v01_spec_f64_perturb   f=0.01299520 t=17.72 evals=1937 n_explore=5
+B_2.npz long  rep2 v01_lbfgs_spec         f=0.01323708 t= 7.42 evals=2303 n_explore=0
+B_2.npz long  rep2 v01_spec_f64           f=0.01323700 t= 7.62 evals=1997 n_explore=0
+== B_3.npz N=2048 (load 1 s)
+B_3.npz short rep0 v01_lbfgs_spec         f=0.01377917 t= 2.17 evals=863 n_explore=0
+B_3.npz short rep0 v01_spec_f64           f=0.01377886 t= 3.76 evals=1719 n_explore=0
+B_3.npz short rep0 v01_spec_f64_starts    f=0.01363197 t= 4.50 evals=1400 n_explore=1
+B_3.npz short rep0 v01_spec_f64_perturb   f=0.01377886 t= 4.50 evals=1400 n_explore=1
+B_3.npz short rep1 v01_spec_f64           f=0.01326777 t= 3.39 evals=1560 n_explore=0
+B_3.npz short rep1 v01_spec_f64_starts    f=0.01320091 t= 4.50 evals=1224 n_explore=1
+B_3.npz short rep1 v01_spec_f64_perturb   f=0.01326777 t= 4.50 evals=1224 n_explore=1
+B_3.npz short rep1 v01_lbfgs_spec         f=0.01326793 t= 2.45 evals=1149 n_explore=0
+B_3.npz short rep2 v01_spec_f64_starts    f=0.01346360 t= 4.50 evals=2608 n_explore=0
+B_3.npz short rep2 v01_spec_f64_perturb   f=0.01346360 t= 4.50 evals=2570 n_explore=0
+B_3.npz short rep2 v01_lbfgs_spec         f=0.01347227 t= 3.65 evals=2265 n_explore=0
+B_3.npz short rep2 v01_spec_f64           f=0.01346360 t= 4.50 evals=2573 n_explore=0
+B_3.npz long  rep0 v01_lbfgs_spec         f=0.01327506 t= 7.19 evals=1958 n_explore=0
+B_3.npz long  rep0 v01_spec_f64           f=0.01337197 t= 9.54 evals=2811 n_explore=0
+B_3.npz long  rep0 v01_spec_f64_starts    f=0.01302304 t=18.00 evals=3072 n_explore=2
+B_3.npz long  rep0 v01_spec_f64_perturb   f=0.01307396 t=18.00 evals=2073 n_explore=5
+B_3.npz long  rep1 v01_spec_f64           f=0.01338623 t= 9.72 evals=3136 n_explore=0
+B_3.npz long  rep1 v01_spec_f64_starts    f=0.01313161 t=18.00 evals=2810 n_explore=3
+B_3.npz long  rep1 v01_spec_f64_perturb   f=0.01293680 t=18.00 evals=2810 n_explore=5
+B_3.npz long  rep1 v01_lbfgs_spec         f=0.01374567 t= 6.65 evals=1488 n_explore=0
+B_3.npz long  rep2 v01_spec_f64_starts    f=0.01318660 t=17.88 evals=1854 n_explore=4
+B_3.npz long  rep2 v01_spec_f64_perturb   f=0.01318557 t=18.00 evals=1854 n_explore=5
+B_3.npz long  rep2 v01_lbfgs_spec         f=0.01342476 t= 7.06 evals=1879 n_explore=0
+B_3.npz long  rep2 v01_spec_f64           f=0.01342460 t= 8.72 evals=2795 n_explore=0
+== C_1.npz N=2048 (load 1 s)
+C_1.npz short rep0 v01_lbfgs_spec         f=0.01214542 t= 2.66 evals=1348 n_explore=0
+C_1.npz short rep0 v01_spec_f64           f=0.01214515 t= 3.78 evals=1826 n_explore=0
+C_1.npz short rep0 v01_spec_f64_starts    f=0.01106505 t= 4.50 evals=1506 n_explore=1
+C_1.npz short rep0 v01_spec_f64_perturb   f=0.01205632 t= 4.50 evals=1506 n_explore=1
+C_1.npz short rep1 v01_spec_f64           f=0.01183093 t= 3.85 evals=1993 n_explore=0
+C_1.npz short rep1 v01_spec_f64_starts    f=0.01183093 t= 4.50 evals=1693 n_explore=1
+C_1.npz short rep1 v01_spec_f64_perturb   f=0.01183093 t= 4.46 evals=1693 n_explore=1
+C_1.npz short rep1 v01_lbfgs_spec         f=0.01183113 t= 3.00 evals=1645 n_explore=0
+C_1.npz short rep2 v01_spec_f64_starts    f=0.01169132 t= 4.50 evals=2268 n_explore=0
+C_1.npz short rep2 v01_spec_f64_perturb   f=0.01169132 t= 4.50 evals=2291 n_explore=0
+C_1.npz short rep2 v01_lbfgs_spec         f=0.01205664 t= 2.84 evals=1491 n_explore=0
+C_1.npz short rep2 v01_spec_f64           f=0.01169132 t= 4.50 evals=2306 n_explore=0
+C_1.npz long  rep0 v01_lbfgs_spec         f=0.01218334 t= 7.15 evals=1949 n_explore=0
+C_1.npz long  rep0 v01_spec_f64           f=0.01218297 t= 8.40 evals=2596 n_explore=0
+C_1.npz long  rep0 v01_spec_f64_starts    f=0.01075752 t=18.00 evals=3925 n_explore=3
+C_1.npz long  rep0 v01_spec_f64_perturb   f=0.01074730 t=18.00 evals=3925 n_explore=7
+C_1.npz long  rep1 v01_spec_f64           f=0.01129764 t= 8.09 evals=2143 n_explore=0
+C_1.npz long  rep1 v01_spec_f64_starts    f=0.01109129 t=18.00 evals=1903 n_explore=4
+C_1.npz long  rep1 v01_spec_f64_perturb   f=0.01175517 t=17.89 evals=1702 n_explore=7
+C_1.npz long  rep1 v01_lbfgs_spec         f=0.01143977 t= 6.65 evals=1459 n_explore=0
+C_1.npz long  rep2 v01_spec_f64_starts    f=0.01149085 t=18.00 evals=1824 n_explore=4
+C_1.npz long  rep2 v01_spec_f64_perturb   f=0.01182120 t=18.00 evals=1264 n_explore=8
+C_1.npz long  rep2 v01_lbfgs_spec         f=0.01212435 t= 6.35 evals=1231 n_explore=0
+C_1.npz long  rep2 v01_spec_f64           f=0.01212365 t= 7.31 evals=1633 n_explore=0
+== C_2.npz N=2048 (load 1 s)
+C_2.npz short rep0 v01_lbfgs_spec         f=0.01033420 t= 4.09 evals=2683 n_explore=0
+C_2.npz short rep0 v01_spec_f64           f=0.01033396 t= 4.50 evals=2808 n_explore=0
+C_2.npz short rep0 v01_spec_f64_starts    f=0.01033396 t= 4.50 evals=2783 n_explore=0
+C_2.npz short rep0 v01_spec_f64_perturb   f=0.01033396 t= 4.50 evals=2805 n_explore=0
+C_2.npz short rep1 v01_spec_f64           f=0.00824785 t= 4.50 evals=2337 n_explore=0
+C_2.npz short rep1 v01_spec_f64_starts    f=0.00824785 t= 4.50 evals=2193 n_explore=0
+C_2.npz short rep1 v01_spec_f64_perturb   f=0.00997021 t= 4.50 evals=1767 n_explore=0
+C_2.npz short rep1 v01_lbfgs_spec         f=0.01065624 t= 2.10 evals=779 n_explore=0
+C_2.npz short rep2 v01_spec_f64_starts    f=0.00841737 t= 4.50 evals=2047 n_explore=1
+C_2.npz short rep2 v01_spec_f64_perturb   f=0.00842226 t= 4.50 evals=1935 n_explore=1
+C_2.npz short rep2 v01_lbfgs_spec         f=0.00866920 t= 2.32 evals=1022 n_explore=0
+C_2.npz short rep2 v01_spec_f64           f=0.00863369 t= 3.95 evals=1722 n_explore=0
+C_2.npz long  rep0 v01_lbfgs_spec         f=0.00906080 t= 6.13 evals=989 n_explore=0
+C_2.npz long  rep0 v01_spec_f64           f=0.00865988 t= 7.47 evals=1663 n_explore=0
+C_2.npz long  rep0 v01_spec_f64_starts    f=0.00866613 t=18.00 evals=1322 n_explore=4
+C_2.npz long  rep0 v01_spec_f64_perturb   f=0.00842009 t=18.00 evals=1163 n_explore=8
+C_2.npz long  rep1 v01_spec_f64           f=0.00872845 t= 8.12 evals=2206 n_explore=0
+C_2.npz long  rep1 v01_spec_f64_starts    f=0.00866875 t=18.00 evals=1894 n_explore=5
+C_2.npz long  rep1 v01_spec_f64_perturb   f=0.00848993 t=18.00 evals=1894 n_explore=9
+C_2.npz long  rep1 v01_lbfgs_spec         f=0.00872865 t= 6.95 evals=1838 n_explore=0
+C_2.npz long  rep2 v01_spec_f64_starts    f=0.00854134 t=18.00 evals=1477 n_explore=5
+C_2.npz long  rep2 v01_spec_f64_perturb   f=0.00922904 t=18.00 evals=1477 n_explore=5
+C_2.npz long  rep2 v01_lbfgs_spec         f=0.00982675 t= 6.18 evals=1037 n_explore=0
+C_2.npz long  rep2 v01_spec_f64           f=0.00979433 t= 7.61 evals=1797 n_explore=0
+== C_3.npz N=2048 (load 1 s)
+C_3.npz short rep0 v01_lbfgs_spec         f=0.00916603 t= 2.60 evals=1306 n_explore=0
+C_3.npz short rep0 v01_spec_f64           f=0.00916587 t= 3.27 evals=1498 n_explore=0
+C_3.npz short rep0 v01_spec_f64_starts    f=0.00916587 t= 4.50 evals=1257 n_explore=1
+C_3.npz short rep0 v01_spec_f64_perturb   f=0.00916587 t= 4.50 evals=1257 n_explore=2
+C_3.npz short rep1 v01_spec_f64           f=0.00877372 t= 4.50 evals=2303 n_explore=0
+C_3.npz short rep1 v01_spec_f64_starts    f=0.00877372 t= 4.50 evals=2017 n_explore=1
+C_3.npz short rep1 v01_spec_f64_perturb   f=0.00877372 t= 4.50 evals=2017 n_explore=1
+C_3.npz short rep1 v01_lbfgs_spec         f=0.00886702 t= 2.73 evals=1412 n_explore=0
+C_3.npz short rep2 v01_spec_f64_starts    f=0.01012759 t= 4.50 evals=2338 n_explore=0
+C_3.npz short rep2 v01_spec_f64_perturb   f=0.01012759 t= 4.50 evals=2294 n_explore=0
+C_3.npz short rep2 v01_lbfgs_spec         f=0.01026329 t= 2.96 evals=1657 n_explore=0
+C_3.npz short rep2 v01_spec_f64           f=0.01012759 t= 4.50 evals=2332 n_explore=0
+C_3.npz long  rep0 v01_lbfgs_spec         f=0.00902893 t= 6.60 evals=1433 n_explore=0
+C_3.npz long  rep0 v01_spec_f64           f=0.00902876 t= 7.27 evals=1704 n_explore=0
+C_3.npz long  rep0 v01_spec_f64_starts    f=0.00902876 t=18.00 evals=1644 n_explore=5
+C_3.npz long  rep0 v01_spec_f64_perturb   f=0.00850014 t=18.00 evals=1644 n_explore=8
+C_3.npz long  rep1 v01_spec_f64           f=0.00982413 t= 7.32 evals=1658 n_explore=0
+C_3.npz long  rep1 v01_spec_f64_starts    f=0.00908108 t=18.00 evals=1216 n_explore=6
+C_3.npz long  rep1 v01_spec_f64_perturb   f=0.00930502 t=18.00 evals=1216 n_explore=7
+C_3.npz long  rep1 v01_lbfgs_spec         f=0.00982425 t= 6.39 evals=1259 n_explore=0
+C_3.npz long  rep2 v01_spec_f64_starts    f=0.00852378 t=18.00 evals=1846 n_explore=5
+C_3.npz long  rep2 v01_spec_f64_perturb   f=0.00944065 t=18.00 evals=1846 n_explore=5
+C_3.npz long  rep2 v01_lbfgs_spec         f=0.01026309 t= 6.96 evals=1779 n_explore=0
+C_3.npz long  rep2 v01_spec_f64           f=0.01026288 t= 7.82 evals=2166 n_explore=0
+== D_1.npz N=4096 (load 9 s)
+D_1.npz short rep0 v01_lbfgs_spec         f=0.01169994 t= 4.50 evals=1071 n_explore=0
+D_1.npz short rep0 v01_spec_f64           f=0.01169994 t= 4.50 evals=1071 n_explore=0
+D_1.npz short rep0 v01_spec_f64_starts    f=0.01138191 t= 4.51 evals=994 n_explore=0
+D_1.npz short rep0 v01_spec_f64_perturb   f=0.01179482 t= 4.50 evals=1070 n_explore=0
+D_1.npz short rep1 v01_spec_f64           f=0.01160023 t= 4.50 evals=1075 n_explore=0
+D_1.npz short rep1 v01_spec_f64_starts    f=0.01160156 t= 4.50 evals=1072 n_explore=0
+D_1.npz short rep1 v01_spec_f64_perturb   f=0.01180619 t= 4.50 evals=1071 n_explore=0
+D_1.npz short rep1 v01_lbfgs_spec         f=0.01196873 t= 4.50 evals=1074 n_explore=0
+D_1.npz short rep2 v01_spec_f64_starts    f=0.01181563 t= 4.50 evals=1072 n_explore=0
+D_1.npz short rep2 v01_spec_f64_perturb   f=0.01183257 t= 4.51 evals=1070 n_explore=0
+D_1.npz short rep2 v01_lbfgs_spec         f=0.01172346 t= 4.51 evals=1063 n_explore=0
+D_1.npz short rep2 v01_spec_f64           f=0.01183490 t= 4.50 evals=1069 n_explore=0
+D_1.npz long  rep0 v01_lbfgs_spec         f=0.01141097 t=11.78 evals=2293 n_explore=0
+D_1.npz long  rep0 v01_spec_f64           f=0.01137562 t=18.01 evals=3301 n_explore=0
+D_1.npz long  rep0 v01_spec_f64_starts    f=0.01137562 t=18.01 evals=3074 n_explore=1
+D_1.npz long  rep0 v01_spec_f64_perturb   f=0.01137562 t=18.00 evals=3074 n_explore=1
+D_1.npz long  rep1 v01_spec_f64           f=0.01133317 t=18.01 evals=3605 n_explore=0
+D_1.npz long  rep1 v01_spec_f64_starts    f=0.01133317 t=18.01 evals=3601 n_explore=0
+D_1.npz long  rep1 v01_spec_f64_perturb   f=0.01133317 t=18.01 evals=3596 n_explore=0
+D_1.npz long  rep1 v01_lbfgs_spec         f=0.01138074 t=14.40 evals=3006 n_explore=0
+D_1.npz long  rep2 v01_spec_f64_starts    f=0.01114519 t=18.00 evals=3147 n_explore=0
+D_1.npz long  rep2 v01_spec_f64_perturb   f=0.01116077 t=18.01 evals=2616 n_explore=0
+D_1.npz long  rep2 v01_lbfgs_spec         f=0.01126853 t= 9.24 evals=1421 n_explore=0
+D_1.npz long  rep2 v01_spec_f64           f=0.01112036 t=18.01 evals=2817 n_explore=0
+== D_2.npz N=4096 (load 9 s)
+D_2.npz short rep0 v01_lbfgs_spec         f=0.01236328 t= 4.50 evals=1054 n_explore=0
+D_2.npz short rep0 v01_spec_f64           f=0.01228482 t= 4.50 evals=1047 n_explore=0
+D_2.npz short rep0 v01_spec_f64_starts    f=0.01214371 t= 4.50 evals=1061 n_explore=0
+D_2.npz short rep0 v01_spec_f64_perturb   f=0.01203296 t= 4.50 evals=1059 n_explore=0
+D_2.npz short rep1 v01_spec_f64           f=0.01219135 t= 4.50 evals=1059 n_explore=0
+D_2.npz short rep1 v01_spec_f64_starts    f=0.01219349 t= 4.51 evals=1052 n_explore=0
+D_2.npz short rep1 v01_spec_f64_perturb   f=0.01190460 t= 4.50 evals=1055 n_explore=0
+D_2.npz short rep1 v01_lbfgs_spec         f=0.01220820 t= 4.51 evals=840 n_explore=0
+D_2.npz short rep2 v01_spec_f64_starts    f=0.01207811 t= 4.50 evals=836 n_explore=0
+D_2.npz short rep2 v01_spec_f64_perturb   f=0.01250997 t= 4.51 evals=853 n_explore=0
+D_2.npz short rep2 v01_lbfgs_spec         f=0.01269056 t= 4.51 evals=858 n_explore=0
+D_2.npz short rep2 v01_spec_f64           f=0.01215162 t= 4.51 evals=1064 n_explore=0
+D_2.npz long  rep0 v01_lbfgs_spec         f=0.01163777 t=12.27 evals=2303 n_explore=0
+D_2.npz long  rep0 v01_spec_f64           f=0.01158310 t=17.31 evals=2824 n_explore=0
+D_2.npz long  rep0 v01_spec_f64_starts    f=0.01152309 t=18.00 evals=3262 n_explore=0
+D_2.npz long  rep0 v01_spec_f64_perturb   f=0.01144993 t=18.01 evals=2404 n_explore=1
+D_2.npz long  rep1 v01_spec_f64           f=0.01152735 t=18.01 evals=3354 n_explore=0
+D_2.npz long  rep1 v01_spec_f64_starts    f=0.01152735 t=18.00 evals=3074 n_explore=1
+D_2.npz long  rep1 v01_spec_f64_perturb   f=0.01152735 t=18.00 evals=3074 n_explore=1
+D_2.npz long  rep1 v01_lbfgs_spec         f=0.01154028 t=13.76 evals=3074 n_explore=0
+D_2.npz long  rep2 v01_spec_f64_starts    f=0.01183675 t=18.00 evals=2994 n_explore=1
+D_2.npz long  rep2 v01_spec_f64_perturb   f=0.01181552 t=18.00 evals=2994 n_explore=1
+D_2.npz long  rep2 v01_lbfgs_spec         f=0.01183710 t=12.85 evals=2637 n_explore=0
+D_2.npz long  rep2 v01_spec_f64           f=0.01183675 t=16.89 evals=3314 n_explore=0
+== D_3.npz N=4096 (load 9 s)
+D_3.npz short rep0 v01_lbfgs_spec         f=0.01207423 t= 4.50 evals=1075 n_explore=0
+D_3.npz short rep0 v01_spec_f64           f=0.01207678 t= 4.50 evals=1071 n_explore=0
+D_3.npz short rep0 v01_spec_f64_starts    f=0.01216076 t= 4.50 evals=1064 n_explore=0
+D_3.npz short rep0 v01_spec_f64_perturb   f=0.01216015 t= 4.50 evals=1065 n_explore=0
+D_3.npz short rep1 v01_spec_f64           f=0.01187552 t= 4.50 evals=1072 n_explore=0
+D_3.npz short rep1 v01_spec_f64_starts    f=0.01233895 t= 4.50 evals=1070 n_explore=0
+D_3.npz short rep1 v01_spec_f64_perturb   f=0.01215452 t= 4.50 evals=1075 n_explore=0
+D_3.npz short rep1 v01_lbfgs_spec         f=0.01204440 t= 4.50 evals=1075 n_explore=0
+D_3.npz short rep2 v01_spec_f64_starts    f=0.01215951 t= 4.50 evals=1076 n_explore=0
+D_3.npz short rep2 v01_spec_f64_perturb   f=0.01215769 t= 4.50 evals=1072 n_explore=0
+D_3.npz short rep2 v01_lbfgs_spec         f=0.01215522 t= 4.50 evals=1075 n_explore=0
+D_3.npz short rep2 v01_spec_f64           f=0.01219582 t= 4.50 evals=1076 n_explore=0
+D_3.npz long  rep0 v01_lbfgs_spec         f=0.01199339 t=11.52 evals=2180 n_explore=0
+D_3.npz long  rep0 v01_spec_f64           f=0.01198822 t=18.00 evals=3342 n_explore=0
+D_3.npz long  rep0 v01_spec_f64_starts    f=0.01198822 t=18.00 evals=3210 n_explore=0
+D_3.npz long  rep0 v01_spec_f64_perturb   f=0.01198822 t=18.01 evals=3192 n_explore=0
+D_3.npz long  rep1 v01_spec_f64           f=0.01164172 t=18.01 evals=2644 n_explore=0
+D_3.npz long  rep1 v01_spec_f64_starts    f=0.01168103 t=18.01 evals=3033 n_explore=0
+D_3.npz long  rep1 v01_spec_f64_perturb   f=0.01167965 t=18.00 evals=3215 n_explore=0
+D_3.npz long  rep1 v01_lbfgs_spec         f=0.01176935 t=11.90 evals=2330 n_explore=0
+D_3.npz long  rep2 v01_spec_f64_starts    f=0.01146171 t=18.00 evals=3353 n_explore=0
+D_3.npz long  rep2 v01_spec_f64_perturb   f=0.01146115 t=18.01 evals=3500 n_explore=0
+D_3.npz long  rep2 v01_lbfgs_spec         f=0.01149565 t=13.78 evals=2980 n_explore=0
+D_3.npz long  rep2 v01_spec_f64           f=0.01146116 t=18.01 evals=3462 n_explore=0

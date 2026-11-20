@@ -36,37 +36,50 @@ class _OutOfTime(Exception):
     pass
 
 
-def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=10, max_restarts=20):
+def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=10, max_restarts=20,
+              double_on_stall=False, stop_on_stall=False):
     """L-BFGS on theta from x_init (default param.x0) until the clock runs out.
 
     Parameters
     ----------
     A64 : complex64 copy of A, if available. memory : number of correction pairs (scipy's maxcor).
     max_restarts : how many times to restart if scipy stops before the time is up.
+    double_on_stall : when the complex64 run stalls (scipy returns with time left), continue from the best point
+        with every matvec in complex128 (param.A itself, no copy). Why (E9): the float32 stall is a resolution
+        limit, not a local minimum. On B_1 a complex128 continuation still gained 0.2-1.1% in under 3 s, while
+        complex64 restarts gained nothing. A complex128 matvec costs ~2x a complex64 one, so single precision is
+        kept for the bulk of the descent.
+    stop_on_stall : return as soon as the final precision stalls, instead of up to `max_restarts` restarts. The
+        restarts of the default gained < 1e-6 relative in E9, so a caller with something better to do with the
+        time (the pipeline's exploration) returns early. Defaults False/False keep the original behaviour (D15).
 
     Returns
     -------
-    core.Best with `.info`: function evaluations, restarts, and the last scipy message.
+    core.Best with `.info`: function evaluations, restarts, the last scipy message, and the time of each stall
+    ("t_stall64", "t_stall128", on the solver's clock) when the options are used.
     """
     clock = clock or Clock(max_time)
     N = param.N
-    A = as_c64(param.A) if A64 is None else A64
     best = Best(clock, N)
     x0 = np.array(param.x0 if x_init is None else x_init, dtype=np.complex64)
-    state = {"evals": 0}
+    # The precision in use; fun() reads it, so switching precision needs no new closure.
+    prec = {"A": as_c64(param.A) if A64 is None else A64, "dtype": np.complex64}
+    state = {"evals": 0, "evals128": 0}
 
     def fun(theta):
         if clock.left() <= 0:
             raise _OutOfTime
-        x = np.exp(1j * theta).astype(np.complex64)
-        Ax = A @ x
+        x = np.exp(1j * theta).astype(prec["dtype"])
+        Ax = prec["A"] @ x
         f = fval(x, Ax, N)
         best.offer(x, f)
         state["evals"] += 1
+        if prec["dtype"] is np.complex128:
+            state["evals128"] += 1
         return f, grad_theta(x, Ax, N).astype(np.float64)
 
     theta = np.angle(x0).astype(np.float64)
-    restarts, msg = 0, ""
+    restarts, msg, info = 0, "", {}
     while clock.left() > 0 and restarts <= max_restarts:
         try:
             res = minimize(fun, theta, jac=True, method="L-BFGS-B",
@@ -76,8 +89,16 @@ def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=10, max
         except _OutOfTime:
             msg = "out of time"
             break
-        restarts += 1                                    # scipy gave up with time left: restart from the best
+        # scipy returned with time left: it cannot make progress at the current precision.
+        if double_on_stall and prec["dtype"] is np.complex64:
+            info["t_stall64"] = clock.elapsed()
+            prec["A"], prec["dtype"] = param.A, np.complex128
+        elif stop_on_stall:
+            info["t_stall" + ("128" if prec["dtype"] is np.complex128 else "64")] = clock.elapsed()
+            break
+        else:
+            restarts += 1                                # restart from the best (memory reset)
         theta = np.angle(best.x).astype(np.float64)
-    best.info = {"local": "lbfgs", "evals": state["evals"], "restarts": restarts, "message": msg,
-                 "memory": memory}
+    best.info = dict(info, local="lbfgs", evals=state["evals"], evals128=state["evals128"], restarts=restarts,
+                     message=msg, memory=memory)
     return best

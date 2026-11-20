@@ -348,6 +348,20 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 * **Status:** active. Both workflows are identical until an after-convergence stage wins an experiment (§4,
   Next).
 
+### D17 (proposed). Use the leftover time: the E10 "starts" configuration (2026-11-20, eytanezer)
+* **Proposal:** use the E10 configuration `v01_spec_f64_starts` in **both** workflows of D16: the D15 pipeline,
+  plus a complex128 continuation when complex64 L-BFGS stalls, plus L-BFGS from the spectral runners-up, tone
+  and path starts with the time left. In `workflows.py` that is adding
+  `explore_left="starts", lbfgs_kw=dict(double_on_stall=True, stop_on_stall=True)` to `SHORT_MAIN` and
+  `LONG_MAIN` (run_pipeline takes these arguments). It also fills D16's `LONG_AFTER` role, but inside the
+  pipeline, so it applies to the short run too, where E10 also measured a gain.
+* **Evidence:** E10, 9 B/C/D instances × 2 runs × 3 repeats: −2.1% (short) and −3.4% (long) against D15,
+  better on 8/9 and 9/9 instances. No branch on max_time or type.
+* **Why not yet applied:** a default change is a team decision (AGENTS.md). Before applying: run the official
+  grader on all 12 instances (type A must stay at its optimum), and preferably repeat E10's long run on the
+  Windows laptop, which has less idle time.
+* **Status:** proposed.
+
 ---
 
 ## 3. Experiment log
@@ -373,6 +387,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E7 | Model v0.1 benchmark: gd, spec_gd and 5 v01 configurations, B_1/C_1/D_1, both runs, 2 repeats | done | `code/results/bench_v01_rep{1,2}.{json,log}`, NOTES.md |
 | E8 | Should the 5 s and 20 s runs use different (start × main algorithm × start budget)? 16 combinations, B_1/C_1/D_1, 2 repeats | done | `code/experiments/e8_run_length.py` (run / report / selftest), `code/results/e8_run_length.{json,log}`, `e8_run_length_report.md` |
 | E9 | O6 diagnosis: why L-BFGS stops early on N = 2048, and does complex128 continue? B_1/C_1, 2 seeds | done | `code/experiments/o6_diagnose.py`, `code/results/o6_diagnose.{json,log}` |
+| E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -917,6 +932,50 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * Caveats: 2 instances, 2 seeds, one machine. Whether the short run stalls too (the first call took 1.0–2.9 s
     here, against ~2.9 s of L-BFGS time in the short run) was not measured.
 
+### E10. What to do with the time L-BFGS leaves unused (2026-11-20, eytanezer)
+* **Question:** after E9, which use of the idle time pays: a complex128 continuation alone, or that plus an
+  exploration stage (L-BFGS from other starts, or from perturbations of the best point)?
+* **Code (all off by default; D15 unchanged):**
+  * `local_lbfgs.run_lbfgs(double_on_stall, stop_on_stall)`: continue in complex128 when complex64 stalls; return
+    when the final precision stalls instead of 20 restarts.
+  * `init_spectral.spectral_start(keep=...)`: optionally returns every candidate (the runners-up).
+  * `pipeline.run_pipeline(explore_left="starts"|"perturb", lbfgs_kw=...)`: if the main L-BFGS returns with time
+    left, run L-BFGS (complex64 → complex128 → stop) from further starts until the time is up, keep the best.
+    "starts": spectral runners-up by f, then tone, then path. "perturb": best point × exp(i σ ξ), ξ ~ N(0, 1).
+    Triggered by time left, not by max_time or type.
+  * Configurations `v01_spec_f64`, `v01_spec_f64_starts`, `v01_spec_f64_perturb` (σ = 1 rad).
+* **σ pilot** (`results/e10_sigma_pilot.log`, B_1/C_1 long, 1 seed): with σ = 0.1 and 0.3 every perturbed run
+  fell back into the same minimum; σ = 1.0 found 0.01315 (B_1) and 0.01096 (C_1). Not a tuning, only a choice.
+* **Setup:** `experiments/e10_leftover_time.py run --repeats 3`: all 9 public B/C/D instances, both runs, 4
+  configurations, 3 repeats (rotated order, seed = repeat), 216 runs. Apple M4, one thread, `caffeinate -i`,
+  otherwise idle. No late run, no exception.
+* **Result** (mean change of f against the default, over the 9 instances; full tables in
+  `results/e10_leftover_time_report.md` and NOTES.md):
+
+  | configuration | short run | better/tie/worse | long run | better/tie/worse |
+  |---|---|---|---|---|
+  | + complex128 continuation (`v01_spec_f64`) | −1.35% | 8/0/1 | −0.82% | 8/1/0 |
+  | + explore other starts (`v01_spec_f64_starts`) | **−2.09%** | 8/0/1 | **−3.41%** | **9/0/0** |
+  | + explore perturbations (`v01_spec_f64_perturb`) | −0.84% | 7/0/2 | −2.88% | 9/0/0 |
+
+  * Long run, by type, "starts": B −2.0 to −3.1%, C −6.3 to −8.5%, D −0.4 to −0.6%.
+  * **The default stalls on D too:** in the long run on the M4 it returns at 12.4 s on average (E8 on the Windows
+    laptop saw D use all 18 s). The complex128 continuation then runs to ~17.8 s.
+  * In the short run complex64 stalls at 2.5–2.9 s on B/C, so the continuation helps there too; exploration
+    rarely gets time to start (0.3–0.7 runs).
+  * The default's own repeat spread is 1–20% (C_2 short 20%, C_3 13–15%): the start is time-dependent (D10),
+    so single per-instance differences are not significant. What is consistent: "starts" is better on 9/9
+    instances in the long run, and its mean gain (3.4%) is above the typical B/D spread.
+* **Conclusion:**
+  * The idle time is worth using, and exploration beats a precision fix alone: **"starts" is the best variant
+    in both runs** (−2.1% short, −3.4% long). Perturbation is close in the long run (−2.9%) and weaker in the
+    short run.
+  * The gain is largest on C (−6 to −9% long), where different starts reach clearly different minima.
+  * Caveats: one machine (the M4 is faster than the laptop, so it has more idle time); 3 repeats against a
+    spread up to 20%; σ chosen from a single pilot; the D_3 short run is +1.1% worse with "starts" (within its
+    0.9% spread × noise of the other configurations, but not explained).
+  * → proposed D17 (not applied).
+
 ## 4. Current state (update this section when it changes)
 * **Best solver so far:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
@@ -937,7 +996,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
      Next for v0.1:
      * **O6: use the long-run time that L-BFGS leaves idle** on N = 2048. E9: the cause is float32 resolution;
        continue in complex128 when complex64 L-BFGS stalls (0.2–1.1% on B_1, ~0 on C_1), then explore other
-       starts / perturbations with the ~9–11 s still left.
+       starts / perturbations with the ~9–11 s still left. **E10 done:** exploration from other starts gains
+       2.1% (short) / 3.4% (long) over D15 on all 9 B/C/D → D17 proposed; to do: official grader on all 12,
+       then decide.
      * confirm on all 12 public instances with the official grader;
      * tune the L-BFGS memory;
      * ~~ablate the starts~~: done in E8 (the spectral start alone is best, D15).
@@ -998,5 +1059,5 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6 |
-| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`) |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17 |
 | _(add yours)_ | | |

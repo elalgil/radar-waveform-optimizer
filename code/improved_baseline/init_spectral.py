@@ -157,7 +157,7 @@ def lobpcg_timed(A, X, budget):
     return np.asarray(w), X, iters, chunks
 
 
-def spectral_start(param, budget, rng, k=4, n_mix=8, block=None, method="auto"):
+def spectral_start(param, budget, rng, k=4, n_mix=8, block=None, method="auto", keep=None):
     """Spectral starting point: the best of phase(v_j), phase(random mix of v_j), and x0.
 
     Parameters
@@ -169,6 +169,9 @@ def spectral_start(param, budget, rng, k=4, n_mix=8, block=None, method="auto"):
     k : number of bottom eigenvectors whose phases are candidates.
     n_mix : number of extra candidates phase(V z), z ~ CN(0, I_k), i.e. random vectors in the bottom subspace.
     block, method : passed to `bottom_eigvecs`.
+    keep : optional list. If given, every candidate is appended to it as (f, label, x), so a caller can start
+        more local runs from the runners-up (model_v0_1 pipeline, leftover-time exploration, E10). Default None:
+        the behaviour of stage 1 (D9) is unchanged.
 
     Returns
     -------
@@ -191,6 +194,8 @@ def spectral_start(param, budget, rng, k=4, n_mix=8, block=None, method="auto"):
     Xc = np.concatenate(cands, axis=1)
     f = column_objectives(A, Xc)
     j = int(np.argmin(f))
+    if keep is not None:
+        keep.extend((float(f[i]), labels[i], Xc[:, i].copy()) for i in range(Xc.shape[1]))
     info = {"init": "spectral", "eig_method": how, "ritz": [float(v) for v in w],
             "f_cands": dict(zip(labels, map(float, f))), "chosen": labels[j], "f_start": float(f[j]),
             "t_init": time.perf_counter() - t0}

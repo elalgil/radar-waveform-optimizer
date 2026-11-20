@@ -1,0 +1,7 @@
+E10 sigma pilot: v01_spec_f64_perturb, long run (20 s), seed 0, Apple M4, caffeinate
+B_1.npz sigma= 0.1 f=0.01358230 t=18.00 explore runs=10 best explore f=0.01358230 main stall64=6.550790958001016
+B_1.npz sigma= 0.3 f=0.01359838 t=18.00 explore runs=10 best explore f=0.01359838 main stall64=7.0681110420009645
+B_1.npz sigma= 1.0 f=0.01315211 t=17.85 explore runs=5 best explore f=0.01315211 main stall64=6.4698057920031715
+C_1.npz sigma= 0.1 f=0.01165749 t=17.73 explore runs=14 best explore f=0.01165749 main stall64=5.92625974999828
+C_1.npz sigma= 0.3 f=0.01165749 t=18.00 explore runs=13 best explore f=0.01165749 main stall64=5.923267208003381
+C_1.npz sigma= 1.0 f=0.01095666 t=18.00 explore runs=8 best explore f=0.01095666 main stall64=5.924776665997342

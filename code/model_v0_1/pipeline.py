@@ -44,16 +44,48 @@ LOCALS = {"gd": run_gd, "power": run_power, "cd": run_cd, "gmm": run_gmm, "lbfgs
 _TAKES_A64 = {"cd", "gmm", "lbfgs"}          # the baselines make their own complex64 copy (D11, unchanged)
 
 
-def _run_local(name, param, x, clock, A64):
+def _run_local(name, param, x, clock, A64, lbfgs_kw=None):
     fn = LOCALS[name]
+    if name == "lbfgs" and lbfgs_kw:
+        return fn(param, None, x_init=x, clock=clock, A64=A64, **lbfgs_kw)
     if name in _TAKES_A64:
         return fn(param, None, x_init=x, clock=clock, A64=A64)
     return fn(param, None, x_init=x, clock=clock)
 
 
+EXPLORE_MIN_LEFT = 0.3     # seconds: do not start another exploration run with less time than this left
+
+
+def _exploration_starts(param, kind, best_x, spectral_cands, used_label, rng, sigma):
+    """Generator of (label, x) starting points for the leftover-time exploration (E10).
+
+    kind "starts":  the runners-up of the spectral start (other bottom eigenvectors and random mixes of them,
+                    best f first), then the quiet tone and quiet path starts. Each is a different place on the
+                    torus, so L-BFGS from it can end in a different local minimum (E9: two LOBPCG seeds ended
+                    2.1% apart on C_1; E8: tone/path beat the spectral start on D_1 short).
+    kind "perturb": iterated local search. Each start is the current best point with Gaussian phase noise of
+                    standard deviation `sigma` radians: far enough to leave the current basin, close enough to keep
+                    most of its structure. Unlimited (the loop stops on time).
+    """
+    if kind == "starts":
+        for f, lab, x in sorted(spectral_cands, key=lambda c: c[0]):
+            if lab != used_label and lab != "x0":
+                yield f"spectral:{lab}", x
+        from .inits import quiet_path_starts, quiet_tone_starts      # cheap analytic starts, computed lazily
+        for lab, x in quiet_tone_starts(param)[:1] + quiet_path_starts(param)[:1]:
+            yield lab, x
+    elif kind == "perturb":
+        k = 0
+        while True:
+            k += 1
+            yield f"perturb{k}", best_x() * np.exp(1j * sigma * rng.standard_normal(param.N))
+    else:
+        raise ValueError(kind)
+
+
 def run_pipeline(param, max_time, inits=ALL_INITS, init_frac=0.35, local="cd",
                  explore=None, explore_top=1, explore_frac=0.0, polish=None, polish_frac=0.0,
-                 seed=0, spectral_kw=None):
+                 seed=0, spectral_kw=None, lbfgs_kw=None, explore_left=None, explore_sigma=1.0):
     """Run the whole pipeline (see the module docstring). Returns a core.Best with `.info`.
 
     Parameters
@@ -65,6 +97,12 @@ def run_pipeline(param, max_time, inits=ALL_INITS, init_frac=0.35, local="cd",
         with explore_frac of the remaining time split equally, then continue from the best result.
     polish, polish_frac : if `polish` is set, it gets polish_frac of the time left after the explore stage.
     seed : random seed (LOBPCG block, CD sweep order).
+    lbfgs_kw : extra arguments for every L-BFGS run (local_lbfgs.run_lbfgs), e.g. double_on_stall=True.
+    explore_left, explore_sigma : leftover-time exploration (E10). If the main local solver returns with time left
+        (it stalled: E9), run L-BFGS again from other starting points until the time is up, and keep the best.
+        "starts" uses the spectral runners-up, then the tone and path starts; "perturb" uses random phase
+        perturbations of the best point (sigma radians). Triggered by time left, not by max_time, so on an
+        instance where the main solver uses the whole budget (D) it does nothing.
     """
     clock = Clock(max_time)
     rng = np.random.default_rng(seed)
@@ -77,8 +115,12 @@ def run_pipeline(param, max_time, inits=ALL_INITS, init_frac=0.35, local="cd",
         A64 = as_c64(param.A)
 
         # 1. portfolio
+        spectral_cands = []                             # filled by spectral_start: runners-up for exploration
+        skw = dict(spectral_kw or {})
+        if explore_left == "starts":
+            skw["keep"] = spectral_cands
         cands, info["portfolio"] = portfolio(param, init_frac * clock.left(), rng, inits=inits, A64=A64,
-                                             spectral_kw=spectral_kw)
+                                             spectral_kw=skw)
         f0, lab0, x = cands[0]
         info["start"] = {"label": lab0, "f": f0}
         bs = Best(clock, N)
@@ -101,10 +143,26 @@ def run_pipeline(param, max_time, inits=ALL_INITS, init_frac=0.35, local="cd",
 
         # 3. main local solver, leaving polish_frac of the time for stage 4
         main_time = clock.left() * (1.0 - (polish_frac if polish else 0.0))
-        b = _run_local(local, param, x, SubClock(clock, main_time), A64)
+        b = _run_local(local, param, x, SubClock(clock, main_time), A64, lbfgs_kw)
         parts.append(b)
         info["local"] = getattr(b, "info", {"local": local})
         x = b.x
+
+        # 3b. leftover-time exploration (E10): only when the main solver returned with time left
+        if explore_left is not None and clock.left() > EXPLORE_MIN_LEFT:
+            def best_x():
+                return min((p for p in parts if p.x is not None), key=lambda p: p.f).x
+            # the spectral candidate the main run started from ("spectral(v1)" -> "v1"), not to be repeated
+            used = next((lab[len("spectral("):-1] for _, lab, _ in cands if lab.startswith("spectral(")), None)
+            runs = []
+            for lab, xs in _exploration_starts(param, explore_left, best_x, spectral_cands, used, rng,
+                                               explore_sigma):
+                if clock.left() <= EXPLORE_MIN_LEFT:
+                    break
+                be = _run_local(local, param, xs, clock, A64, lbfgs_kw)
+                parts.append(be)
+                runs.append({"start": lab, "f": be.f, "t_end": clock.elapsed()})
+            info["explore_left"] = {"kind": explore_left, "runs": runs}
 
         # 4. polish
         if polish is not None and clock.left() > 0:
@@ -130,6 +188,16 @@ CONFIGS = {
     "v01_summary": dict(local="lbfgs", explore="gmm", explore_top=4, explore_frac=0.6),
     # Spectral start only + L-BFGS: the winner of both run lengths in E8 (D15).
     "v01_lbfgs_spec": dict(local="lbfgs", inits=("spectral",)),
+    # E10 candidates (O6 fix): the same, plus a complex128 continuation when complex64 L-BFGS stalls (E9) ...
+    "v01_spec_f64": dict(local="lbfgs", inits=("spectral",), lbfgs_kw=dict(double_on_stall=True)),
+    # ... plus leftover-time exploration from the spectral runners-up, then the tone and path starts ...
+    "v01_spec_f64_starts": dict(local="lbfgs", inits=("spectral",), explore_left="starts",
+                                lbfgs_kw=dict(double_on_stall=True, stop_on_stall=True)),
+    # ... or from random phase perturbations of the best point (iterated local search). sigma = 1 rad from the
+    # E10 pilot (results/e10_sigma_pilot.log, one seed, long run): with 0.1 and 0.3 every perturbed run fell back
+    # into the same local minimum; with 1.0 it found 0.01315 on B_1 and 0.01096 on C_1 (vs 0.01358 / 0.01166).
+    "v01_spec_f64_perturb": dict(local="lbfgs", inits=("spectral",), explore_left="perturb", explore_sigma=1.0,
+                                 lbfgs_kw=dict(double_on_stall=True, stop_on_stall=True)),
 }
 
 # The v0.1 default.
