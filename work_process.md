@@ -387,6 +387,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E7 | Model v0.1 benchmark: gd, spec_gd and 5 v01 configurations, B_1/C_1/D_1, both runs, 2 repeats | done | `code/results/bench_v01_rep{1,2}.{json,log}`, NOTES.md |
 | E8 | Should the 5 s and 20 s runs use different (start × main algorithm × start budget)? 16 combinations, B_1/C_1/D_1, 2 repeats | done | `code/experiments/e8_run_length.py` (run / report / selftest), `code/results/e8_run_length.{json,log}`, `e8_run_length_report.md` |
 | E9 | O6 diagnosis: why L-BFGS stops early on N = 2048, and does complex128 continue? B_1/C_1, 2 seeds | done | `code/experiments/o6_diagnose.py`, `code/results/o6_diagnose.{json,log}` |
+| E9b | Independent check of E9, plus the θ-Hessian at the stall point and an 8 s CD complex128 continuation; B_1/C_1, 2 seeds | done | `code/experiments/o6_hessian_check.py`, `code/results/o6_hessian_check.{json,log}`, `docs/O6_LBFGS_STALL_DIAGNOSIS.md` |
 | E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
 | V4 | Is the stuck point a true trap, and where are the escape directions? λ_min(S), S = A − Diag(y), at a converged L-BFGS point; B_1/C_1/D_1 | done | `code/experiments/probe_escape_certificate.py`, `code/results/probe_escape_certificate.log`, `docs/local_minima_research.md` §3 |
 | E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | **designed, not implemented** | `docs/local_minima_research.md` §5 |
@@ -934,6 +935,48 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * Caveats: 2 instances, 2 seeds, one machine. Whether the short run stalls too (the first call took 1.0–2.9 s
     here, against ~2.9 s of L-BFGS time in the short run) was not measured.
 
+### E9b. Independent check of E9, with the Hessian at the stall point (2026-11-20, leeronmohaban)
+* **Question:** the same as E9, run independently and before reading it. Two additions: is the stall point a
+  local minimum or a saddle point on the torus, and does exact coordinate descent continue where L-BFGS stops?
+* **Setup:**
+  * `experiments/o6_hessian_check.py`: B_1 and C_1, seeds 0 and 1, the default pipeline with max_time 20. scipy is
+    logged per call.
+  * At x*: the float32 noise of f, and the gradient in float32 against float64.
+  * The θ-Hessian, H v = (2/N)[Re(conj(x) ⊙ A(x ⊙ v)) − Re(conj(x) ⊙ Ax) ⊙ v], with the global-phase zero mode
+    removed. Its extreme eigenvalues are found by Lanczos, offline.
+  * 8 s continuations from x*: L-BFGS complex128, CD complex128, and L-BFGS complex64 as the control.
+  * Apple M4, one thread, idle.
+  * The full write-up is in `docs/O6_LBFGS_STALL_DIAGNOSIS.md`.
+* **Result:**
+
+  | inst / seed | returned | f* (float64) | ‖g‖ at start → at x* | Hessian λ_min / λ_max | gain, complex128 L-BFGS or CD, 8 s |
+  |---|---|---|---|---|---|
+  | B_1 / 0 | 6.1 s | 0.0129469 | 2.3e-2 → 4.0e-6 | 6.4e-7 / 7.5e-3 | 1.3e-5 |
+  | C_1 / 0 | 6.0 s | 0.0116133 | 2.3e-2 → 4.2e-6 | 1.5e-6 / 5.9e-3 | 1.0e-5 |
+  | B_1 / 1 | 6.4 s | 0.0132591 | 2.3e-2 → 5.6e-6 | 5.1e-7 / 7.5e-3 | 1.6e-5 |
+  | C_1 / 1 | 5.9 s | 0.0115222 | 2.4e-2 → 3.6e-6 | 2.4e-7 / 5.8e-3 | 2.6e-5 |
+
+  * The stop mechanism agrees with E9. The first scipy call does all the work: 1,000–1,300 iterations in
+    0.7–0.85 s, ending with the ftol test or once with "ABNORMAL". The restarts then do 0–1 iterations each.
+  * The long run spends ~5.1 s on the spectral start (init_frac 0.35), which is far past its plateau of
+    ~1.5–2 s (E5). So about 12 s of 18 s were idle in these runs.
+  * **All the θ-Hessian eigenvalues are positive**, so x* is a flat local minimum (condition ~10⁴), not a saddle
+    point.
+  * In these 4 runs the complex128 continuation gained only 0.001–0.003%, below the tie rule. E9 found
+    0.2–1.1% on B_1 in its runs.
+  * There was one exception, B_1 seed 1: the first restart, with L-BFGS memory reset, gained 2.3% in complex64.
+  * The seeds end 2.4% apart on B_1 and 0.8% apart on C_1.
+* **Conclusion:**
+  * **The gain from complex128 depends on the basin.** Sometimes the float32 stop is already at the minimum, and
+    sometimes it is early. E10's aggregate (−0.8% to −1.35%, better on 8/9 instances) is the reliable estimate,
+    not these 4 runs.
+  * **This explains why kicks fail and restarts win.** A positive-definite θ-Hessian means that no small rank-1
+    move escapes. This agrees with V4, where escape directions exist only in the rank-2 lift. The lever is a
+    different basin, which E10's "starts" exploits.
+  * **One lever is still untested:** cap the spectral start near its plateau when exploration is on, which would
+    give about 40% more exploration runs in the long run.
+  * The write-up's §5–7 were written before E10 had been read, so they propose what E10 already tested.
+
 ### E10. What to do with the time L-BFGS leaves unused (2026-11-20, eytanezer)
 * **Question:** after E9, which use of the idle time pays: a complex128 continuation alone, or that plus an
   exploration stage (L-BFGS from other starts, or from perturbations of the best point)?
@@ -1020,7 +1063,8 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
        continue in complex128 when complex64 L-BFGS stalls (0.2–1.1% on B_1, ~0 on C_1), then explore other
        starts / perturbations with the ~9–11 s still left. **E10 done:** exploration from other starts gains
        2.1% (short) / 3.4% (long) over D15 on all 9 B/C/D → D17 proposed; to do: official grader on all 12,
-       then decide.
+       then decide. Untested lever (E9b): with exploration on, cap the spectral start near its ~1.5–2 s plateau
+       (E5) instead of 0.35 of the budget, which gives about 40% more exploration runs in the long run.
      * confirm on all 12 public instances with the official grader;
      * tune the L-BFGS memory;
      * ~~ablate the starts~~: done in E8 (the spectral start alone is best, D15).
@@ -1076,10 +1120,14 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     1-iteration restarts). A complex128 continuation gains 0.2–1.1% on B_1 and ≤ 3e-5 on C_1, then stops at a
     true local minimum, still leaving ~9–11 s of 18 s. So both candidates are needed: complex128 first (cheap),
     then exploration for the rest. Still open: implement, and re-run the long rows on all 6 B/C public instances.
+  * **E9b (2026-11-20, leeronmohaban):** the θ-Hessian at the stall point is positive definite, so it is a true
+    (flat) local minimum, not a saddle point. The complex128 gain depends on the basin (0.001–0.003% in E9b's
+    4 runs, 0.2–1.1% on B_1 in E9). Escaping needs another basin (E10 "starts") or a rank-2 move (V4, E11).
 
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6 |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17 |
+| leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |

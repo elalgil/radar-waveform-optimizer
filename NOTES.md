@@ -308,6 +308,22 @@ the float64 f.
 Stop cause: float32 f stops decreasing (scipy's ftol test with ftol = 0), then 20 one-iteration restarts.
 complex128 L-BFGS itself stops after 1.4–3.0 s at ‖g‖ ≈ 2e-10. Per-call logs in `code/results/o6_diagnose.log`.
 
+### Independent check with the Hessian (E9b, Apple M4, idle)
+Same setup, 8 s continuations. The details are in `docs/O6_LBFGS_STALL_DIAGNOSIS.md`, and the logs in
+`code/results/o6_hessian_check.log`.
+
+| inst / seed | returned | f* | θ-Hessian λ_min / λ_max | gain, complex128 (L-BFGS = CD) |
+|---|---|---|---|---|
+| B_1 / 0 | 6.1 s | 0.0129469 | 6.4e-7 / 7.5e-3 | 1.3e-5 |
+| C_1 / 0 | 6.0 s | 0.0116133 | 1.5e-6 / 5.9e-3 | 1.0e-5 |
+| B_1 / 1 | 6.4 s | 0.0132591 | 5.1e-7 / 7.5e-3 | 1.6e-5 |
+| C_1 / 1 | 5.9 s | 0.0115222 | 2.4e-7 / 5.8e-3 | 2.6e-5 |
+
+* The θ-Hessian is positive definite, so x* is a flat local minimum, not a saddle point.
+* Here complex128 gains almost nothing, against 0.2–1.1% on B_1 in E9: the gain depends on the basin.
+* One memory-reset restart gained 2.3% (B_1 / 1).
+* The spectral start used ~5.1 s of the long run, against a ~1.5–2 s plateau (E5).
+
 ## Results: leftover time (E10, 2026-11-20, Apple M4, idle, caffeinate)
 Late runs: none. Runs with an exception: none.
 
