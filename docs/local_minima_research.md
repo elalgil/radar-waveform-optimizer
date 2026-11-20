@@ -95,3 +95,123 @@ What this shows:
 and wins on ≥ 7 of 9 instances in that run length.
 
 **Cost:** about 1 hour on one machine. Keep the laptop awake (AGENTS.md pitfall), and quit Discord and Chrome.
+
+## 6. E11b in short, and proposed experiment E12: relax-and-round at equal time (design only, not implemented)
+
+**What E11b changed (2026-11-20).**
+* The rank-2 escape's 0.00% in E11 was an implementation failure, not a failure of the theory.
+  * 0.8 s of rank-2 gradient descent is 17–18 steps, so Y never left [x*, 0].
+  * Solved with L-BFGS for 20 s, the rank-2 relaxation drops 58–92% below f*.
+  * Rounding that point, then running L-BFGS, beat x* at 34 of 36 tries: +3.9% to +20.9% best per point, against
+    +0.2% to +3.3% for random kicks.
+* But that used ~40 s of extra time. The idle time is 2.8–10 s on the laptop's long run, and 0 on its short run
+  and on D.
+* The relaxed point is far from x* (rounding overlap 0.18–0.65). So the method acts as a *restart from a good
+  relaxed point*, not as a local escape. Open: does starting from x* (the lift) matter at all?
+* The tracker precision bug O7 is fixed (exact re-evaluation; see work_process O7).
+
+**Question.** Within the same leftover time, does "relax and round" beat "starts" (E10/E11's reference, D17)?
+* Relax and round means: L-BFGS on the rank-r relaxation, randomized rounding, then L-BFGS polishes.
+* Two sub-questions: does the lift from x* help, compared with a random rank-r start? And from how much time left
+  does relax and round pay off?
+
+**Design choices, and why.**
+1. **Fixed time budgets R ∈ {3, 6, 10} s, not the machine's measured idle time.**
+   * Idle time depends on the machine (E11: none on the laptop's short run or on D; some on the M4 in E10), and
+     the grader's machine is unknown.
+   * A budget grid gives a gain-vs-time curve, and the result becomes a rule on a mechanism, "time left ≥ R*",
+     which is allowed (AGENTS.md: never branch on `param.kind`).
+   * It also brings D (N = 4096) into the test, where a block product costs ~4×.
+2. **Paired, from frozen stuck points:** the same as E11 (the existing `e11_stalls`, long run), so the main-stage
+   noise cancels. Every arm gets a fresh clock of exactly R seconds.
+3. **A pilot fixes the free parameters before the main run.**
+   * It runs on seed 0 of B_1, C_1 and D_1, and these points are *excluded* from the decision.
+   * It fixes the rank r ∈ {2, 4}, the precision of the relaxed solve (complex64, or complex64 → complex128 as in
+     E9), and the share ρ of R given to the relaxed solve (the rest is for polishing).
+   * It records relaxed F and the best polished gain at checkpoints of 0.5, 1, 2, 4 and 8 s.
+   * Rule, fixed now: take the (r, precision, ρ) with the highest mean best-polished gain at R = 6 s. Prefer the
+     cheaper option (r = 2, complex64) when the difference is under 0.5%.
+4. **Held-out instances that we never tune on** (§4 principle).
+   * 8 synthetic instances from `problem.Instance(arrays, meta)`. They use the generator form in `problem.py`'s
+     docstring, with ranges that bracket the public ones:
+     * K = 2N;
+     * freq uniform on [−0.5, 0.5);
+     * tau uniform on [0, N);
+     * width log-uniform on [4, 2N];
+     * chirp uniform on ±1/(2N);
+     * amp log-uniform over 1.5 decades, rescaled so Σ‖c_i‖² = N;
+     * wanted chirps as in C: s_freq in [−0.3, 0.25], s_chirp ±1/(2N), s_amp 0.00413.
+   * The family is chosen to cover sizes and mixes we have *not* seen:
+
+     | id | N | J | wanted strength | what it probes |
+     |---|---|---|---|---|
+     | H1, H2 | 2048 | 0 | none | B-like, new draws |
+     | H3 | 2048 | 16 | C-like | C-like, new draw |
+     | H4 | 4096 | 0 | none | D-like, new draw |
+     | H5 | 4096 | 16 | C-like | mixed C + D: wanted signals at D's size |
+     | H6 | 3072 | 8 | C-like | an unseen N and J |
+     | H7 | 2048 | 1 | A-like (wanted energy ≈ 6% of the interference, as in A) | mixed A + B: one strong wanted chirp |
+     | H8 | 2048 | 0 | none | fewer, stronger interferers: K = N/4, before rescaling |
+
+   * Each instance is frozen with the same main stage (20 s run, seeds 0–2). The parameter draws are saved for
+     reproducibility, and the instances are regenerated on demand (not committed).
+   * Caveat: the ranges come from the public instances, so "held-out" means *not tuned on*, not
+     *independent of*.
+
+**Arms** (all from the same x*, the same R):
+
+| | arm | what |
+|---|---|---|
+| S0 | none | control |
+| S1 | starts | reference (D17) |
+| S2 | perturb σ = 1 | reference |
+| R1 | relax-lift | lowest eigenvector u of S (timed LOBPCG), lift Y = rownorm([x*, t√N u]), rank-r L-BFGS for ρ·R, then rounding and polishing (below) |
+| R2 | relax-random | the same with a random rank-r start: no eigenvector. Tests whether x* matters |
+
+Rounding and polishing (R1, R2):
+* x = phase(Y w) for the E11 grid plus 200 Gaussian w, scored with one block product.
+* Candidates with overlap |x^H x*|/N ≥ 0.95 are dropped, because they lead back to x* (E11b).
+* L-BFGS (`_polish`) runs from the rest, lowest f first, until the time is up. Every value is compared exactly
+  (O7).
+* If time is left after all candidates, R1/R2 repeat with a new relaxed solve from a new random start.
+
+**Points and cost.**
+* Public: 9 instances × seeds 1–3 = 27 points. Held-out: 8 × 3 = 24 points.
+* 51 points × 3 budgets × 4 non-trivial arms × 6.3 s average ≈ 65 min.
+* Plus about 10 min for freezing the held-out instances, about 15 min for the pilot, and the D loads (30–100 s
+  each). About 1.5–2 h in total on one machine, kept awake, nothing else running.
+
+**Measurements.**
+* For every (point, R): the paired gain over S1, and wins/ties/losses with the grader's 1e-4 tie rule.
+* Per instance: the sign of the mean paired gain.
+* Mean *and* worst-case per-instance regret against S1.
+* For R1/R2 also: the relaxed F gain, the number of polishes, the overlap of the result with x*, the time to the
+  first improvement, and the eigenvector time (R1).
+* Per-type and public-vs-held-out breakdowns are *reported*, never used to decide.
+
+**Decision rule (fixed in advance).**
+* An arm X *qualifies at budget R* if all of these hold over the 51 points:
+  * (a) mean paired gain over S1 ≥ 0.5%;
+  * (b) it is better than S1 on ≥ 2/3 of the 17 instances;
+  * (c) the worst per-instance mean gain over S1 is ≥ −1%;
+  * (d) the mean gain over S1 on the 8 held-out instances alone is > 0, so the direction must hold where we did
+    not tune.
+* If X qualifies at R* and at every larger R in the grid, the long workflow uses X when the time left is ≥ R*,
+  and S1 otherwise.
+* If both R1 and R2 qualify and differ by < 0.5%, R2 is chosen: simpler, no eigenvector, and usable as a start.
+* If none qualifies, S1 stays, and the relax-and-round result is recorded as "needs more time than we have".
+
+**What E12 will not answer.**
+* The short run, which has no idle time on this laptop.
+* If R2 qualifies, a follow-up (E13) should test relax-random as a *main-stage start*, i.e. a portfolio member
+  next to the spectral start. That is the stage-1 SDR question (D7/D9) again, now with a converged relaxation and
+  an L-BFGS polish.
+
+**To implement after approval.**
+* `escape.py`: a timed rank-r L-BFGS solver, moved from `e11b_rank2_diagnosis.lbfgs_rank` and made complex64 +
+  clock-checked; and the rounding-candidate filter.
+* `after.py`: strategies `relax_lift` and `relax_rand`, with the parameters from the pilot.
+* `experiments/make_heldout.py`: the H1–H8 generator, with the seeds and parameters saved to
+  `results/heldout_params.json`.
+* `experiments/e12_relax.py`: `pilot`, `freeze-heldout`, `duel --budgets 3 6 10`, `report`. The report applies
+  the rule above.

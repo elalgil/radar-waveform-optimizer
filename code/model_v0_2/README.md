@@ -10,7 +10,8 @@ into v0.2 only.
 | module | what | why |
 |---|---|---|
 | `escape.py` | `escape_vectors`: lowest eigenvectors of S = A − Diag(y) (timed LOBPCG, warm start) · `rank2_escape`: lift along u, descend in rank 2, round back · `guided_kick_candidates` · `window_kick` | V4: at the stuck point λ_min(S) < 0, so a rank-2 escape direction exists (Boumal's Riemannian staircase). The direction is localized in time. |
-| `after.py` | `run_after(name, …)`: strategies for the time left after L-BFGS is stuck. `none`, `starts` (E10), `perturb` (E10), `rank2`, `guided`, `window`, `rank2_starts` | E11 compares them from identical frozen stuck points |
+| `after.py` | `run_after(name, …)`: strategies for the time left after L-BFGS is stuck. `none`, `starts` (E10), `perturb` (E10), `rank2`, `guided`, `window`, `rank2_starts`, `relax_lift`, `relax_rand` | E11 compares them from identical frozen stuck points; E12 the relax-and-round pair at fixed budgets |
+| `escape.py` (E12) | `solve_rank_lbfgs` (L-BFGS on the rank-r relaxation), `lift_rank`, `round_candidates` | E11b: the rank-2 escape failed only because its relaxed solve was not converged (0.8 s of GD) |
 
 Checked by `python experiments/e11_escape.py selftest` (B_1):
 * The rank-2 lift along the lowest eigenvector of S lowers the relaxed objective for small steps:

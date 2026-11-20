@@ -93,6 +93,10 @@ def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=10, max
         if double_on_stall and prec["dtype"] is np.complex64:
             info["t_stall64"] = clock.elapsed()
             prec["A"], prec["dtype"] = param.A, np.complex128
+            # O7: best.f is a complex64 value (relative error up to ~2e-6). From here on best.offer compares exact
+            # complex128 values, so make the incumbent exact too; otherwise a real complex128 gain smaller than
+            # the complex64 error would be rejected. One complex128 matvec, and there is time left (we stalled).
+            best.f = float(np.real(np.vdot(best.x, param.A @ best.x))) / N
         elif stop_on_stall:
             info["t_stall" + ("128" if prec["dtype"] is np.complex128 else "64")] = clock.elapsed()
             break

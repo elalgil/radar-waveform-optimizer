@@ -29,6 +29,10 @@ Methods here (all start from x*; the caller runs L-BFGS afterwards):
                         samples where u is large (65% of its energy sits in 10% of the samples, V4), i.e. the
                         "trapped" part of the pulse, and leave the rest.
   window_kick           control for the guided kick: phase noise in a *random* time window of the same size
+Relax and round (E11b, E12; after.py strategies relax_lift / relax_rand):
+  solve_rank_lbfgs      L-BFGS on the rank-r relaxation (Y = rownorm(Z)), timed, complex64 (+ optional complex128)
+  lift_rank             rank-r lift of x along u_1..u_{r-1}
+  round_candidates      randomized rounding phase(Y w), best f first, candidates near x* dropped
 """
 import time
 
@@ -167,4 +171,109 @@ def window_kick(x, frac, sigma, rng):
     s = int(rng.integers(0, N - L + 1))
     out = np.array(x, dtype=complex)
     out[s:s + L] *= np.exp(1j * sigma * rng.standard_normal(L))
+    return out
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Relax and round (E11b, E12): a *converged* rank-r relaxation, then randomized rounding, then L-BFGS.
+# ----------------------------------------------------------------------------------------------------------------------
+
+class _OutOfTime(Exception):
+    pass
+
+
+def solve_rank_lbfgs(A64, Y0, budget, A128=None):
+    """L-BFGS on the rank-r relaxation  min F(Y) = tr(Y^H A Y)/N,  ||Y_n|| = 1,  within `budget` seconds.
+
+    Parametrization: Y = rownorm(Z) with Z in C^{N x r} unconstrained, so plain L-BFGS (scipy) applies.
+    dF = Re sum conj(G_Y) dY with G_Y = 2 A Y / N, and dY_n = (dZ_n - Re(Y_n^H dZ_n) Y_n) / ||Z_n||, so the gradient
+    w.r.t. Z is (G_n - Re(Y_n^H G_n) Y_n) / ||Z_n||  (checked by finite differences in E11b, rel. error <= 1e-6).
+
+    Why L-BFGS and not stage 1's Riemannian GD (`init_sdr.solve_burer_monteiro`): from the lift, the start sits next
+    to a saddle of the rank-r problem, and GD leaves it slowly. E11b, same lift, 20 s: GD reached 37-65% below f*,
+    L-BFGS 58-92%. E11's 0.8 s of GD (17-18 steps) moved nothing, which is why "rank2" gained 0.00%.
+
+    A64 : complex64 A, used for every product (half the memory traffic of complex128).
+    A128 : optional complex128 A. If given, when the complex64 run stalls (scipy returns with time left, the float32
+        resolution limit of E9/O6), continue from the best Y in complex128.
+    The clock is checked before every block product, so the overshoot is at most one product (N x N times N x r).
+
+    Returns (Y, F, info): the best Y seen (unit rows, complex128), its F (in the precision it was evaluated in;
+    only used to rank relaxed points, never compared with an exact f), and {"evals", "stalls", "t"}.
+    """
+    t0 = time.perf_counter()
+    deadline = t0 + budget
+    N, r = Y0.shape
+    prec = {"A": A64, "dt": np.complex64}
+    best = {"F": np.inf, "Y": rownorm(np.asarray(Y0, dtype=complex))}
+    cnt = {"evals": 0, "stalls": 0}
+
+    def fun(z):
+        if time.perf_counter() > deadline:
+            raise _OutOfTime
+        Z = z.view(complex).reshape(N, r)
+        nr = np.linalg.norm(Z, axis=1, keepdims=True)
+        nr = np.where(nr > 0, nr, 1.0)
+        Y = (Z / nr).astype(prec["dt"])
+        AY = prec["A"] @ Y
+        F = float(np.real(np.vdot(Y, AY))) / N
+        G = (2.0 / N) * AY.astype(complex)
+        Yc = Y.astype(complex)
+        G -= np.real(np.sum(np.conj(Yc) * G, axis=1, keepdims=True)) * Yc
+        cnt["evals"] += 1
+        if F < best["F"]:
+            best["F"], best["Y"] = F, Yc
+        return F, np.ascontiguousarray(G / nr).view(float).ravel()
+
+    from scipy.optimize import minimize
+    z = np.ascontiguousarray(best["Y"]).view(float).ravel().copy()
+    while time.perf_counter() < deadline:
+        try:
+            minimize(fun, z, jac=True, method="L-BFGS-B",
+                     options={"maxcor": 10, "maxiter": 10 ** 9, "maxfun": 10 ** 9, "gtol": 0.0, "ftol": 0.0})
+        except _OutOfTime:
+            break
+        cnt["stalls"] += 1                                  # scipy returned with time left: cannot progress
+        if A128 is not None and prec["dt"] is np.complex64:
+            prec["A"], prec["dt"] = A128, np.complex128
+            best["F"] = float(np.real(np.vdot(best["Y"], A128 @ best["Y"]))) / N    # compare like with like (O7)
+            z = np.ascontiguousarray(best["Y"]).view(float).ravel().copy()
+        else:
+            break
+    return best["Y"], best["F"], {"evals": cnt["evals"], "stalls": cnt["stalls"], "t": time.perf_counter() - t0}
+
+
+def lift_rank(x, U, r, A64):
+    """Rank-r lift from x along the escape directions u_1..u_{r-1} (columns of U):
+    Y_t = rownorm([x, t sqrt(N) u_1, ..., t sqrt(N) u_{r-1}]), t by a line search over LIFT_STEPS (as rank2_escape).
+    Each extra column is a strict-descent direction at [x, 0, ..., 0] when u_j^H S u_j < 0 (V4, E11b K4)."""
+    N = len(x)
+    x = np.asarray(x, dtype=complex)
+
+    def Y(t):
+        return rownorm(np.concatenate([x[:, None], t * np.sqrt(N) * np.asarray(U[:, :r - 1], dtype=complex)], axis=1))
+
+    t = min(LIFT_STEPS, key=lambda s: rank2_value(A64, Y(s).astype(np.complex64)))
+    return Y(t), t
+
+
+def round_candidates(A64, Y, x_ref, rng, n_gauss=64, max_overlap=0.95):
+    """Unimodular candidates x = phase(Y w) from a relaxed point Y, best f first, without those near x_ref.
+
+    w: the rank-2 grid of `rounding_weights` (r = 2 only) plus n_gauss complex Gaussian directions (the classical
+    randomized rounding: x = phase(Y g), g ~ CN(0, I), has the relaxation's covariance Y Y^H). All are scored with
+    one block product. n_gauss = 64 keeps that product at ~0.4 s on N = 4096 (it is ~140 columns with the grid).
+    Candidates with overlap |x^H x_ref| / N >= max_overlap are dropped: E11b showed they lead back to x_ref's basin.
+
+    Returns a list of (f_round, overlap, x), sorted by f (complex64 values: for ordering only).
+    """
+    N, r = Y.shape
+    G = random_complex(rng, (r, n_gauss))
+    W = G / np.linalg.norm(G, axis=0, keepdims=True)
+    if r == 2:
+        W = np.concatenate([rounding_weights(rng, n_random=0), W], axis=1)
+    X = phase((Y @ W).astype(np.complex64))
+    f = column_objectives(A64, X)
+    ov = np.abs(np.conj(np.asarray(x_ref, dtype=np.complex64)) @ X) / N
+    out = [(float(f[j]), float(ov[j]), X[:, j].astype(complex)) for j in np.argsort(f) if ov[j] < max_overlap]
     return out

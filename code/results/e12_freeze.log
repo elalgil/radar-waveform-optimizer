@@ -1,0 +1,32 @@
+--- H1: N=2048 J=0 (load 4 s)
+  H1 seed 0: f*=0.012906 stall at 9.76s (idle R=8.24s), used=mix8
+  H1 seed 1: f*=0.012234 stall at 14.90s (idle R=3.10s), used=mix1
+  H1 seed 2: f*=0.013084 stall at 9.20s (idle R=8.80s), used=v3
+--- H2: N=2048 J=0 (load 4 s)
+  H2 seed 0: f*=0.012568 stall at 13.61s (idle R=4.39s), used=v4
+  H2 seed 1: f*=0.012873 stall at 11.56s (idle R=6.44s), used=mix4
+  H2 seed 2: f*=0.012400 stall at 10.65s (idle R=7.35s), used=mix8
+--- H3: N=2048 J=16 (load 4 s)
+  H3 seed 0: f*=0.009886 stall at 7.72s (idle R=10.28s), used=mix2
+  H3 seed 1: f*=0.009294 stall at 9.15s (idle R=8.84s), used=mix8
+  H3 seed 2: f*=0.010920 stall at 14.46s (idle R=3.54s), used=mix7
+--- H4: N=4096 J=0 (load 31 s)
+  H4 seed 0: f*=0.010523 stall at 18.01s (idle R=0.00s), used=mix8
+  H4 seed 1: f*=0.010388 stall at 18.01s (idle R=0.00s), used=v3
+  H4 seed 2: f*=0.010585 stall at 18.01s (idle R=0.00s), used=mix8
+--- H5: N=4096 J=16 (load 35 s)
+  H5 seed 0: f*=-0.000484 stall at 18.00s (idle R=0.00s), used=mix4
+  H5 seed 1: f*=-0.002403 stall at 18.01s (idle R=0.00s), used=mix5
+  H5 seed 2: f*=-0.002709 stall at 18.01s (idle R=0.00s), used=v1
+--- H6: N=3072 J=8 (load 14 s)
+  H6 seed 0: f*=0.005275 stall at 18.01s (idle R=0.00s), used=mix6
+  H6 seed 1: f*=0.005716 stall at 16.74s (idle R=1.25s), used=v3
+  H6 seed 2: f*=0.006688 stall at 18.00s (idle R=0.00s), used=mix6
+--- H7: N=2048 J=1 (load 4 s)
+  H7 seed 0: f*=-1.237736 stall at 5.39s (idle R=12.61s), used=v1
+  H7 seed 1: f*=-1.237736 stall at 5.39s (idle R=12.61s), used=v1
+  H7 seed 2: f*=-1.237736 stall at 5.42s (idle R=12.58s), used=v1
+--- H8: N=2048 J=0 (load 1 s)
+  H8 seed 0: f*=0.000000 stall at 18.00s (idle R=0.00s), used=v2
+  H8 seed 1: f*=0.000000 stall at 18.00s (idle R=0.00s), used=mix8
+  H8 seed 2: f*=0.000000 stall at 18.00s (idle R=0.00s), used=mix6

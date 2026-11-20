@@ -22,6 +22,10 @@ Strategies (docs/local_minima_research.md §4-5):
   window        random-window kick: phase noise (sigma = 1 rad) on a random 10% window. The control for "guided":
                 same size, random place
   rank2_starts  hybrid: "rank2" for half the time left, then "starts"
+  relax_lift    relax and round (E11b, E12): rank-r lift of x* along the lowest eigenvectors of S, L-BFGS on the
+                rank-r relaxation for a share rho of the time left, randomized rounding, then L-BFGS from the
+                roundings far from x* (best f first) until the time is up
+  relax_rand    the same from a random rank-r point: no eigenvector. E12 asks whether starting at x* matters
 `.info` records every escape attempt (kind, f of its start, f after L-BFGS, time), the number of attempts, and
 when the first improvement happened.
 """
@@ -30,15 +34,20 @@ import time
 import numpy as np
 
 from core import Best
-from improved_baseline.utils import column_objectives
+from improved_baseline.utils import column_objectives, random_complex, rownorm
 
-from .escape import escape_vectors, guided_kick_candidates, rank2_escape, window_kick
+from .escape import (escape_vectors, guided_kick_candidates, lift_rank, rank2_escape, round_candidates,
+                     solve_rank_lbfgs, window_kick)
 from .local_lbfgs import run_lbfgs
 from .utils import SubClock
 
 MIN_LEFT = 0.3           # seconds: do not start an escape with less time than this
 IMPROVE = 1e-9           # relative decrease that counts as an improvement (far below the grader's 1e-4 tie rule)
-STRATEGIES = ("none", "starts", "perturb", "rank2", "guided", "window", "rank2_starts")
+STRATEGIES = ("none", "starts", "perturb", "rank2", "guided", "window", "rank2_starts", "relax_lift",
+              "relax_rand")
+# relax_*: rank r, complex128 continuation of the relaxed solve, share rho of the time left for that solve.
+# Defaults until the E12 pilot fixes them (docs/local_minima_research.md §6); run_after(relax_kw=...) overrides.
+RELAX = {"rank": 2, "double": False, "rho": 0.5}
 
 
 def _polish(param, x, clock, A64):
@@ -47,9 +56,19 @@ def _polish(param, x, clock, A64):
 
 
 class _Tracker:
-    """Best point of a strategy, plus the log of its escape attempts."""
+    """Best point of a strategy, plus the log of its escape attempts.
+
+    Every value it compares is exact (complex128, `param.objective`). Why (O7, E11b): the L-BFGS best value is
+    evaluated in complex64 when the run ends before its complex128 continuation, with a relative error of up to
+    ~2e-6. Compared with the exact f* and the 1e-9 threshold, that noise counted as an "improvement" at all 19 rank2
+    points of E11 that reported one. rank2 then recomputed its eigenvectors at the same point, instead of trying its
+    other directions. Re-evaluating costs one complex128 matvec per attempt (~4 ms at N = 2048, ~15 ms at N = 4096),
+    against ~1-4 s for the attempt itself.
+    """
 
     def __init__(self, param, x_star, clock):
+        self.param = param
+        self.x_star = np.asarray(x_star, dtype=complex)
         self.clock = clock
         self.best = Best(clock, param.N)
         self.best.offer(np.asarray(x_star, dtype=complex), param.objective(x_star))
@@ -58,13 +77,14 @@ class _Tracker:
         self.t_first = None
 
     def offer(self, kind, f_start, b):
-        """Record one attempt (b = the core.Best of its L-BFGS run); keep its point if it is better."""
-        improved = b is not None and b.x is not None and b.f < self.best.f * (1 - IMPROVE)
+        """Record one attempt (b = the core.Best of its L-BFGS run); keep its point if it is better (exactly)."""
+        f_end = None if b is None or b.x is None else float(self.param.objective(b.x))
+        improved = f_end is not None and f_end < self.best.f * (1 - IMPROVE)
         if improved:
-            self.best.offer(b.x, b.f)
+            self.best.offer(b.x, f_end)
             if self.t_first is None:
                 self.t_first = self.clock.elapsed()
-        self.attempts.append({"kind": kind, "f_start": f_start, "f_end": None if b is None else float(b.f),
+        self.attempts.append({"kind": kind, "f_start": f_start, "f_end": f_end,
                               "t": self.clock.elapsed(), "improved": bool(improved)})
         return improved
 
@@ -122,6 +142,46 @@ def _rank2(param, T, clock, A64, rng, k=4, t=None, bm_max=0.8, info=None):
         info["rank2_rounds"] = rounds
 
 
+def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, info=None):
+    """Relax and round (E12). One round: a rank-`rank` start (the lift of x* for start="lift", else random), L-BFGS on
+    the relaxation for rho * (time left), rounding, then L-BFGS (`_polish`) from the candidates far from x*, lowest f
+    first, until the time is up. Only if every candidate is used does a new round start, from a random point.
+
+    Why polish several roundings and drop those near x*: E11b. The lowest-f rounding of a barely-moved relaxation is
+    x* itself, and rounding a converged one gives poor points (f 6-10x f*) that L-BFGS turns into better minima
+    than x* (34 of 36 tries). So the value is in the polish, and the order among far candidates is only a heuristic.
+    """
+    N = param.N
+    rounds, first = [], True
+    while clock.left() > MIN_LEFT:
+        r = {"start": start if first else "random"}
+        Y0 = None
+        if start == "lift" and first:
+            w, U, ev = escape_vectors(A64, T.x_star, max(4, rank - 1), min(EV_FRAC * clock.left(), EV_MAX), rng)
+            r.update({"lambda": float(w[0]), "t_ev": ev["t"]})
+            if w[0] < 0:
+                Y0, r["t_lift"] = lift_rank(T.x_star, U, rank, A64)
+            else:
+                r["start"] = "random (no negative Ritz value)"
+        if Y0 is None:
+            Y0 = rownorm(random_complex(rng, (N, rank)))
+        if clock.left() <= MIN_LEFT:
+            break
+        Y, F, si = solve_rank_lbfgs(A64, Y0, rho * clock.left(), A128=param.A if double else None)
+        cands = round_candidates(A64, Y, T.x_star, rng)
+        r.update({"F_gain": (T.f_star - F) / abs(T.f_star), "evals": si["evals"], "t_solve": si["t"],
+                  "n_cands": len(cands), "n_polished": 0})
+        rounds.append(r)
+        for f_r, ov, x in cands:
+            if clock.left() <= MIN_LEFT:
+                break
+            T.offer(f"relax:{r['start']}", f_r, _polish(param, x, clock, A64))
+            r["n_polished"] += 1
+        first = False
+    if info is not None:
+        info["relax_rounds"] = rounds
+
+
 def _guided(param, T, clock, A64, rng, k=4, tries=4, info=None):
     """Certificate-guided rank-1 kicks: score all kick candidates in one block product, polish the best few.
     Eigenvectors as in _rank2 (time share, warm start, "no direction found" ends the strategy)."""
@@ -147,7 +207,7 @@ def _guided(param, T, clock, A64, rng, k=4, tries=4, info=None):
         info["guided_rounds"] = rounds
 
 
-def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None):
+def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None, relax_kw=None):
     """Run after-convergence strategy `name` (see STRATEGIES) from the stuck point x_star until the clock ends.
 
     Parameters
@@ -156,6 +216,7 @@ def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None)
     A64 : complex64 copy of A. rng : numpy Generator.
     cands : spectral candidates as (f, label, x) (from spectral_start(keep=...)), for "starts" and the hybrid.
     used_label : the spectral candidate the main run started from (not repeated by "starts").
+    relax_kw : overrides of RELAX (rank, double, rho) for relax_lift / relax_rand (the E12 pilot uses it).
 
     Returns core.Best with `.info` = {strategy, f_star, attempts, n_attempts, n_improved, t_first_improvement, ...}.
     """
@@ -175,6 +236,9 @@ def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None)
             _rank2(param, T, clock, A64, rng, info=info)
         elif name == "guided":
             _guided(param, T, clock, A64, rng, info=info)
+        elif name in ("relax_lift", "relax_rand"):
+            _relax(param, T, clock, A64, rng, "lift" if name == "relax_lift" else "random",
+                   **{**RELAX, **(relax_kw or {})}, info=info)
         elif name == "rank2_starts":
             _rank2(param, T, SubClock(clock, 0.5 * clock.left()), A64, rng, info=info)
             _starts(param, T, clock, A64, rng, cands, used_label)

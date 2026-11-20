@@ -420,6 +420,8 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
 | V4 | Is the stuck point a true trap, and where are the escape directions? λ_min(S), S = A − Diag(y), at a converged L-BFGS point; B_1/C_1/D_1 | done | `code/experiments/probe_escape_certificate.py`, `code/results/probe_escape_certificate.log`, `docs/local_minima_research.md` §3 |
 | E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | done (negative: no escape beats multi-start) | `code/experiments/e11_escape.py` (freeze / duel / report / selftest), `code/model_v0_2/{escape,after}.py`, `code/results/e11_{freeze,duel}.log`, `e11_escape.json`, `e11_escape_report.md`, `docs/local_minima_research.md` §5 |
+| E11b | Why did the rank-2 escape gain 0.00%? Theory checks K1–K5 on 24 stuck points; rank-2 solver, rounding and relaxation checks K6–K8 on 6 | done (implementation: unconverged rank-2 descent + selection rule; theory holds; relaxation very loose) | `code/experiments/e11b_rank2_diagnosis.py`, `code/results/e11b_rank2_diagnosis.{json,log}` |
+| E12 | Relax-and-round (rank-r L-BFGS → rounding → L-BFGS) vs "starts" at equal time: budgets 3/6/10 s, from the lift vs random, public + 8 held-out synthetic instances, rule fixed in advance | done (rule: relax_rand from R* = 10 s; but ≥ 10 s idle occurred at only 4/51 points, so see caveats) | `code/experiments/{e12_relax,make_heldout}.py`, `code/results/e12_{pilot,freeze,duel,report}.log`, `e12_pilot.json`, `e12_relax.json`, `e12_report{,_public,_synthetic}.md`, `heldout_params.json`, `docs/local_minima_research.md` §6 |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1141,6 +1143,153 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **What could still be tried (not planned):** a longer rank-2 descent before rounding, or a higher rank (the full
   staircase), so that the relaxed point moves far enough to round into a different basin. The cost per attempt is
   already ~2 s against ~7 s of idle time, so the outlook is poor.
+* **Correction (E11b, 2026-11-20):** the explanation above ("rounding undoes a tiny second-order descent") is wrong
+  as a statement about the method. The 0.00% came from the implementation: the rank-2 descent was stopped after
+  17–18 gradient steps, so Y never left [x*, 0]. Solved properly, the relaxation drops 58–92% below f*, and
+  rounding + L-BFGS from it found better minima at 34 of 36 tries. See E11b. The E11 table itself stands: it
+  measures the rank-2 strategy as implemented.
+
+### E11b. Why did the rank-2 escape gain 0.00% in E11? Bug, or theory that does not fit? (2026-11-20, elalgil)
+* **Question (team):** the theory (Boumal's staircase, V4) promises a strict descent out of x*, yet "rank2" never
+  improved. Is the implementation wrong, or does the theory not match our problem?
+* **Setup:** `experiments/e11b_rank2_diagnosis.py`, offline, complex128 and dense linear algebra, on the 24 E11
+  long-run stuck points of B/C (exactly where "rank2" ran). Windows laptop, 1 thread, kept awake. No timing claims.
+  * Checks K1–K5 on all 24 points: one per promise of the theory (see the script docstring).
+  * Deep checks K6–K8 on seed 0 of each of the 6 instances: the rank-2 descent with three solvers from the same
+    lift, rounding + L-BFGS polish, a random-kick control, and the relaxation's own bound.
+* **Result 1: the theory is applied correctly, and every promise holds (all 24 points).**
+  * x* is a critical point: ‖∇_θ f‖ = 1.6e-10 to 4.1e-10, ‖S x*‖/‖A x*‖ ≤ 2.3e-7. So y and S are the right ones.
+  * λ_min(S) = −0.049 to −0.058 by dense eigh, and all 8 lowest eigenvalues are negative. The complex64 LOBPCG
+    values that E11 used agree within 4% (they are upper bounds, as expected).
+  * x* is a true rank-1 local minimum: the θ-Hessian has the global-phase zero, and then 4e-4 to 1.7e-3 > 0
+    (agrees with E9b). So no small phase move escapes, as V4 said.
+  * The escape direction is not a phase move in disguise: |Σ (conj(x_n) u_n)²| = 0.03–0.33 (1 would mean a rank-1
+    move). It is a genuinely complex second waveform, concentrated in time (64–68% of its energy in 10% of the
+    samples).
+  * The lift behaves exactly as derived: (F(Y_t) − f*)/t² at t = 1e-3 equals λ_min to 3 digits on every point.
+* **Result 2: the rank-2 descent was not solved. This is the cause of the 0.00%.** From the same lift:
+
+  | rank-2 solver (from the lift) | steps | relaxed F below f* | σ₂/σ₁ of Y | rows using column 2 (>10%) |
+  |---|---|---|---|---|
+  | E11's call: Riemannian GD, complex64, 0.8 s | 17–18 | 0.2–1.5% | 0.02–0.06 | ≤ 0.3% |
+  | same GD, complex128, 20 s | ~1500 | 37–65% | 0.62–0.72 | 72–77% |
+  | L-BFGS on Y = rownorm(Z), complex128, 20 s (gradient checked, rel. error ≤ 1e-6) | ~2800 evals | **58–92%** | 0.89–0.99 | 86–91% |
+
+  * The lift starts next to a saddle of the rank-2 problem, where the gradient is tiny. Gradient descent leaves a
+    saddle slowly, and 18 steps barely move it. So the relaxed point was still ≈ [x*, 0], and rounding could only
+    return x*. The first explanation (the E11 entry above, and a short probe with 0.8 s and 5 s of GD) took this
+    unconverged state for the shape of the relaxation. That was wrong.
+  * Even the 20 s L-BFGS point is not SDP-optimal: λ_min(A − Diag(y₂)) = −0.009 to −0.011 there, so the staircase
+    would continue to rank 3.
+* **Result 3: from a converged rank-2 point, rounding + L-BFGS finds better minima.**
+  * The roundings themselves are poor (best f is 6.5–9.8× f*, overlap with x* 0.18–0.65). But L-BFGS from them
+    improves on x* at **34 of 36 tries**. The best per point: B_1 +8.8%, B_2 +3.9%, B_3 +6.0%, C_1 +5.7%,
+    C_2 +7.4%, C_3 +20.9%. The minima reached are far from x* (overlap 0.07–0.57): new basins.
+  * Control, 6 random σ = 1 kicks per point polished the same way: the best per point is +0.2% to +3.3%, and they
+    mostly stay near x* (overlap 0.63–1.0).
+  * From E11's unconverged Y, the far roundings polish to −4% to −46% (essentially random starts), and the nearest
+    one is x* itself.
+* **Result 4: the relaxation is very loose on these instances. This is the part where the theory does not "fit".**
+  * Rank 8, L-BFGS, 30 s from random: F = 0.0030–0.0031 on B (77% below f*), and negative on C (−0.0002 to
+    −0.0017).
+  * The certified lower bound Σy/N + λ_min(A − Diag(y)) from that point is 0.0022 on B (f* is 82–84% above it),
+    and negative on C. So the gap to the global optimum is unknown, and it may be large.
+  * Consequence: the theorem promises descent *in the relaxation*. It says nothing about a better rank-1 point,
+    and here the relaxed optimum is far from rank 1. So the staircase step does not work as a local "escape that
+    keeps x*". It works as a *start generator*: a good relaxed point, randomized rounding, then L-BFGS.
+* **Also found, a precision bug in `after._Tracker` (O7):** it compares the L-BFGS best value, which is evaluated
+  in complex64 (error ±0.07–1.8e-6 relative, K5), with the exact f* and a threshold of 1e-9. In E11, all 19 of
+  rank2's "improvements" were this noise. The final exact f was worse than f* by ≤ 2.1e-6 (below the grader's
+  1e-4 tie, so no score effect). The control-flow effect was real: after each fake improvement, rank2 recomputed
+  the eigenvectors and retried u1, instead of moving on to u2–u4. The other strategies' real gains were large,
+  but the bug applies to them too (rank2_starts: 10 rows).
+* **Conclusion:**
+  * Not a theory error. The theorem's promises all hold on our problem.
+  * Two implementation errors made the escape a no-op: an unconverged rank-2 descent (0.8 s of gradient descent),
+    and polishing only the lowest-f rounding (which then is x*). A third (O7) wasted its attempts.
+  * The mismatch between theory and problem is the very loose relaxation. A rank-2 point that really descends is
+    far from x*, so it is a restart from a good relaxed point, not a local escape.
+* **Caveats:**
+  * Deep checks on 6 points only (seed 0), B/C only (N = 2048), not D, and no held-out instances.
+  * The good results used 20 s of rank-2 descent plus up to 6 × 4 s of polishing. That is more than the 2.8–10 s
+    idle time E11 measured. Whether a *time-limited* version beats "starts" is **not** shown.
+  * Not tested: whether starting from the lift (x*) matters at all, or a random rank-2 start does as well. If it
+    does not matter, this is the stage-1 SDR start again (D7/D9 dropped it with 1.3 s of GD and a GD polish),
+    now with a converged relaxation and an L-BFGS polish.
+* **Next (proposed, not run):** a time-to-gain experiment. Rank-2 (or rank-r) L-BFGS for budgets of 1–10 s, from
+  the lift and from random; round; polish the best few. Compare with "starts" and "perturb" at equal total time,
+  on B/C/D and on held-out synthetic instances, with the decision rule fixed in advance.
+* **Files:** `code/experiments/e11b_rank2_diagnosis.py`, `code/results/e11b_rank2_diagnosis.{json,log}`.
+
+### E12. Relax and round vs "starts" at equal time (2026-11-20, elalgil)
+* **Question:** E11b showed that a *converged* rank-2 relaxation, rounded and polished, finds better minima, but it
+  used ~40 s. With a fixed time budget R after the stall, does relax-and-round beat "starts" (D17)? Does it matter
+  whether it starts from the lift of x* (`relax_lift`) or from a random point (`relax_rand`)?
+* **Setup** (design and rule fixed before the run: `docs/local_minima_research.md` §6):
+  * Paired from frozen long-run stuck points. Every arm gets a fresh clock of exactly R ∈ {3, 6, 10} s. Arms:
+    `starts` (reference), `perturb`, `relax_lift`, `relax_rand` (`model_v0_2.after`, with O7 fixed).
+  * Decision points: 9 public B/C/D × seeds 1–3 (E11's points), and **8 synthetic held-out instances H1–H8** × seeds
+    0–2, generated by `experiments/make_heldout.py`. The 8 include unseen sizes and mixed types: H5 is C + D, H6 has
+    N = 3072 and J = 8, H7 is A + B, H8 has K = N/4. 51 points, 612 runs.
+  * The pilot on B_1/C_1/D_1 seed 0 (never a decision point) fixed the relaxation: rank 2, complex64 only, ρ = 0.7
+    (70% of R for the relaxed solve). It was chosen by the "cheapest within 0.5% of the best" rule: rank 4 /
+    ρ = 0.5 had +3.33% against +2.96%.
+  * Rule, per arm and budget: (a) mean paired gain over starts ≥ 0.5%; (b) better on ≥ 2/3 of the instances; (c)
+    worst instance ≥ −1%; (d) held-out mean > 0. R* is the smallest budget from which the arm qualifies at every
+    larger budget.
+  * Machine: the laptop, one thread, nothing else running, kept awake. No late returns (0 of 612).
+* **Result** (`results/e12_report.md`; mean paired gain over starts, and the rule (a, b, c, d)):
+
+  | R | perturb | relax_lift | relax_rand |
+  |---|---|---|---|
+  | 3 s | −1.58% ✗✗✗✗ | −0.76% ✗✗✗✗ | −0.48% ✗✗✗✗ |
+  | 6 s | −1.78% ✗✗✗✗ | +0.47% ✗✗✗✗ | **+2.22% ✓✗✓✓** (11/17 instances better, 12 needed) |
+  | 10 s | −1.76% ✗✗✗✗ | +3.43% ✓✗✓✓ | **+3.70% ✓✓✓✓** (14/17 better, worst H4 −0.57%) |
+
+  * **Pre-registered verdict: `relax_rand` when the time left is ≥ R* = 10 s, `starts` otherwise.** The random
+    start is as good as the lift or better at every budget. So the escape does not use x*: it is a good-start
+    generator, as E11b suggested.
+  * Split by source, with the new `--data` flag (below):
+    * public only: relax_rand and relax_lift both pass (a)–(c) from 6 s (+2.03% / +1.90%, 6/9 better, none worse).
+    * synthetic only: no arm qualifies, because (b) fails at every budget (at most 5/8 better).
+  * The perturbation loses at every budget, mostly on C (−4% to −7%) and on H5.
+* **Caveats** (what this does **not** show):
+  * **The budget at which it qualifies rarely occurs.** Only 4 of 51 points had ≥ 10 s idle in their own 20 s run:
+    H3 seed 0 and the three trivial H7 points. No public point did. 22/51 had ≥ 6 s, and 29/51 had ≥ 3 s. On this
+    laptop the adopted rule would almost never fire.
+  * **Rule (b) counts ties as "not better", and some ties cannot be won.**
+    * H8: f* ≈ 1e-11 to 1e-13, the global optimum.
+    * H7: f* = −1.2377 at all 3 seeds, almost surely the global optimum (one strong wanted chirp).
+    * D_1–D_3 and H4 at R = 6: the N = 4096 relaxed solve takes 4.2 s and leaves time for one polish only, so they
+      gain 0.00%.
+    * At R = 6 the 6 instances that were not better are exactly these, ties at ±0.00%. None is worse.
+  * **Relative gains near f = 0 are inflated.** H5 seed 0 has f* = −4.8e-4. A difference of 1e-3 in f is +84%
+    there (R = 10), so H5 (+27.9%) dominates the synthetic mean. The rule is unchanged without H5 at R = 10. The
+    synthetic mean without H5 is about +2.3%.
+  * The ranges of the synthetic instances come from the public ones (`make_heldout.py`), so they are "not tuned
+    on", not independent. The arms' parameters (ρ, rank, the number of candidates) were piloted on public points
+    only.
+  * One machine, one run per point. 3 seeds per instance.
+* **Conclusion:**
+  * Relax-and-round with a random start is the best use of the leftover time when there is enough of it (≥ 6 s
+    on public data, ≥ 10 s by the full pre-registered rule). Below 3 s it should not be used.
+  * The pre-registered rule adopts it from 10 s. In practice that changes almost nothing on this machine.
+  * Using 6 s instead would be a choice made **after** seeing the data, so it needs new evidence: fresh points,
+    with the tie problem of (b) fixed in the rule beforehand.
+  * Nothing in the solver has changed: the long workflow still uses `starts`. **The team decided on 2026-11-20 to
+    keep D17 for now.**
+* **Data flag (added after the run, at the team's request):**
+  * `e12_relax.py freeze|duel|report --data public|synthetic|all`, default `all`, the pre-registered design.
+  * Every row of `e12_relax.json` carries `"source": "public" | "synthetic"`. The 612 existing rows were tagged
+    afterwards; no number changed.
+  * A report on a subset goes to `e12_report_<data>.md`. With `--data public`, rule (d) is marked n/a, and the
+    verdict says it is not the pre-registered rule.
+  * The report also prints how many points actually had ≥ R s idle.
+  * The regenerated `all` report has the same numbers as the original one.
+* **Files:** `code/experiments/e12_relax.py`, `code/experiments/make_heldout.py`,
+  `code/results/e12_{pilot,freeze,duel,report}.log`, `e12_pilot.json`, `e12_relax.json`,
+  `e12_report{,_public,_synthetic}.md`, `heldout_params.json`. H*.npz and the e12 stall points are not committed
+  (.gitignore). Regenerate them with `make_heldout.py` and `e12_relax.py freeze`.
 
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
@@ -1181,6 +1330,17 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
      * confirm on all 12 public instances with the official grader;
      * tune the L-BFGS memory;
      * ~~ablate the starts~~: done in E8 (the spectral start alone is best, D15).
+  2b. **Rank-2 escape, revisited (E11b):** the E11 0.00% was an implementation failure (unconverged rank-2
+     descent). Converged, rounding + L-BFGS beat x* by +3.9% to +20.9% on 6 points, but with ~40 s of extra
+     time. O7 is fixed. **E12 done:**
+     * The pre-registered rule adopts `relax_rand` (random rank-2 relaxation → rounding → L-BFGS) when ≥ 10 s are
+       left. It gains +3.7% over "starts" there and loses below 3 s.
+     * But only 4/51 points had ≥ 10 s idle. On public data alone it qualifies from 6 s (+2.0%), and 22/51 points
+       have that much idle time.
+     * **Team decision (2026-11-20): keep D17 for now.** The long workflow stays with `starts`, and relax_rand is
+       not wired into the solver. Left open for later: adopt it from 10 s, or re-test the 6 s threshold on fresh
+       points with a tie-aware rule (b).
+     * `--data public|synthetic|all` selects the course data, our synthetic data, or both.
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -1236,11 +1396,32 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **E9b (2026-11-20, leeronmohaban):** the θ-Hessian at the stall point is positive definite, so it is a true
     (flat) local minimum, not a saddle point. The complex128 gain depends on the basin (0.001–0.003% in E9b's
     4 runs, 0.2–1.1% on B_1 in E9). Escaping needs another basin (E10 "starts") or a rank-2 move (V4, E11).
+* **O7. `model_v0_2.after._Tracker` compares values of different precision (2026-11-20, elalgil; from E11b).**
+  * `run_lbfgs` keeps its best value as evaluated in complex64 (relative error up to ~2e-6). `_Tracker.offer`
+    compares it with the exact f* and a threshold of 1e-9.
+  * Effect in E11: all 19 rank2 "improvements" were noise. The exact final f was up to 2.1e-6 worse than f*, and
+    rank2 retried u1 instead of moving on to u2–u4. No score effect (below the 1e-4 tie).
+  * **Fix (not applied):** re-evaluate `b.x` with `param.objective` (one complex128 matvec) before comparing.
+    `model_v0_1` has no tracker, so it is not affected. Check whether the pipeline's final "best" has the same
+    precision mix.
+  * **Resolved (2026-11-20, elalgil), in model v0.2 only:**
+    * `_Tracker.offer` re-evaluates every candidate exactly before comparing, and logs the exact `f_end`.
+    * `run_lbfgs` resets the incumbent's value to the exact one when it switches to complex128. Before, a real
+      complex128 gain smaller than the complex64 error could be rejected.
+    * Each costs one complex128 matvec.
+    * Check: on B_1 long seeds 1 and 2, which had fake improvements in E11, rank2 now ends at exactly f* with
+      0 "improvements", and it gets through 4 attempts instead of 3. perturb reproduces its E11 gains (+0.076%,
+      +2.63%), and the E11 selftest passes.
+    * Pipeline: `merge_best` still compares stage values of mixed precision. The error is ≤ ~2e-6 relative, far
+      below the 1e-4 tie, and an exact re-evaluation at the deadline would cost a matvec at the worst moment, so it
+      is left as is (documented here).
+    * `model_v0_1` is frozen (D18) and unchanged. Its L-BFGS has the same incumbent mix at the precision switch,
+      with an effect of ≤ 2e-6.
 
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6 |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`) |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17 |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |

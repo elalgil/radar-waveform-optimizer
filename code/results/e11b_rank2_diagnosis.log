@@ -1,0 +1,72 @@
+--- B_1.npz: N=2048 (load 4 s)
+  B_1.npz s0: f*=0.013362 |grad|=1.6e-10 |Sx|/|Ax|=8.9e-08 lam_dense=-0.0492 (LOBPCG -0.0491560697555542) neg 8/8 hess=['1.5e-17', '1.5e-03', '1.8e-03'] circ=0.192 top10%=0.65 dF/t2(1e-3)=-0.0491 f64err=+4.2e-07  e11 rank2 gain +7.8e-16 (n_improved 0)
+    K6 e11_gd64_0.8s   relaxed gain +0.3201%  |grad| 1.3e-04  s2/s1 0.031  rows>10% 0.000
+    K6 gd128_20s       relaxed gain +37.0693%  |grad| 1.2e-04  s2/s1 0.615  rows>10% 0.726
+    K6 lbfgs128_20s    relaxed gain +59.1264%  |grad| 2.1e-05  s2/s1 0.976  rows>10% 0.898
+    K7 rounding of e11_gd64_0.8s  : best +0.097% (overlap 1.000); polished gains -0.000% -3.805% +0.089% -3.970% -0.913% -4.289%
+    K7 rounding of lbfgs128_20s   : best +646.436% (overlap 0.180); polished gains +8.718% +8.718% +8.344% +8.748% +7.449% +8.833%
+    K7 control sigma=1 kicks polished gains +0.121% +0.623% +0.851% +0.784% +0.351% -1.916%
+    K8 rank-8 relaxation F=0.003103 (+76.78% below f*), lambda_min(S)=-7.75e-04, certified LB=0.002329 (f* is 82.57% above it)
+  B_1.npz s1: f*=0.013088 |grad|=4.1e-10 |Sx|/|Ax|=2.3e-07 lam_dense=-0.0517 (LOBPCG -0.05166034400463104) neg 8/8 hess=['2.2e-16', '1.0e-03', '1.3e-03'] circ=0.278 top10%=0.67 dF/t2(1e-3)=-0.0516 f64err=+3.2e-07  e11 rank2 gain -6.4e-07 (n_improved 1)
+  B_1.npz s2: f*=0.013378 |grad|=2.2e-10 |Sx|/|Ax|=1.3e-07 lam_dense=-0.0486 (LOBPCG -0.04694775119423866) neg 8/8 hess=['1.7e-16', '7.7e-04', '1.9e-03'] circ=0.248 top10%=0.66 dF/t2(1e-3)=-0.0486 f64err=-3.0e-07  e11 rank2 gain -1.9e-06 (n_improved 2)
+  B_1.npz s3: f*=0.013207 |grad|=2.2e-10 |Sx|/|Ax|=1.2e-07 lam_dense=-0.0511 (LOBPCG -0.05107119679450989) neg 8/8 hess=['3.7e-17', '1.1e-03', '1.2e-03'] circ=0.282 top10%=0.64 dF/t2(1e-3)=-0.0511 f64err=-3.6e-07  e11 rank2 gain -1.4e-06 (n_improved 2)
+--- B_2.npz: N=2048 (load 4 s)
+  B_2.npz s0: f*=0.013140 |grad|=3.3e-10 |Sx|/|Ax|=1.8e-07 lam_dense=-0.0512 (LOBPCG -0.04941960424184799) neg 8/8 hess=['-3.6e-17', '9.8e-04', '2.0e-03'] circ=0.254 top10%=0.65 dF/t2(1e-3)=-0.0511 f64err=-1.0e-06  e11 rank2 gain -9.1e-07 (n_improved 1)
+    K6 e11_gd64_0.8s   relaxed gain +0.3548%  |grad| 1.8e-04  s2/s1 0.032  rows>10% 0.000
+    K6 gd128_20s       relaxed gain +37.3617%  |grad| 1.8e-04  s2/s1 0.623  rows>10% 0.732
+    K6 lbfgs128_20s    relaxed gain +58.2317%  |grad| 2.7e-05  s2/s1 0.989  rows>10% 0.908
+    K7 rounding of e11_gd64_0.8s  : best +0.081% (overlap 1.000); polished gains -0.000% -6.500% -8.724% -3.517% -7.456% -7.522%
+    K7 rounding of lbfgs128_20s   : best +724.089% (overlap 0.356); polished gains +3.896% +3.896% +2.874% +3.120% +2.594% +3.418%
+    K7 control sigma=1 kicks polished gains +0.201% +0.000% -0.000% -0.000% +0.000% -0.000%
+    K8 rank-8 relaxation F=0.003012 (+77.08% below f*), lambda_min(S)=-8.46e-04, certified LB=0.002166 (f* is 83.52% above it)
+  B_2.npz s1: f*=0.012869 |grad|=3.6e-10 |Sx|/|Ax|=1.9e-07 lam_dense=-0.0543 (LOBPCG -0.05425354838371277) neg 8/8 hess=['1.3e-16', '4.8e-04', '1.6e-03'] circ=0.304 top10%=0.67 dF/t2(1e-3)=-0.0542 f64err=+1.5e-06  e11 rank2 gain +6.7e-16 (n_improved 0)
+  B_2.npz s2: f*=0.012967 |grad|=1.8e-10 |Sx|/|Ax|=1.0e-07 lam_dense=-0.0493 (LOBPCG -0.04931611940264702) neg 8/8 hess=['3.2e-16', '1.1e-03', '1.6e-03'] circ=0.030 top10%=0.66 dF/t2(1e-3)=-0.0493 f64err=+1.3e-06  e11 rank2 gain -7.6e-07 (n_improved 1)
+  B_2.npz s3: f*=0.012833 |grad|=3.2e-10 |Sx|/|Ax|=1.8e-07 lam_dense=-0.0548 (LOBPCG -0.05482502654194832) neg 8/8 hess=['-6.4e-17', '4.5e-04', '7.4e-04'] circ=0.273 top10%=0.66 dF/t2(1e-3)=-0.0548 f64err=+6.5e-08  e11 rank2 gain -5.7e-07 (n_improved 1)
+--- B_3.npz: N=2048 (load 4 s)
+  B_3.npz s0: f*=0.013035 |grad|=1.8e-10 |Sx|/|Ax|=1.0e-07 lam_dense=-0.0533 (LOBPCG -0.05330920219421387) neg 8/8 hess=['1.6e-16', '7.5e-04', '1.4e-03'] circ=0.326 top10%=0.66 dF/t2(1e-3)=-0.0532 f64err=+1.1e-06  e11 rank2 gain -4.0e-16 (n_improved 0)
+    K6 e11_gd64_0.8s   relaxed gain +0.1752%  |grad| 1.3e-04  s2/s1 0.022  rows>10% 0.000
+    K6 gd128_20s       relaxed gain +41.8418%  |grad| 3.4e-04  s2/s1 0.683  rows>10% 0.772
+    K6 lbfgs128_20s    relaxed gain +57.7645%  |grad| 2.2e-05  s2/s1 0.970  rows>10% 0.895
+    K7 rounding of e11_gd64_0.8s  : best +0.034% (overlap 1.000); polished gains -0.000% -7.823% -12.489% -6.402% -7.679% -6.819%
+    K7 rounding of lbfgs128_20s   : best +698.536% (overlap 0.237); polished gains +3.206% +3.206% +6.038% +2.002% +1.308% +1.972%
+    K7 control sigma=1 kicks polished gains +0.801% -0.000% -0.000% +0.286% -0.004% +0.281%
+    K8 rank-8 relaxation F=0.003147 (+75.86% below f*), lambda_min(S)=-9.03e-04, certified LB=0.002244 (f* is 82.78% above it)
+  B_3.npz s1: f*=0.013618 |grad|=3.4e-10 |Sx|/|Ax|=1.9e-07 lam_dense=-0.0536 (LOBPCG -0.053630560636520386) neg 8/8 hess=['4.2e-16', '5.9e-04', '1.1e-03'] circ=0.155 top10%=0.68 dF/t2(1e-3)=-0.0536 f64err=-1.5e-06  e11 rank2 gain -1.3e-06 (n_improved 1)
+  B_3.npz s2: f*=0.013435 |grad|=3.9e-10 |Sx|/|Ax|=2.1e-07 lam_dense=-0.0521 (LOBPCG -0.052084874361753464) neg 8/8 hess=['-1.8e-17', '1.1e-03', '1.1e-03'] circ=0.213 top10%=0.67 dF/t2(1e-3)=-0.0521 f64err=+1.4e-06  e11 rank2 gain +7.7e-16 (n_improved 0)
+  B_3.npz s3: f*=0.013137 |grad|=1.9e-10 |Sx|/|Ax|=1.0e-07 lam_dense=-0.0503 (LOBPCG -0.05027256906032562) neg 8/8 hess=['-3.9e-16', '4.9e-04', '2.0e-03'] circ=0.221 top10%=0.66 dF/t2(1e-3)=-0.0502 f64err=+4.0e-07  e11 rank2 gain -1.6e-06 (n_improved 1)
+--- C_1.npz: N=2048 (load 4 s)
+  C_1.npz s0: f*=0.011176 |grad|=1.6e-10 |Sx|/|Ax|=7.6e-08 lam_dense=-0.0543 (LOBPCG -0.05316140130162239) neg 8/8 hess=['3.1e-16', '1.5e-03', '1.8e-03'] circ=0.170 top10%=0.66 dF/t2(1e-3)=-0.0543 f64err=-9.9e-07  e11 rank2 gain -4.7e-16 (n_improved 0)
+    K6 e11_gd64_0.8s   relaxed gain +1.4439%  |grad| 1.5e-04  s2/s1 0.057  rows>10% 0.002
+    K6 gd128_20s       relaxed gain +57.8690%  |grad| 1.6e-04  s2/s1 0.715  rows>10% 0.766
+    K6 lbfgs128_20s    relaxed gain +79.7504%  |grad| 7.9e-06  s2/s1 0.942  rows>10% 0.879
+    K7 rounding of e11_gd64_0.8s  : best +0.322% (overlap 1.000); polished gains -0.000% +0.303% -0.000% +1.290% -32.527% -26.508%
+    K7 rounding of lbfgs128_20s   : best +788.683% (overlap 0.460); polished gains +0.586% +0.586% +5.686% +0.398% -1.732% -3.390%
+    K7 control sigma=1 kicks polished gains -0.643% +2.263% +0.000% +0.511% +0.368% -0.000%
+    K8 rank-8 relaxation F=-0.000232 (+102.08% below f*), lambda_min(S)=-7.09e-04, certified LB=-0.000940 (f* is 108.42% above it)
+  C_1.npz s1: f*=0.012087 |grad|=1.8e-10 |Sx|/|Ax|=8.8e-08 lam_dense=-0.0578 (LOBPCG -0.05784554034471512) neg 8/8 hess=['6.5e-17', '1.5e-03', '1.9e-03'] circ=0.248 top10%=0.67 dF/t2(1e-3)=-0.0578 f64err=+8.5e-07  e11 rank2 gain -9.3e-07 (n_improved 1)
+  C_1.npz s2: f*=0.012125 |grad|=2.2e-10 |Sx|/|Ax|=1.1e-07 lam_dense=-0.0541 (LOBPCG -0.05414796993136406) neg 8/8 hess=['-2.4e-16', '4.2e-04', '2.8e-03'] circ=0.255 top10%=0.68 dF/t2(1e-3)=-0.0541 f64err=+1.7e-06  e11 rank2 gain -1.3e-06 (n_improved 2)
+  C_1.npz s3: f*=0.012135 |grad|=2.1e-10 |Sx|/|Ax|=1.0e-07 lam_dense=-0.0563 (LOBPCG -0.056279055774211884) neg 8/8 hess=['-5.9e-16', '1.7e-03', '2.2e-03'] circ=0.193 top10%=0.67 dF/t2(1e-3)=-0.0563 f64err=-4.5e-07  e11 rank2 gain -6.3e-07 (n_improved 1)
+--- C_2.npz: N=2048 (load 4 s)
+  C_2.npz s0: f*=0.008660 |grad|=2.5e-10 |Sx|/|Ax|=1.3e-07 lam_dense=-0.0517 (LOBPCG -0.051681965589523315) neg 8/8 hess=['9.0e-16', '1.4e-03', '2.3e-03'] circ=0.068 top10%=0.68 dF/t2(1e-3)=-0.0517 f64err=-1.3e-06  e11 rank2 gain -1.4e-06 (n_improved 1)
+    K6 e11_gd64_0.8s   relaxed gain +1.5482%  |grad| 2.4e-04  s2/s1 0.054  rows>10% 0.003
+    K6 gd128_20s       relaxed gain +64.9488%  |grad| 1.8e-04  s2/s1 0.648  rows>10% 0.715
+    K6 lbfgs128_20s    relaxed gain +91.5062%  |grad| 1.8e-05  s2/s1 0.914  rows>10% 0.871
+    K7 rounding of e11_gd64_0.8s  : best +0.464% (overlap 1.000); polished gains +0.000% +2.073% +0.000% +0.475% -45.791% -41.134%
+    K7 rounding of lbfgs128_20s   : best +979.886% (overlap 0.654); polished gains +5.334% +5.334% +5.714% +4.373% +7.399% +4.810%
+    K7 control sigma=1 kicks polished gains -0.697% -1.695% +0.886% +1.420% +1.574% -0.202%
+    K8 rank-8 relaxation F=-0.001724 (+119.91% below f*), lambda_min(S)=-7.92e-04, certified LB=-0.002516 (f* is 129.05% above it)
+  C_2.npz s1: f*=0.008691 |grad|=2.9e-10 |Sx|/|Ax|=1.5e-07 lam_dense=-0.0562 (LOBPCG -0.05618882551789284) neg 8/8 hess=['-1.1e-16', '7.1e-04', '1.7e-03'] circ=0.279 top10%=0.67 dF/t2(1e-3)=-0.0561 f64err=-9.0e-07  e11 rank2 gain -2.1e-06 (n_improved 1)
+  C_2.npz s2: f*=0.008634 |grad|=2.5e-10 |Sx|/|Ax|=1.3e-07 lam_dense=-0.0529 (LOBPCG -0.05293664336204529) neg 8/8 hess=['5.9e-17', '6.9e-04', '1.8e-03'] circ=0.163 top10%=0.66 dF/t2(1e-3)=-0.0529 f64err=-1.6e-06  e11 rank2 gain -1.6e-06 (n_improved 1)
+  C_2.npz s3: f*=0.010643 |grad|=1.9e-10 |Sx|/|Ax|=1.0e-07 lam_dense=-0.0520 (LOBPCG -0.05200168862938881) neg 8/8 hess=['6.4e-16', '4.4e-04', '1.3e-03'] circ=0.078 top10%=0.67 dF/t2(1e-3)=-0.0520 f64err=+7.8e-07  e11 rank2 gain -3.5e-07 (n_improved 1)
+--- C_3.npz: N=2048 (load 4 s)
+  C_3.npz s0: f*=0.010395 |grad|=3.6e-10 |Sx|/|Ax|=1.9e-07 lam_dense=-0.0540 (LOBPCG -0.05396733805537224) neg 8/8 hess=['2.1e-16', '8.2e-04', '1.1e-03'] circ=0.324 top10%=0.66 dF/t2(1e-3)=-0.0539 f64err=+1.2e-06  e11 rank2 gain -1.7e-06 (n_improved 2)
+    K6 e11_gd64_0.8s   relaxed gain +0.2362%  |grad| 1.4e-04  s2/s1 0.022  rows>10% 0.000
+    K6 gd128_20s       relaxed gain +54.6330%  |grad| 2.2e-04  s2/s1 0.682  rows>10% 0.771
+    K6 lbfgs128_20s    relaxed gain +90.4511%  |grad| 1.8e-05  s2/s1 0.891  rows>10% 0.855
+    K7 rounding of e11_gd64_0.8s  : best +0.043% (overlap 1.000); polished gains +0.000% -22.469% -22.317% -18.770% -23.406% -22.306%
+    K7 rounding of lbfgs128_20s   : best +778.743% (overlap 0.274); polished gains +17.591% +17.591% +20.923% +16.048% +16.760% +18.818%
+    K7 control sigma=1 kicks polished gains +3.258% +0.927% +0.000% +0.129% +0.468% +2.227%
+    K8 rank-8 relaxation F=-0.001593 (+115.32% below f*), lambda_min(S)=-6.62e-04, certified LB=-0.002255 (f* is 121.70% above it)
+  C_3.npz s1: f*=0.009225 |grad|=1.8e-10 |Sx|/|Ax|=9.4e-08 lam_dense=-0.0520 (LOBPCG -0.051980406045913696) neg 8/8 hess=['-2.9e-16', '8.8e-04', '1.6e-03'] circ=0.153 top10%=0.67 dF/t2(1e-3)=-0.0520 f64err=+1.8e-06  e11 rank2 gain -1.4e-06 (n_improved 2)
+  C_3.npz s2: f*=0.010164 |grad|=3.0e-10 |Sx|/|Ax|=1.6e-07 lam_dense=-0.0515 (LOBPCG -0.05153236538171768) neg 8/8 hess=['-5.8e-17', '4.8e-04', '1.4e-03'] circ=0.208 top10%=0.67 dF/t2(1e-3)=-0.0515 f64err=-1.8e-06  e11 rank2 gain -1.1e-06 (n_improved 1)
+  C_3.npz s3: f*=0.009972 |grad|=1.7e-10 |Sx|/|Ax|=8.8e-08 lam_dense=-0.0542 (LOBPCG -0.05416421592235565) neg 8/8 hess=['-1.9e-17', '1.3e-03', '1.8e-03'] circ=0.273 top10%=0.66 dF/t2(1e-3)=-0.0541 f64err=-7.2e-08  e11 rank2 gain -1.3e-12 (n_improved 1)
