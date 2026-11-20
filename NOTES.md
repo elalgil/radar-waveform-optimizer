@@ -35,18 +35,78 @@ cd ../radar_package && python3 test_solver.py ../code/baseline_power.py --run sh
 - 4 hidden instances "combine types", so decide from N, J and the spectrum, never from `param.kind`.
 - `A` is dense N×N complex128 (268 MB for N=4096). K≈2N, so `C (C^H x)` is slower than `A @ x`.
 
-## Instance statistics (experiments/instance_stats.py, 1 thread)
-_(filled in below once the run finishes)_
+## Instance statistics (experiments/instance_stats.py, 1 thread, 2026-11-20)
+| inst | N | K | J | λmin | λmax | % eig < 1e-2 | f(x0) | load s | eigsh λmax s | full eigh s | matvec c128 / c64 ms | A@X (8 cols) ms |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A_1 | 64 | 16 | 1 | -3.7278 | 27.8 | 75.0 | 0.598 | 0 | 0.00 | 0.0 | ~0.003 | ~0.01 |
+| A_2 | 64 | 16 | 1 | -3.9758 | 24.7 | 75.0 | 0.913 | 0 | 0.00 | 0.0 | ~0.003 | ~0.01 |
+| A_3 | 64 | 16 | 1 | -3.9259 | 19.4 | 76.6 | 0.785 | 0 | 0.00 | 0.0 | ~0.003 | ~0.01 |
+| B_1 | 2048 | 4096 | 0 | +0.0022 | 14.0 | 9.5 | 0.995 | 4 | 0.17 | 6.0 | 3.9 / 2.2 | 12.8 |
+| B_2 | 2048 | 4096 | 0 | +0.0022 | 13.0 | 9.3 | 1.015 | 4 | 0.26 | 7.5 | 5.3 / 2.5 | 13.6 |
+| B_3 | 2048 | 4096 | 0 | +0.0023 | 12.6 | 9.2 | 0.978 | 6 | 0.23 | 6.8 | 5.3 / 2.2 | 14.2 |
+| C_1 | 2048 | 4096 | 16 | -0.0043 | 10.1 | 8.7 | 1.023 | 6 | 0.30 | 7.5 | 4.9 / 2.8 | 14.5 |
+| C_2 | 2048 | 4096 | 16 | -0.0072 | 11.4 | 10.1 | 0.996 | 7 | 0.24 | 7.3 | 5.1 / 2.5 | 15.0 |
+| C_3 | 2048 | 4096 | 16 | -0.0055 | 10.7 | 10.2 | 0.990 | 6 | 0.36 | 7.7 | 5.0 / 2.7 | 14.3 |
+| D_1 | 4096 | 8192 | 0 | +0.0019 | 13.2 | 11.6 | 0.988 | 45 | 0.81 | 58.1 | 18.0 / 9.5 | 53.7 |
+| D_2 | 4096 | 8192 | 0 | +0.0017 | 13.6 | 11.0 | 0.993 | 26 | 0.96 | 49.1 | 8.5 / 9.3 | 59.2 |
+| D_3 | 4096 | 8192 | 0 | +0.0018 | 12.6 | 11.0 | 0.992 | 28 | 1.42 | 56.9 | 7.8 / 2.6 | 57.7 |
+
+Observations:
+- **K = 2N exactly** for B/C/D (4096 / 8192 sources). A has 16 sources + 1 wanted signal, so A has rank ≤ 17. 75% of its
+  eigenvalues are 0, and there is one big negative eigenvalue of about −3.7…−4 (the wanted chirp).
+- **B/C/D: λmin ≈ 0.002 > 0** (B, D). There is no exact null space, but ~10% of the eigenvalues are below 0.01: a
+  "quiet subspace" of dimension ~200–450. A unimodular x can't live entirely in it.
+- **C behaves like B, not like A.** 16 wanted signals only push λmin to about −0.005, and the baselines end at f ≈ +0.02.
+  The wanted signals are weak compared with the interference.
+- λmax ≈ 10–14 vs. mean eigenvalue 1, so the MM majorizer λmax·I is loose (condition-like ratio λmax/λ_small ≈ 10³–10⁴).
+  That explains the slow power method.
+- Costs: `eigsh` for λmax is 0.2–0.3 s (N=2048) and 0.8–1.4 s (N=4096), i.e. **up to 28% of the 5 s run on D**.
+  A full `eigh` is 7 s (2048) / 55 s (4096), so it's out of the question at N=4096 and borderline in the 20 s run at N=2048.
+- Matvec timings are **noisy** on this laptop (D: complex64 2.6–9.5 ms). complex64 is roughly 2× faster than complex128.
+  A@X with 8 columns costs about 3× a single matvec (N=2048/4096), so batching 8 vectors is about 2.7× cheaper per vector.
+- Loading D takes 26–45 s (not timed, but it makes experiments slow; reuse loaded instances).
 
 ## Baselines
 Both start from `param.x0`, use complex128, and keep the best point.
 1. **GD on phases**: θ ← θ − t·∇f(θ) with ∇_θ f = (2/N) Im(conj(x) ⊙ Ax). Armijo backtracking (c1 = 1e-4, halve). The step is carried over between iterations and first doubled, so most iterations cost 1–2 matvecs.
 2. **Power-method MM**: x ← phase((λ_max I − A)x), with λ_max from `eigsh` (counted in the time). One matvec per iteration, monotone.
 
-Bench gotcha found: the first solver call inside `bench.py` imported SciPy inside the timed window, which put GD at 5.42 s on A_1. Fixed by importing the solver modules before timing, as the grader does.
+Bench gotcha found (2026-11-20): the first solver call inside `bench.py` imported SciPy inside the timed window, which put GD at 5.42 s on A_1. Fixed by importing the solver modules before timing, as the grader does.
 
-## Results: baselines
-_(filled in below)_
+## Results: baselines (bench.py, 2026-11-20, from x0)
+| inst | λmin (bound) | GD 5s | power 5s | GD 20s | power 20s | GD accepted iters 5s/20s | power iters 5s/20s |
+|---|---|---|---|---|---|---|---|
+| A_1 | -3.7278 | -3.65010 | -3.65010 | -3.65010 | -3.65010 | 135k/537k | 252k/1.16M |
+| A_2 | -3.9758 | -3.97132 | -3.97132 | -3.97132 | -3.97132 | 182k/841k | 363k/1.29M |
+| A_3 | -3.9259 | -3.86436 | -3.86436 | -3.86436 | -3.86436 | 145k/799k | 233k/1.47M |
+| B_1 | +0.0022 | +0.02572 | +0.03456 | +0.01988 | +0.02376 | 335/1233 | 561/2389 |
+| B_2 | +0.0022 | +0.02469 | +0.03186 | +0.01888 | +0.01987 | 347/1421 | 640/3545 |
+| B_3 | +0.0023 | +0.02537 | +0.03252 | +0.01826 | +0.02224 | 345/1569 | 646/2960 |
+| C_1 | -0.0043 | +0.02744 | +0.03181 | +0.01941 | +0.02131 | 309/1564 | 643/3232 |
+| C_2 | -0.0072 | +0.02183 | +0.02761 | +0.01712 | +0.01932 | 430/1546 | 817/3176 |
+| C_3 | -0.0055 | +0.02438 | +0.02992 | +0.01843 | +0.01921 | 362/1459 | 681/2955 |
+| D_1 | +0.0019 | +0.03823 | +0.05462 | +0.02220 | +0.02778 | 96/426 | 169/802 |
+| D_2 | +0.0017 | +0.03640 | +0.05435 | +0.02308 | +0.02968 | 112/419 | 171/712 |
+| D_3 | +0.0018 | +0.03587 | +0.05445 | +0.02265 | +0.02800 | 103/424 | 155/777 |
+
+Plots: `code/results/objective_vs_time_{short,long}.png` (gap f − λmin, log scale).
+
+Findings:
+1. **Type A is solved in milliseconds by both baselines, and both give the identical value** (to 8 digits). Both go
+   from x0 to the same local minimum. The remaining gap to λmin (0.08 / 0.004 / 0.06) is either a nonconvexity gap or
+   a worse local min. Next: many random restarts and the SDP (exact for N=64) to find out. On A the whole competition is
+   about global optimality: every group will hit some local min instantly.
+2. **On B/C/D nothing has converged after 20 s.** Both curves are still going down, and the final values are about 10× the
+   λmin bound. These instances are **iteration-limited**: whoever makes each matvec more useful wins.
+3. **GD beats the power method everywhere on B/C/D**, by 20–35% at 5 s and 5–25% at 20 s, even though the power method does about
+   2× more iterations per second. The fixed MM step 1/λmax is far too conservative (λmax ≈ 13 vs. the useful curvature ~0.01–1).
+   The power method also pays for `eigsh` up front: on D the first ~1–1.5 s produce nothing (flat start of the orange curve).
+4. Timing noise matters: on B_1 short, the official `test_solver.py` gave GD 0.02321 / power 0.03338, against
+   0.02572 / 0.03456 in bench.py on a busier machine. When everything is iteration-limited, ±10% machine speed is visible in the
+   value. **Compare solvers in the same session, back to back.**
+
+Official check (`radar_package/test_solver.py`, short run): both wrappers return "ok" at 4.50 s; peak memory 236–260 MB on A
+(that's mostly Python+NumPy+SciPy) and 411 MB on B_1 (A itself is 67 MB, C is 134 MB).
 
 ## Ideas queue
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
@@ -56,4 +116,6 @@ _(filled in below)_
 - Type C/A: starting points from the phase of the wanted signals s_j.
 
 ## What didn't work
-_(nothing yet)_
+- `eigsh(A, which="SA")` and shift-invert `eigsh(sigma=-1)` for λmin at N=4096: both ran > 10 min (clustered small
+  eigenvalues; shift-invert does a sparse LU of a dense matrix). For offline stats we use a full `eigvalsh` (~55 s).
+  Inside a solver, λmin isn't affordable at N=4096. We'll need a cheap lower bound or none at all.
