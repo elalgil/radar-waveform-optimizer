@@ -11,7 +11,7 @@ Soltanalian & Stoica (2014, Thm. 2) state the exact version: if the extreme eige
 vector, that vector is a global optimum. In general no eigenvector is unimodular, so we take its phase. That is
 the closest unimodular vector, entry by entry.
 
-Measured on the public instances (see radar_package/BASELINE_REVIEW.md):
+Measured on the public instances (see docs/BASELINE_REVIEW.md):
   * f(phase(v_min)) ~ 0.22, against ~1.0 for the chirp x0.
   * 5 s of the GD baseline from phase(v_min) beats 20 s (B_1) or 60 s (C_1) of GD from x0.
 

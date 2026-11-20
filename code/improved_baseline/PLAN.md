@@ -12,7 +12,7 @@ run (5 s) and 18 s for the long run (20 s), on one core. We score by beating the
 | C_1 | 0.0251 | 0.0277 | 0.0188 | 0.0194 | −0.0043 |
 | D_1 | 0.0354 | 0.0411 | 0.0208 | 0.0293 | 0.0019 |
 
-(The full table is in `radar_package/values.json`; the analysis is in `radar_package/BASELINE_REVIEW.md`.)
+(The full table, from the official grader, is in `code/results/baseline_values_grader.json`; the analysis is in `docs/BASELINE_REVIEW.md`.)
 
 **Diagnosis.**
 * On B, C and D the baselines are **limited by speed**. They are still improving after 60 s.

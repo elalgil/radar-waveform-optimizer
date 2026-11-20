@@ -1,0 +1,122 @@
+{
+ "A_1.npz": {
+  "short": {
+   "baseline_grad": -3.650097927708067,
+   "baseline_power": -3.6500979277080665
+  },
+  "long": {
+   "baseline_grad": -3.650097927708067,
+   "baseline_power": -3.6500979277080665
+  }
+ },
+ "A_2.npz": {
+  "short": {
+   "baseline_grad": -3.9713155347454654,
+   "baseline_power": -3.9713155347454654
+  },
+  "long": {
+   "baseline_grad": -3.9713155347454654,
+   "baseline_power": -3.9713155347454654
+  }
+ },
+ "A_3.npz": {
+  "short": {
+   "baseline_grad": -3.8643592963210045,
+   "baseline_power": -3.8643592963210045
+  },
+  "long": {
+   "baseline_grad": -3.8643592963210045,
+   "baseline_power": -3.8643592963210045
+  }
+ },
+ "B_1.npz": {
+  "short": {
+   "baseline_grad": 0.02518030186581546,
+   "baseline_power": 0.030309615542372433
+  },
+  "long": {
+   "baseline_grad": 0.01920343567785177,
+   "baseline_power": 0.021655008644894513
+  }
+ },
+ "B_2.npz": {
+  "short": {
+   "baseline_grad": 0.02431901107531343,
+   "baseline_power": 0.028827907256968092
+  },
+  "long": {
+   "baseline_grad": 0.019277895142612057,
+   "baseline_power": 0.021619516201229372
+  }
+ },
+ "B_3.npz": {
+  "short": {
+   "baseline_grad": 0.022951324781332296,
+   "baseline_power": 0.030121595682163528
+  },
+  "long": {
+   "baseline_grad": 0.01783533921229292,
+   "baseline_power": 0.021452899256225014
+  }
+ },
+ "C_1.npz": {
+  "short": {
+   "baseline_grad": 0.025112383589202085,
+   "baseline_power": 0.02765084438221512
+  },
+  "long": {
+   "baseline_grad": 0.018767114186762905,
+   "baseline_power": 0.019389880958073858
+  }
+ },
+ "C_2.npz": {
+  "short": {
+   "baseline_grad": 0.021340672019894112,
+   "baseline_power": 0.026915219638014694
+  },
+  "long": {
+   "baseline_grad": 0.017090501812132668,
+   "baseline_power": 0.02089472544674789
+  }
+ },
+ "C_3.npz": {
+  "short": {
+   "baseline_grad": 0.024483122943558658,
+   "baseline_power": 0.030910799526308576
+  },
+  "long": {
+   "baseline_grad": 0.017007172366932707,
+   "baseline_power": 0.017758938457713792
+  }
+ },
+ "D_1.npz": {
+  "short": {
+   "baseline_grad": 0.03542306502140878,
+   "baseline_power": 0.04108024343963933
+  },
+  "long": {
+   "baseline_grad": 0.02075999869300007,
+   "baseline_power": 0.02926050700747077
+  }
+ },
+ "D_2.npz": {
+  "short": {
+   "baseline_grad": 0.0424728021976518,
+   "baseline_power": 0.04181129533524825
+  },
+  "long": {
+   "baseline_grad": 0.021635948496495434,
+   "baseline_power": 0.027487388484450603
+  }
+ },
+ "D_3.npz": {
+  "short": {
+   "baseline_grad": 0.03308600297568878,
+   "baseline_power": 0.04764681485277122
+  },
+  "long": {
+   "baseline_grad": 0.02224426563690292,
+   "baseline_power": 0.027046165033352047
+  }
+ }
+}

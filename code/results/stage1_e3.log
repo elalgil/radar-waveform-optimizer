@@ -1,0 +1,52 @@
+--- B_1.npz: N=2048 K=4096 J=0 (load 15 s)
+  short spec_gd_frac0.05         f=0.029599  t= 4.52s  start f=0.2514 in 0.28s lobpcg(5 it)
+  short spec_gd_frac0.1          f=0.027078  t= 4.51s  start f=0.2544 in 0.34s lobpcg(4 it)
+  short spec_gd_frac0.2          f=0.024921  t= 4.50s  start f=0.2153 in 0.71s lobpcg(22 it)
+  short spec_gd_frac0.3          f=0.022761  t= 4.50s  start f=0.2132 in 1.27s lobpcg(30 it)
+  short spec_gd_frac0.5          f=0.023891  t= 4.50s  start f=0.2114 in 1.81s lobpcg(49 it)
+  short spec_gd_lobpcg_frac0.1   f=0.031441  t= 4.50s  start f=0.2263 in 0.38s lobpcg(11 it)
+  short spec_gd_lobpcg_frac0.3   f=0.026115  t= 4.56s  start f=0.2130 in 1.37s lobpcg(33 it)
+  short sdr_gd_r4                f=0.036037  t= 4.50s  start f=0.8002 in 2.04s 
+  short sdr_gd_r16               f=0.032760  t= 4.54s  start f=0.2493 in 1.28s 
+  long  spec_gd_frac0.05         f=0.020141  t=18.03s  start f=0.2099 in 1.76s lobpcg(18 it)
+  long  spec_gd_frac0.1          f=0.016901  t=18.00s  start f=0.2057 in 1.11s lobpcg(28 it)
+  long  spec_gd_frac0.2          f=0.015759  t=18.00s  start f=0.1926 in 2.83s lobpcg(169 it)
+  long  spec_gd_frac0.3          f=0.015830  t=18.00s  start f=0.1952 in 4.56s lobpcg(133 it)
+  long  spec_gd_frac0.5          f=0.015034  t=18.00s  start f=0.2149 in 3.63s dense
+  long  spec_gd_lobpcg_frac0.1   f=0.015207  t=18.00s  start f=0.1983 in 1.32s lobpcg(94 it)
+  long  spec_gd_lobpcg_frac0.3   f=0.015539  t=18.00s  start f=0.2096 in 3.89s lobpcg(284 it)
+  long  sdr_gd_r4                f=0.017508  t=18.00s  start f=0.1623 in 4.65s 
+  long  sdr_gd_r16               f=0.018428  t=18.00s  start f=0.2034 in 4.66s 
+--- C_1.npz: N=2048 K=4096 J=16 (load 7 s)
+  short spec_gd_frac0.05         f=0.024100  t= 4.50s  start f=0.2520 in 0.16s lobpcg(6 it)
+  short spec_gd_frac0.1          f=0.021953  t= 4.50s  start f=0.2123 in 0.53s lobpcg(24 it)
+  short spec_gd_frac0.2          f=0.019492  t= 4.50s  start f=0.2025 in 0.89s lobpcg(40 it)
+  short spec_gd_frac0.3          f=0.016007  t= 4.50s  start f=0.2053 in 1.64s lobpcg(89 it)
+  short spec_gd_frac0.5          f=0.017066  t= 4.50s  start f=0.2029 in 2.01s lobpcg(132 it)
+  short spec_gd_lobpcg_frac0.1   f=0.021148  t= 4.50s  start f=0.2065 in 0.41s lobpcg(26 it)
+  short spec_gd_lobpcg_frac0.3   f=0.017200  t= 4.51s  start f=0.1934 in 1.18s lobpcg(70 it)
+  short sdr_gd_r4                f=0.033249  t= 4.50s  start f=0.1917 in 1.19s 
+  short sdr_gd_r16               f=0.027443  t= 4.50s  start f=0.2296 in 1.21s 
+  long  spec_gd_frac0.05         f=0.015383  t=18.00s  start f=0.2027 in 0.84s lobpcg(49 it)
+  long  spec_gd_frac0.1          f=0.014735  t=18.00s  start f=0.2033 in 1.33s lobpcg(81 it)
+  long  spec_gd_frac0.2          f=0.013638  t=18.00s  start f=0.2083 in 2.48s lobpcg(149 it)
+  long  spec_gd_frac0.3          f=0.013487  t=18.00s  start f=0.1986 in 2.71s lobpcg(180 it)
+  long  spec_gd_frac0.5          f=0.013058  t=18.00s  start f=0.1967 in 4.34s dense
+  long  spec_gd_lobpcg_frac0.1   f=0.013074  t=18.00s  start f=0.2030 in 1.41s lobpcg(84 it)
+  long  spec_gd_lobpcg_frac0.3   f=0.014342  t=18.00s  start f=0.1990 in 5.04s lobpcg(327 it)
+  long  sdr_gd_r4                f=0.017776  t=18.00s  start f=0.1606 in 4.66s 
+  long  sdr_gd_r16               f=0.017975  t=18.00s  start f=0.1975 in 4.67s 
+--- D_1.npz: N=4096 K=8192 J=0 (load 48 s)
+  short spec_gd_frac0.05         f=0.033762  t= 4.52s  start f=0.2824 in 0.40s lobpcg(3 it)
+  short spec_gd_frac0.1          f=0.031887  t= 4.50s  start f=0.2543 in 0.40s lobpcg(5 it)
+  short spec_gd_frac0.2          f=0.028585  t= 4.52s  start f=0.2234 in 0.81s lobpcg(12 it)
+  short spec_gd_frac0.3          f=0.027028  t= 4.50s  start f=0.2115 in 1.16s lobpcg(18 it)
+  short spec_gd_frac0.5          f=0.024963  t= 4.50s  start f=0.2159 in 1.46s lobpcg(29 it)
+  short spec_gd_lobpcg_frac0.1   f=0.032693  t= 4.50s  start f=0.2682 in 0.39s lobpcg(4 it)
+  short spec_gd_lobpcg_frac0.3   f=0.025416  t= 4.50s  start f=0.2195 in 0.98s lobpcg(19 it)
+  short sdr_gd_r4                f=0.036025  t= 4.50s  start f=0.2087 in 1.29s 
+  short sdr_gd_r16               f=0.034905  t= 4.50s  start f=0.2623 in 1.33s 
+  long  spec_gd_frac0.05         f=0.021421  t=18.00s  start f=0.2234 in 0.74s lobpcg(12 it)
+  long  spec_gd_frac0.1          f=0.017934  t=18.01s  start f=0.2164 in 1.28s lobpcg(26 it)
+  long  spec_gd_frac0.2          f=0.016579  t=18.01s  start f=0.2052 in 2.43s lobpcg(53 it)
+  long  spec_gd_frac0.3          f=0.020859  t=18.03s  start f=0.2080 in 7.15s lobpcg(82 it)
