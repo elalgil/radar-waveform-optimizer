@@ -1,0 +1,189 @@
+"""After-convergence strategies: what to do with the time left once L-BFGS is stuck at x* (model v0.2, E11).
+
+Every strategy has the signature
+
+    run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None) -> core.Best
+
+* It starts from the stuck point x* (a converged local minimum: L-BFGS with the complex128 continuation, E9/E10).
+* It runs until `clock.left()` falls below MIN_LEFT.
+* It returns the best point found, never worse than x* (x* is offered first).
+* Every local solve inside is `_polish`: L-BFGS (complex64, then complex128 when it stalls, then stop). That is
+  the E10 setting, so the strategies differ only in *where they restart L-BFGS from*.
+
+Strategies (docs/local_minima_research.md §4-5):
+  none          do nothing (the control: f(x*))
+  starts        L-BFGS from the spectral runners-up, then the tone and path starts (E10 "starts", D17 proposed)
+  perturb       iterated local search: best x times exp(i sigma xi), xi ~ N(0, 1), sigma = 1 rad (E10 "perturb")
+  rank2         the rank-2 lift escape: lowest eigenvectors u_j of S = A - Diag(y) at the current best point, lift
+                along u_j, descend in rank 2, round, L-BFGS. After an improvement the eigenvectors are recomputed at
+                the new point. Stops when lambda_min(S) >= 0 (certified global optimum) or all directions fail.
+  guided        certificate-guided kick: rank-1 kicks phase(x + tau sqrt(N) e^{i phi} u_j), scored in one block
+                product, L-BFGS from the best few
+  window        random-window kick: phase noise (sigma = 1 rad) on a random 10% window. The control for "guided":
+                same size, random place
+  rank2_starts  hybrid: "rank2" for half the time left, then "starts"
+`.info` records every escape attempt (kind, f of its start, f after L-BFGS, time), the number of attempts, and
+when the first improvement happened.
+"""
+import time
+
+import numpy as np
+
+from core import Best
+from improved_baseline.utils import column_objectives
+
+from .escape import escape_vectors, guided_kick_candidates, rank2_escape, window_kick
+from .local_lbfgs import run_lbfgs
+from .utils import SubClock
+
+MIN_LEFT = 0.3           # seconds: do not start an escape with less time than this
+IMPROVE = 1e-9           # relative decrease that counts as an improvement (far below the grader's 1e-4 tie rule)
+STRATEGIES = ("none", "starts", "perturb", "rank2", "guided", "window", "rank2_starts")
+
+
+def _polish(param, x, clock, A64):
+    """L-BFGS from x until it stalls in complex128 (E9/E10 setting) or the clock runs out."""
+    return run_lbfgs(param, None, x_init=x, clock=clock, A64=A64, double_on_stall=True, stop_on_stall=True)
+
+
+class _Tracker:
+    """Best point of a strategy, plus the log of its escape attempts."""
+
+    def __init__(self, param, x_star, clock):
+        self.clock = clock
+        self.best = Best(clock, param.N)
+        self.best.offer(np.asarray(x_star, dtype=complex), param.objective(x_star))
+        self.f_star = self.best.f
+        self.attempts = []
+        self.t_first = None
+
+    def offer(self, kind, f_start, b):
+        """Record one attempt (b = the core.Best of its L-BFGS run); keep its point if it is better."""
+        improved = b is not None and b.x is not None and b.f < self.best.f * (1 - IMPROVE)
+        if improved:
+            self.best.offer(b.x, b.f)
+            if self.t_first is None:
+                self.t_first = self.clock.elapsed()
+        self.attempts.append({"kind": kind, "f_start": f_start, "f_end": None if b is None else float(b.f),
+                              "t": self.clock.elapsed(), "improved": bool(improved)})
+        return improved
+
+
+def _starts(param, T, clock, A64, rng, cands, used_label):
+    """E10 'starts': spectral runners-up (best f first, not the one the main run used), then tone and path."""
+    from .inits import quiet_path_starts, quiet_tone_starts
+    starts = [(lab, x) for f, lab, x in sorted(cands or [], key=lambda c: c[0]) if lab not in (used_label, "x0")]
+    starts += quiet_tone_starts(param)[:1] + quiet_path_starts(param)[:1]
+    for lab, x in starts:
+        if clock.left() <= MIN_LEFT:
+            break
+        T.offer(f"start:{lab}", None, _polish(param, x, clock, A64))
+
+
+def _perturb(param, T, clock, A64, rng, sigma=1.0):
+    while clock.left() > MIN_LEFT:
+        x = T.best.x * np.exp(1j * sigma * rng.standard_normal(param.N))
+        T.offer("perturb", None, _polish(param, x, clock, A64))
+
+
+def _window(param, T, clock, A64, rng, frac=0.1, sigma=1.0):
+    while clock.left() > MIN_LEFT:
+        T.offer("window", None, _polish(param, window_kick(T.best.x, frac, sigma, rng), clock, A64))
+
+
+EV_FRAC, EV_MAX = 0.35, 3.0   # eigenvector search: share of the time left, and a cap in seconds (selftest: 0.3 s
+                              # found nothing on B_1, 1.5 s found lambda_min = -0.056)
+
+
+def _rank2(param, T, clock, A64, rng, k=4, t=None, bm_max=0.8, info=None):
+    """Rank-2 lift escapes. Eigenvectors at the current best; after an improvement they are recomputed, warm-started
+    from the previous ones. A non-negative lowest Ritz value ends the strategy as "no direction found" (it is not a
+    certificate: Ritz values are upper bounds)."""
+    rounds, U_prev = [], None
+    while clock.left() > MIN_LEFT:
+        w, U, ev = escape_vectors(A64, T.best.x, k, min(EV_FRAC * clock.left(), EV_MAX), rng, X0=U_prev)
+        U_prev = U.astype(np.complex64)
+        rounds.append({"lambda": [float(v) for v in w], "t_ev": ev["t"], "found": bool(w[0] < 0)})
+        if w[0] >= 0:                                   # no negative Ritz value found in the time given
+            break
+        improved = False
+        for j in range(U.shape[1]):
+            if w[j] >= 0 or clock.left() <= MIN_LEFT:
+                break
+            x0, r = rank2_escape(A64, T.best.x, U[:, j], min(0.15 * clock.left(), bm_max), rng, t=t)   # t: line search
+            if clock.left() <= MIN_LEFT:
+                break
+            if T.offer(f"rank2:u{j + 1}", r["f_round"], _polish(param, x0, clock, A64)):
+                improved = True
+                break
+        if not improved:
+            break                                       # every direction tried from this point
+    if info is not None:
+        info["rank2_rounds"] = rounds
+
+
+def _guided(param, T, clock, A64, rng, k=4, tries=4, info=None):
+    """Certificate-guided rank-1 kicks: score all kick candidates in one block product, polish the best few.
+    Eigenvectors as in _rank2 (time share, warm start, "no direction found" ends the strategy)."""
+    rounds, U_prev = [], None
+    while clock.left() > MIN_LEFT:
+        w, U, ev = escape_vectors(A64, T.best.x, k, min(EV_FRAC * clock.left(), EV_MAX), rng, X0=U_prev)
+        U_prev = U.astype(np.complex64)
+        rounds.append({"lambda": [float(v) for v in w], "t_ev": ev["t"], "found": bool(w[0] < 0)})
+        if w[0] >= 0:
+            break
+        C = guided_kick_candidates(T.best.x, U[:, w < 0])
+        f = column_objectives(A64, C.astype(np.complex64))
+        improved = False
+        for i in np.argsort(f)[:tries]:
+            if clock.left() <= MIN_LEFT:
+                break
+            if T.offer("guided", float(f[i]), _polish(param, C[:, i], clock, A64)):
+                improved = True
+                break
+        if not improved:
+            break
+    if info is not None:
+        info["guided_rounds"] = rounds
+
+
+def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None):
+    """Run after-convergence strategy `name` (see STRATEGIES) from the stuck point x_star until the clock ends.
+
+    Parameters
+    ----------
+    x_star : the converged point. clock : core.Clock or utils.SubClock (its deadline is the end of the budget).
+    A64 : complex64 copy of A. rng : numpy Generator.
+    cands : spectral candidates as (f, label, x) (from spectral_start(keep=...)), for "starts" and the hybrid.
+    used_label : the spectral candidate the main run started from (not repeated by "starts").
+
+    Returns core.Best with `.info` = {strategy, f_star, attempts, n_attempts, n_improved, t_first_improvement, ...}.
+    """
+    t0 = time.perf_counter()
+    T = _Tracker(param, x_star, clock)
+    info = {"strategy": name, "f_star": T.f_star}
+    try:
+        if name == "none":
+            pass
+        elif name == "starts":
+            _starts(param, T, clock, A64, rng, cands, used_label)
+        elif name == "perturb":
+            _perturb(param, T, clock, A64, rng)
+        elif name == "window":
+            _window(param, T, clock, A64, rng)
+        elif name == "rank2":
+            _rank2(param, T, clock, A64, rng, info=info)
+        elif name == "guided":
+            _guided(param, T, clock, A64, rng, info=info)
+        elif name == "rank2_starts":
+            _rank2(param, T, SubClock(clock, 0.5 * clock.left()), A64, rng, info=info)
+            _starts(param, T, clock, A64, rng, cands, used_label)
+        else:
+            raise ValueError(f"unknown strategy {name!r}; choose from {STRATEGIES}")
+    except Exception as e:                      # never lose x* or an improvement to a failing escape
+        info["error"] = f"{type(e).__name__}: {e}"
+    info.update({"attempts": T.attempts, "n_attempts": len(T.attempts),
+                 "n_improved": sum(a["improved"] for a in T.attempts), "t_first_improvement": T.t_first,
+                 "t_used": time.perf_counter() - t0})
+    T.best.info = info
+    return T.best

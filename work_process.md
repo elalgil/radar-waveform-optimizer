@@ -362,6 +362,28 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   Windows laptop, which has less idle time.
 * **Status:** proposed.
 
+
+### D18. Model versions: v0.1 is frozen, new work goes into `code/model_v0_2` (2026-11-20, elalgil)
+* **Decision:**
+  * Git tag `model-v0.1` on commit c3dfbc0.
+  * `code/model_v0_2` is an exact copy of `code/model_v0_1` at that tag. Only the package name and the
+    configuration prefix are renamed (`v01_*` → `v02_*`).
+  * v0.1 is no longer edited. The escape work (E11) and everything after it go into v0.2.
+* **Why:** E11 changes the solver's logic (after-convergence strategies). The team wants to be able to go back to,
+  re-run, or submit the v0.1 model at any time, and to compare v0.1 and v0.2 back to back.
+* **New in v0.2:**
+  * `escape.py`: escape eigenvectors of S = A − Diag(y), the rank-2 lift escape, guided and window kicks.
+  * `after.py`: the after-convergence strategies.
+  * Both are documented in `code/model_v0_2/README.md`.
+* **Check** (`experiments/e11_escape.py selftest`, B_1):
+  * The rank-2 lift along the lowest eigenvector of S is a strict descent for small t: F(Y_t) − f* = −4.4e-7,
+    −4.8e-6 and −3.1e-5 at t = 0.003, 0.01 and 0.03 (Boumal Cor. 3.10, confirmed on our problem).
+  * It goes uphill from t ≈ 0.1, so `rank2_escape` line-searches t.
+  * The first version used t = 0.5, and with only 0.3 s of LOBPCG it found no negative Ritz value. Both were
+    fixed before any measurement.
+  * All strategies keep f ≤ f* and stay within budget.
+* **Status:** active.
+
 ---
 
 ## 3. Experiment log
@@ -390,7 +412,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E9b | Independent check of E9, plus the θ-Hessian at the stall point and an 8 s CD complex128 continuation; B_1/C_1, 2 seeds | done | `code/experiments/o6_hessian_check.py`, `code/results/o6_hessian_check.{json,log}`, `docs/O6_LBFGS_STALL_DIAGNOSIS.md` |
 | E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
 | V4 | Is the stuck point a true trap, and where are the escape directions? λ_min(S), S = A − Diag(y), at a converged L-BFGS point; B_1/C_1/D_1 | done | `code/experiments/probe_escape_certificate.py`, `code/results/probe_escape_certificate.log`, `docs/local_minima_research.md` §3 |
-| E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | **designed, not implemented** | `docs/local_minima_research.md` §5 |
+| E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | implemented in model v0.2 (D18), selftest passed, **not run** | `code/experiments/e11_escape.py` (freeze / duel / report / selftest), `code/model_v0_2/{escape,after}.py`, `docs/local_minima_research.md` §5 |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
