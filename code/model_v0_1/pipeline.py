@@ -130,6 +130,11 @@ CONFIGS = {
     "v01_summary": dict(local="lbfgs", explore="gmm", explore_top=4, explore_frac=0.6),
 }
 
+# The v0.1 default (work_process.md D14, from benchmark E7): the full portfolio + L-BFGS. It was best on 4 of 6
+# (instance, run) rows of B_1/C_1/D_1, within ~1% of the best on the other 2, and 22% better than v01_summary on
+# D_1 short. Wrapper: solver_v01_lbfgs.py.
+DEFAULT_CONFIG = "v01_lbfgs"
+
 
 def run_config(param, max_time, name, **overrides):
     """Run a named configuration (CONFIGS), with optional overrides of its parameters."""

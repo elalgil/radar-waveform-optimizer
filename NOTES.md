@@ -272,6 +272,21 @@ Findings: init_frac ≤ 0.1 is clearly too little. In the short run 0.3–0.5 is
 flat within the noise. The "dense" choice at frac 0.5 in the long run (exact eigenvectors, ~3.6–4.3 s) is no
 better than LOBPCG. SDR + GD loses at both ranks.
 
+## Results: model v0.1 (E7, bench.py, 2026-11-20, Windows laptop under memory pressure)
+Mean (repeat 1 / repeat 2; repeat 2 ran the solvers in reverse order). Best mean of each row in bold. No run was late.
+
+| inst | run | gd | spec_gd | v01_lbfgs | v01_summary | v01_cd_lbfgs | v01_cd | v01_gd |
+|---|---|---|---|---|---|---|---|---|
+| B_1 | short | 0.02104 (0.02099/0.02108) | 0.01705 (0.01682/0.01727) | 0.01435 (0.01432/0.01438) | **0.01419 (0.01418/0.01419)** | 0.01489 (0.01462/0.01516) | 0.01807 (0.01756/0.01857) | 0.01873 (0.01614/0.02132) |
+| B_1 | long | 0.01646 (0.01630/0.01662) | 0.01429 (0.01431/0.01426) | 0.01374 (0.01374/0.01374) | **0.01359 (0.01344/0.01374)** | 0.01386 (0.01380/0.01392) | 0.01562 (0.01560/0.01565) | 0.01749 (0.01744/0.01754) |
+| C_1 | short | 0.02091 (0.02080/0.02102) | 0.01767 (0.01808/0.01727) | **0.01384 (0.01351/0.01416)** | 0.01433 (0.01451/0.01414) | 0.01503 (0.01407/0.01599) | 0.01739 (0.01887/0.01592) | 0.01807 (0.01801/0.01814) |
+| C_1 | long | 0.01767 (0.01768/0.01767) | 0.01267 (0.01267/0.01267) | **0.01202 (0.01202/0.01202)** | 0.01215 (0.01205/0.01225) | 0.01221 (0.01221/0.01222) | 0.01275 (0.01294/0.01256) | 0.01326 (0.01326/0.01326) |
+| D_1 | short | 0.02656 (0.02733/0.02579) | 0.02627 (0.02650/0.02604) | **0.01381 (0.01393/0.01368)** | 0.01691 (0.01733/0.01649) | 0.01608 (0.01598/0.01617) | 0.01945 (0.01938/0.01951) | 0.02380 (0.02375/0.02384) |
+| D_1 | long | 0.01789 (0.01784/0.01793) | 0.01484 (0.01481/0.01488) | **0.01216 (0.01217/0.01215)** | 0.01222 (0.01227/0.01217) | 0.01261 (0.01259/0.01262) | 0.01427 (0.01414/0.01440) | 0.01694 (0.01630/0.01759) |
+
+GD evaluation counts (health check), repeat 1 / repeat 2: B_1 short 937/916, C_1 short 956/903, D_1 short 211/250,
+D_1 long 965/942. Decision: D14 (default v01_lbfgs).
+
 ## Ideas queue
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
 - complex64 iterations (matvec about 2× faster), float64 polish.

@@ -263,6 +263,40 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * a separate repository would lose the shared `core.py` and `baselines.py`.
 * **Status:** implemented and checked for correctness (V3). **No v0.1 configuration is the default yet:** that
   waits for a clean back-to-back benchmark (`model_v0_1/README.md`, "Next").
+  *Update: the default was chosen in D14.*
+
+### D14. The v0.1 default is `v01_lbfgs`: portfolio of starts + L-BFGS (2026-11-20, elalgil)
+* **Decision:** `model_v0_1.pipeline.DEFAULT_CONFIG = "v01_lbfgs"` (wrapper `solver_v01_lbfgs.py`). It becomes
+  the best solver so far, replacing stage 1 (spectral + GD) in §4.
+* **Evidence (E7, two back-to-back repeats agreeing within a few %):**
+
+  | | GD baseline | stage 1 | v01_lbfgs | gain over GD | gain over stage 1 |
+  |---|---|---|---|---|---|
+  | B_1 short | 0.0210 | 0.0171 | 0.0144 | 32% | 16% |
+  | B_1 long | 0.0165 | 0.0143 | 0.0137 | 17% | 4% |
+  | C_1 short | 0.0209 | 0.0177 | 0.0138 | 34% | 22% |
+  | C_1 long | 0.0177 | 0.0127 | 0.0120 | 32% | 5% |
+  | D_1 short | 0.0266 | 0.0263 | 0.0138 | 48% | 47% |
+  | D_1 long | 0.0179 | 0.0148 | 0.0122 | 32% | 18% |
+
+  v01_lbfgs is best on 4 of the 6 rows. On B_1 the summary's §7 pipeline (`v01_summary`) is ~1% better, which is
+  within the repeat spread.
+* **Why v01_lbfgs and not v01_summary:**
+  * They tie on B and C.
+  * v01_summary loses by **22% on D_1 short** (0.0169 vs 0.0138). It spends 60% of the time exploring with
+    Gershgorin MM, which is ~5× slower than even the power baseline on B/C/D (V3). On D's short run, that time
+    is the whole difference.
+  * v01_lbfgs is also simpler (no exploration stage), so it is easier to explain.
+* **Why L-BFGS wins:**
+  * The problem is badly conditioned (D3): the curvature runs from ~0.01 to ~10.
+  * GD uses one scalar step for all directions. L-BFGS estimates the curvature from the last 10 gradient pairs.
+  * The gain is largest where iterations are scarcest: D short, +47% over stage 1.
+* **Caveats:**
+  * Only B_1, C_1 and D_1 were measured; the other 6 B/C/D instances and type A were not.
+  * The machine was under memory pressure: 3.8 GB free, with Chrome, VS Code and Discord running. The repeats
+    and the evaluation counts were nevertheless consistent.
+  * The L-BFGS memory (10) and init_frac (0.35) were not tuned for L-BFGS.
+* **Status:** active.
 
 ---
 
@@ -286,6 +320,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E6 | Re-tune init_frac after the O1 fix (v1 complex128 GD) | done | `code/experiments/e6_init_frac.py`, `code/results/e6_init_frac.{json,log}` |
 | E6b | init_frac on the v2 (complex64) GD, with gd from x0 back to back (part of O5) | done, C/D disturbed | `code/results/e6b_init_frac_v2.{json,log}` |
 | V3 | Model v0.1 correctness: CD/MM monotone, D − A ⪰ 0, time limits, starts | done | `code/experiments/check_v01.py`, `code/results/check_v01.{json,log}` |
+| E7 | Model v0.1 benchmark: gd, spec_gd and 5 v01 configurations, B_1/C_1/D_1, both runs, 2 repeats | done | `code/results/bench_v01_rep{1,2}.{json,log}`, NOTES.md |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -711,11 +746,43 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     summary experiment 3.
   * Next: a clean back-to-back benchmark to choose v0.1's default (`model_v0_1/README.md`, "Next").
 
+### E7. Model v0.1 benchmark (2026-11-20, elalgil)
+* **Question:** which v0.1 configuration should be the default, and how much does it gain over the GD
+  baseline and over stage 1?
+* **Setup:**
+  * `bench.py --solvers gd spec_gd v01_lbfgs v01_summary v01_cd_lbfgs v01_cd v01_gd --only B_1.npz C_1.npz D_1.npz`,
+    both runs.
+  * Two repeats: the second with the solver order reversed (`bench_v01_rep{1,2}`).
+  * `v01_gmm` was left out: V3 already showed it 2–3× behind.
+  * Windows laptop under memory pressure (3.8 GB free; Chrome, VS Code and Discord running), no other Python.
+  * Health check: GD's evaluation count matched between repeats (911–956 on B/C short, 942–965 on D long), and
+    no run was late. (`v01_gd` shows exactly 502 evaluations because its merged history is thinned, so that
+    count is not a speed signal.)
+* **Result** (mean of the 2 repeats; full table in NOTES.md, "Results: model v0.1"):
+
+  | | gd | spec_gd | v01_lbfgs | v01_summary | v01_cd_lbfgs | v01_cd | v01_gd |
+  |---|---|---|---|---|---|---|---|
+  | B_1 short | 0.0210 | 0.0171 | 0.0144 | **0.0142** | 0.0149 | 0.0181 | 0.0187 |
+  | B_1 long | 0.0165 | 0.0143 | 0.0137 | **0.0136** | 0.0139 | 0.0156 | 0.0175 |
+  | C_1 short | 0.0209 | 0.0177 | **0.0138** | 0.0143 | 0.0150 | 0.0174 | 0.0181 |
+  | C_1 long | 0.0177 | 0.0127 | **0.0120** | 0.0122 | 0.0122 | 0.0128 | 0.0133 |
+  | D_1 short | 0.0266 | 0.0263 | **0.0138** | 0.0169 | 0.0161 | 0.0195 | 0.0238 |
+  | D_1 long | 0.0179 | 0.0148 | **0.0122** | 0.0122 | 0.0126 | 0.0143 | 0.0169 |
+
+* **Conclusion:**
+  * Every configuration that uses L-BFGS beats stage 1 on every row.
+  * v01_lbfgs is best or within ~1% everywhere → D14.
+  * Coordinate descent alone beats GD but not L-BFGS. As a pre-phase it doesn't help L-BFGS: v01_cd_lbfgs is
+    behind v01_lbfgs on every row.
+  * The portfolio alone, with GD (`v01_gd`), is no better than stage 1 on B/C (0.0187 vs 0.0171 on B_1 short).
+    So the gain comes from the local solver, not from the extra starts.
+
 ## 4. Current state (update this section when it changes)
-* **Best solver so far:** spectral start (LOBPCG) + GD baseline, with init_frac **0.35** (D12)
-  (`code/improved_baseline/solver_spectral_gd.py`).
-  On B and C it beats GD from x0 by 17–53%, and on D by 17–50%. It wins all 18 B/C/D (instance, run) pairs
-  once E2b replaced the disturbed D rows. The stage 1 default is frozen (D9).
+* **Best solver so far:** **model v0.1, `v01_lbfgs`** (portfolio of starts + L-BFGS; D14, E7)
+  (`code/model_v0_1/solver_v01_lbfgs.py`). Over the GD baseline it gains 17–48%, and over stage 1 4–47% (on
+  B_1/C_1/D_1, both runs).
+  Previous best: stage 1, spectral start (LOBPCG) + GD, init_frac 0.35 (D9, D12;
+  `code/improved_baseline/solver_spectral_gd.py`).
 * **Baselines are v2 (D11):** complex64 and a fair λ_max. The v2 reference values are in
   `code/results/values.json` (Apple M4). This also changes the GD phase of the stage 1 solver (D11, consequence 2).
 * **Being run:** nothing. E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
@@ -725,8 +792,11 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   1. ~~Re-tune init_frac~~: done (E6, E6b → D12: 0.35).
   2. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
      (PLAN.md). **Started as model v0.1 (D13):** L-BFGS, coordinate descent, Gershgorin MM, and the quiet
-     tone/path starts are implemented and checked (V3). Next: a clean back-to-back benchmark of the v01_*
-     configurations against gd and spec_gd, on B_1, C_1 and D_1, both runs, 2 repeats, idle machine.
+     tone/path starts are implemented and checked (V3). Benchmarked in E7, and the default is v01_lbfgs (D14).
+     Next for v0.1:
+     * confirm on all 9 B/C/D public instances, and on type A for safety, with the official grader;
+     * tune the L-BFGS memory and init_frac for L-BFGS;
+     * ablate the starts (is the portfolio needed with L-BFGS, or is the spectral start enough?).
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -769,6 +839,6 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3 |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14 |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries |
 | _(add yours)_ | | |

@@ -2,8 +2,12 @@
 
 This folder implements the algorithms proposed in `docs/radar_waveform_research_summary.md` (sections 5–7) on
 top of stage 1 (`improved_baseline/`). It is version 0.1: everything is implemented and checked for
-correctness (V3), and **no configuration has been chosen as the default yet**. That needs the experiments
-below.
+correctness (V3).
+
+**Default: `v01_lbfgs`, the portfolio of starts + L-BFGS** (`pipeline.DEFAULT_CONFIG`, wrapper
+`solver_v01_lbfgs.py`; decision D14, benchmark E7). On B_1, C_1 and D_1 it gains 17–48% over the GD baseline and
+4–47% over stage 1. It is best on 4 of 6 rows and within ~1% on the other 2. The summary's §7 pipeline ties with
+it on B and C, but loses by 22% on D_1 short, because its Gershgorin-MM exploration uses 60% of the time.
 
 ## What comes from where
 
@@ -73,9 +77,9 @@ Official check, from `radar_package/`:
 python test_solver.py ../code/model_v0_1/solver_v01_lbfgs.py --run short
 ```
 
-## Next (experiments to choose v0.1's default)
-1. Back to back, on an idle machine (close the heavy apps, see E6b): gd, spec_gd and all six v01
-   configurations, B_1, C_1 and D_1, both runs, with 2 repeats.
+## Next
+1. ~~Back-to-back benchmark to choose the default~~: done (E7 → D14: v01_lbfgs). Still to do: confirm on all 9
+   public B/C/D instances and on type A with the official grader.
 2. Ablation of the starts (summary experiment 1): with L-BFGS fixed, chirp only, spectral only, tone only,
    path only, and the full portfolio.
 3. L-BFGS memory (5, 10, 20), and whether the CD → L-BFGS split beats L-BFGS alone.
