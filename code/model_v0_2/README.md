@@ -121,3 +121,12 @@ python test_solver.py ../code/model_v0_2/solver_v02_lbfgs.py --run short
 3. L-BFGS memory (5, 10, 20), and whether the CD → L-BFGS split beats L-BFGS alone.
 4. Speed: complex64 is already used. Numba for the CD inner loop would remove the Python overhead (a sweep is
    27 ms against 3 ms for a matvec on B_1), but it adds a dependency, which must go into `requirements.txt`.
+
+## Regime-aware candidate (E13, D19 proposed)
+* `regime.py`: `features` (block-product time, wanted-signal strength N·max b², rank ratio, measured inside the
+  call) and `run_regime`: D17's pipeline, then, once the starts list is used up, **SDR multistart** (one
+  Burer–Monteiro solve, Gaussian roundings, each polished by L-BFGS) if ≥ 100 more local solves fit, else perturb.
+  Optional `start_cap` (in block products) was tested and rejected in E13.
+* `solver_v02_regime.py`: grading wrapper (`start_cap=None`). Official grader check:
+  `results/e13_regime_grader_check.log`.
+* Synthetic mixed instances for held-out checks: `experiments/mixed_instances.py`.

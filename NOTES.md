@@ -405,6 +405,153 @@ Return times and exploration (mean over instances of each type):
 | D | v01_spec_f64_starts | 18.0 s | 11.5 s (9/9) | 0.3 |
 | D | v01_spec_f64_perturb | 18.0 s | 11.3 s (9/9) | 0.4 |
 
+## Results: regimes and synthetic mixed instances (E13, 2026-11-20, Apple M4, idle, caffeinate)
+Configurations: d15 = v02_lbfgs_spec (default), d17 = v02_spec_f64_starts (proposed), reg = regime.run_regime (d17 + SDR multistart / perturb once the starts list is used up), reg_cap = reg with the spectral start capped at 200 block products. Mixes from `experiments/mixed_instances.py`: AB/AB1 N=64 crowded (seeds 0/1), AC N=64 crowded + strong wanted, BA N=2048 crowded + strong wanted, CD N=4096 crowded + 16 weak wanted. At N >= 2048 reg never reached its new stage, so reg vs d17 there is seed noise. Analysis: work_process.md E13.
+
+Late runs: 0. Rows: 240.
+
+### short run (5 s)
+
+Mean f over repeats; in brackets the change against d15 (negative = better); spread of d15 = (max - min) / |mean|.
+
+| instance | d15 | d17 | reg | reg_cap | d15 spread |
+|---|---|---|---|---|---|
+| A_1 | -3.650098 | -3.650098 (+0.00%) | -3.650098 (-0.00%) | -3.650098 (-0.00%) | 0.0% |
+| AB | 0.014513 | 0.012648 (-12.85%) | 0.012595 (-13.22%) | 0.012595 (-13.22%) | 0.0% |
+| AB1 | 0.021554 | 0.018121 (-15.93%) | 0.017290 (-19.78%) | 0.017290 (-19.78%) | 0.0% |
+| AC | -3.307366 | -3.307366 (+0.00%) | -3.307366 (+0.00%) | -3.307366 (+0.00%) | 0.0% |
+| B_1 | 0.013141 | 0.013079 (-0.47%) | 0.013061 (-0.60%) | 0.013284 (+1.09%) | 5.0% |
+| B_2 | 0.013429 | 0.013242 (-1.39%) | 0.013510 (+0.60%) | 0.013339 (-0.67%) | 2.2% |
+| B_3 | 0.013524 | 0.013189 (-2.48%) | 0.013550 (+0.19%) | 0.013970 (+3.30%) | 3.8% |
+| C_1 | 0.011882 | 0.011882 (-0.00%) | 0.011940 (+0.49%) | 0.013711 (+15.40%) | 0.9% |
+| C_2 | 0.010142 | 0.008352 (-17.65%) | 0.008820 (-13.03%) | 0.012594 (+24.18%) | 3.8% |
+| C_3 | 0.009273 | 0.009079 (-2.09%) | 0.008790 (-5.21%) | 0.010549 (+13.76%) | 2.3% |
+| BA | -3.437850 | -3.437850 (-0.00%) | -3.437850 (-0.00%) | -3.437850 (-0.00%) | 0.0% |
+| D_1 | 0.012525 | 0.012324 (-1.61%) | 0.012224 (-2.40%) | 0.012276 (-1.98%) | 2.1% |
+| D_2 | 0.012479 | 0.012742 (+2.11%) | 0.012588 (+0.88%) | 0.012508 (+0.23%) | 0.8% |
+| D_3 | 0.012433 | 0.012519 (+0.70%) | 0.012712 (+2.25%) | 0.012848 (+3.34%) | 0.8% |
+| CD | -0.002499 | -0.002999 (-19.98%) | -0.002027 (+18.88%) | -0.002408 (+3.64%) | 1.6% |
+
+| configuration | mean change vs d15, public B/C/D | mean change vs d15, mixes | better / tie / worse (all, tie = within 0.01%) |
+|---|---|---|---|
+| d17 | -2.54% | -9.75% | 9 / 4 / 2 |
+| reg | -1.87% | -2.82% | 6 / 3 / 6 |
+| reg_cap | +6.52% | -5.87% | 4 / 3 / 8 |
+
+### long run (20 s)
+
+Mean f over repeats; in brackets the change against d15 (negative = better); spread of d15 = (max - min) / |mean|.
+
+| instance | d15 | d17 | reg | reg_cap | d15 spread |
+|---|---|---|---|---|---|
+| A_1 | -3.650098 | -3.650098 (+0.00%) | -3.650098 (-0.00%) | -3.650098 (-0.00%) | 0.0% |
+| AB | 0.014513 | 0.012648 (-12.85%) | 0.012595 (-13.22%) | 0.012595 (-13.22%) | 0.0% |
+| AB1 | 0.021554 | 0.018121 (-15.93%) | 0.017290 (-19.78%) | 0.017290 (-19.78%) | 0.0% |
+| AC | -3.307366 | -3.307366 (+0.00%) | -3.307366 (+0.00%) | -3.307366 (+0.00%) | 0.0% |
+| B_1 | 0.013241 | 0.013009 (-1.75%) | 0.012698 (-4.10%) | 0.013376 (+1.02%) | 0.2% |
+| B_2 | 0.013348 | 0.012948 (-3.00%) | 0.013150 (-1.49%) | 0.013698 (+2.62%) | 4.1% |
+| B_3 | 0.013510 | 0.013133 (-2.80%) | 0.013233 (-2.06%) | 0.013430 (-0.59%) | 3.5% |
+| C_1 | 0.012497 | 0.011100 (-11.18%) | 0.011061 (-11.50%) | 0.013418 (+7.37%) | 7.5% |
+| C_2 | 0.009080 | 0.008664 (-4.58%) | 0.008706 (-4.12%) | 0.011119 (+22.46%) | 7.7% |
+| C_3 | 0.008887 | 0.009055 (+1.88%) | 0.009033 (+1.64%) | 0.011538 (+29.82%) | 3.2% |
+| BA | -3.437850 | -3.437850 (-0.00%) | -3.437850 (-0.00%) | -3.437850 (-0.00%) | 0.0% |
+| D_1 | 0.011381 | 0.011340 (-0.36%) | 0.011388 (+0.07%) | 0.011472 (+0.80%) | 2.8% |
+| D_2 | 0.011802 | 0.011749 (-0.45%) | 0.011903 (+0.86%) | 0.012066 (+2.23%) | 2.8% |
+| D_3 | 0.011707 | 0.011681 (-0.22%) | 0.011999 (+2.49%) | 0.012053 (+2.96%) | 1.2% |
+| CD | -0.004945 | -0.004943 (+0.05%) | -0.004848 (+1.96%) | -0.004841 (+2.11%) | 5.8% |
+
+| configuration | mean change vs d15, public B/C/D | mean change vs d15, mixes | better / tie / worse (all, tie = within 0.01%) |
+|---|---|---|---|
+| d17 | -2.50% | -5.74% | 10 / 3 / 2 |
+| reg | -2.02% | -6.21% | 7 / 3 / 5 |
+| reg_cap | +7.63% | -6.18% | 3 / 3 / 9 |
+
+## Results: held-out check of D19 (E14, 2026-11-20, Apple M4, idle, caffeinate)
+12 new synthetic instances (`mixed_instances.HELDOUT`), 3 seeds, rule fixed before the run (work_process.md E14). H05 has f ~ 1e-7 for every configuration, so its relative changes are meaningless; without it D19 is -6.1% / -6.3% vs D17 and -18% vs D15.
+
+Rows: 216. Late: 0. Errors: 0.
+
+### short run: d19 against d17
+
+| instance | N | d15 | d17 | d19 | d19 vs d17 | d19 stages (seed 0) |
+|---|---|---|---|---|---|---|
+| H01 | 64 | 0.022928 | 0.020843 | 0.019217 | -7.80% | starts:13 sdr:368 |
+| H02 | 64 | 0.023260 | 0.022962 | 0.022149 | -3.54% | starts:13 sdr:392 |
+| H03 | 64 | 0.015289 | 0.010640 | 0.010231 | -3.84% | starts:13 sdr:317 |
+| H04 | 64 | 0.018146 | 0.005712 | 0.005712 | +0.00% | starts:13 sdr:397 |
+| H05 | 64 | 0.000000 | 0.000000 | 0.000000 | -46.79% | starts:13 sdr:596 |
+| H06 | 64 | -0.054279 | -0.054279 | -0.054279 | +0.00% | starts:13 sdr:206 |
+| H07 | 128 | 0.020897 | 0.020018 | 0.016974 | -15.21% | starts:13 sdr:210 |
+| H08 | 256 | 0.015567 | 0.014849 | 0.013482 | -9.21% | starts:13 perturb:132 |
+| H09 | 512 | 0.009471 | 0.009353 | 0.009116 | -2.53% | starts:13 perturb:33 |
+| H10 | 1024 | 0.007980 | 0.007693 | 0.007690 | -0.05% | starts:8 |
+| H11 | 2048 | 0.005399 | 0.005384 | 0.005365 | -0.37% |  |
+| H12 | 64 | 0.002424 | 0.002038 | 0.001550 | -23.98% | starts:13 sdr:114 |
+
+Mean change -9.44%; better / tie / worse: 10 / 2 / 0; worst +0.00%.
+
+### long run: d19 against d17
+
+| instance | N | d15 | d17 | d19 | d19 vs d17 | d19 stages (seed 0) |
+|---|---|---|---|---|---|---|
+| H01 | 64 | 0.022928 | 0.020843 | 0.019217 | -7.80% | starts:13 sdr:1794 |
+| H02 | 64 | 0.023260 | 0.022962 | 0.022149 | -3.54% | starts:13 sdr:1889 |
+| H03 | 64 | 0.015289 | 0.010640 | 0.010231 | -3.84% | starts:13 sdr:1524 |
+| H04 | 64 | 0.018146 | 0.005712 | 0.005712 | +0.00% | starts:13 sdr:1954 |
+| H05 | 64 | 0.000000 | 0.000000 | 0.000000 | -70.73% | starts:13 sdr:2549 |
+| H06 | 64 | -0.054279 | -0.054279 | -0.054279 | -0.00% | starts:13 sdr:1035 |
+| H07 | 128 | 0.020897 | 0.020018 | 0.016962 | -15.27% | starts:13 sdr:1037 |
+| H08 | 256 | 0.015567 | 0.014849 | 0.013621 | -8.27% | starts:13 sdr:438 |
+| H09 | 512 | 0.009471 | 0.009353 | 0.009344 | -0.09% | starts:13 sdr:130 |
+| H10 | 1024 | 0.007980 | 0.007654 | 0.007568 | -1.12% | starts:13 perturb:18 |
+| H11 | 2048 | 0.005396 | 0.005292 | 0.005274 | -0.34% | starts:2 |
+| H12 | 64 | 0.002424 | 0.002038 | 0.001459 | -28.42% | starts:13 sdr:574 |
+
+Mean change -11.62%; better / tie / worse: 10 / 2 / 0; worst +0.00%.
+
+### short run: d19 against d15
+
+| instance | N | d15 | d17 | d19 | d19 vs d15 | d19 stages (seed 0) |
+|---|---|---|---|---|---|---|
+| H01 | 64 | 0.022928 | 0.020843 | 0.019217 | -16.18% | starts:13 sdr:368 |
+| H02 | 64 | 0.023260 | 0.022962 | 0.022149 | -4.77% | starts:13 sdr:392 |
+| H03 | 64 | 0.015289 | 0.010640 | 0.010231 | -33.08% | starts:13 sdr:317 |
+| H04 | 64 | 0.018146 | 0.005712 | 0.005712 | -68.52% | starts:13 sdr:397 |
+| H05 | 64 | 0.000000 | 0.000000 | 0.000000 | -86.44% | starts:13 sdr:596 |
+| H06 | 64 | -0.054279 | -0.054279 | -0.054279 | -0.00% | starts:13 sdr:206 |
+| H07 | 128 | 0.020897 | 0.020018 | 0.016974 | -18.77% | starts:13 sdr:210 |
+| H08 | 256 | 0.015567 | 0.014849 | 0.013482 | -13.40% | starts:13 perturb:132 |
+| H09 | 512 | 0.009471 | 0.009353 | 0.009116 | -3.76% | starts:13 perturb:33 |
+| H10 | 1024 | 0.007980 | 0.007693 | 0.007690 | -3.63% | starts:8 |
+| H11 | 2048 | 0.005399 | 0.005384 | 0.005365 | -0.64% |  |
+| H12 | 64 | 0.002424 | 0.002038 | 0.001550 | -36.06% | starts:13 sdr:114 |
+
+Mean change -23.77%; better / tie / worse: 11 / 1 / 0; worst +0.00%.
+
+### long run: d19 against d15
+
+| instance | N | d15 | d17 | d19 | d19 vs d15 | d19 stages (seed 0) |
+|---|---|---|---|---|---|---|
+| H01 | 64 | 0.022928 | 0.020843 | 0.019217 | -16.18% | starts:13 sdr:1794 |
+| H02 | 64 | 0.023260 | 0.022962 | 0.022149 | -4.77% | starts:13 sdr:1889 |
+| H03 | 64 | 0.015289 | 0.010640 | 0.010231 | -33.08% | starts:13 sdr:1524 |
+| H04 | 64 | 0.018146 | 0.005712 | 0.005712 | -68.52% | starts:13 sdr:1954 |
+| H05 | 64 | 0.000000 | 0.000000 | 0.000000 | -92.54% | starts:13 sdr:2549 |
+| H06 | 64 | -0.054279 | -0.054279 | -0.054279 | -0.00% | starts:13 sdr:1035 |
+| H07 | 128 | 0.020897 | 0.020018 | 0.016962 | -18.83% | starts:13 sdr:1037 |
+| H08 | 256 | 0.015567 | 0.014849 | 0.013621 | -12.51% | starts:13 sdr:438 |
+| H09 | 512 | 0.009471 | 0.009353 | 0.009344 | -1.34% | starts:13 sdr:130 |
+| H10 | 1024 | 0.007980 | 0.007654 | 0.007568 | -5.16% | starts:13 perturb:18 |
+| H11 | 2048 | 0.005396 | 0.005292 | 0.005274 | -2.25% | starts:2 |
+| H12 | 64 | 0.002424 | 0.002038 | 0.001459 | -39.80% | starts:13 sdr:574 |
+
+Mean change -24.58%; better / tie / worse: 11 / 1 / 0; worst +0.00%.
+
+### Decision rule (work_process.md E14)
+
+* d19 vs d17: R1 pass, R2 pass, R3 pass, R4 pass -> **adopt**
+* d19 vs d15: R1 pass, R2 pass, R3 pass -> **adopt**
+
 ## Ideas queue
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
 - complex64 iterations (matvec about 2× faster), float64 polish.
@@ -420,3 +567,5 @@ Return times and exploration (mean over instances of each type):
   2026-11-20). It gives the lowest f(start) at r = 2 (≈ 0.13), but end to end it loses to the spectral start on
   every B/C/D row at the same 30% budget, and at r = 4 and r = 16. On D only 4–20 Burer–Monteiro iterations
   fit. It is still useful offline, as an estimate of the SDP bound.
+- **Capping the spectral start near its f_start plateau** (E13, 2026-11-20): 200 block products instead of 0.35 of the budget lost on 8–9 of 15 instances, by 7–30% on C. f_start had plateaued (0.21 vs 0.20), but the longer LOBPCG still gives a better subspace, and L-BFGS ends in better basins from it.
+- **Perturbation (sigma = 1) as the exploration at N = 64** (E13 pilot): on mix AB seed 1 it stays at 0.018951, while fresh SDR-rounded or random starts reach 0.017290. At small N, diverse starts beat kicks.

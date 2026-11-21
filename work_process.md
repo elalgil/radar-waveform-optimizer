@@ -391,6 +391,29 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * All strategies keep f ≤ f* and stay within budget.
 * **Status:** active.
 
+### D19 (proposed). Regime-aware after-convergence stage: D17 plus SDR multistart when many solves fit (2026-11-20, eytanezer)
+* **Proposal:** `model_v0_2/regime.py`, `run_regime(start_cap=None)`, wrapper `model_v0_2/solver_v02_regime.py`.
+  It is D17 (spectral start with 0.35 of the budget, L-BFGS complex64 → complex128, then L-BFGS from the
+  spectral runners-up, tone and path) plus one stage when that list is used up:
+  * if ≥ 100 more local solves fit in the time left (measured from the list's own solves): **SDR multistart**,
+    i.e. one rank-16 Burer–Monteiro solve, then Gaussian roundings of it, each polished by L-BFGS;
+  * otherwise iterated local search (perturb, σ = 1).
+* **Why:** E13. The regimes differ by two measurable quantities, the cost of one local solve and the strength of
+  the wanted signals (N·max b²). On a small N crowded band (synthetic mix AB, the kind of instance the 4 mixed
+  hidden ones may be), D15 stops after 0.01 s and is 13–20% worse; D17 recovers most of it but depends on the
+  seed; SDR multistart reaches the same best value in 4 of 4 runs per instance. At N ≥ 2048 the list is never
+  used up, so the solver behaves exactly like D17 there. No branch on `param.kind` or max_time.
+* **Rejected in the same experiment:** capping the spectral start at 200 block products (E9b's untested lever).
+  It lost on 8–9 of 15 instances, by 7–30% on C.
+* **Before applying:** this supersedes D17 only if the team adopts D17 first; it changes nothing at N ≥ 2048. The
+  small-N evidence is from synthetic instances only (2 seeds of one mix), which is the held-out check §4 asks for,
+  but a small one.
+* **Update (E14, held-out check, rule fixed before the run):** D19 passes R1–R4 against D17 and R1–R3 against
+  D15 on 12 new synthetic instances (N = 64–2048, mix types E13 never saw). It is worse on none; −6% against D17
+  and −18% against D15 without the degenerate H05; seed-independent where SDR multistart runs. Gains are at
+  N ≤ 512; at N ≥ 1024 D19 is D17 up to noise. Since D19 contains D17, adopting D19 also adopts D17's stages.
+* **Status:** proposed (team decision; the evidence is E10, E13 and E14).
+
 ---
 
 ## 3. Experiment log
@@ -422,6 +445,8 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | done (negative: no escape beats multi-start) | `code/experiments/e11_escape.py` (freeze / duel / report / selftest), `code/model_v0_2/{escape,after}.py`, `code/results/e11_{freeze,duel}.log`, `e11_escape.json`, `e11_escape_report.md`, `docs/local_minima_research.md` §5 |
 | E11b | Why did the rank-2 escape gain 0.00%? Theory checks K1–K5 on 24 stuck points; rank-2 solver, rounding and relaxation checks K6–K8 on 6 | done (implementation: unconverged rank-2 descent + selection rule; theory holds; relaxation very loose) | `code/experiments/e11b_rank2_diagnosis.py`, `code/results/e11b_rank2_diagnosis.{json,log}` |
 | E12 | Relax-and-round (rank-r L-BFGS → rounding → L-BFGS) vs "starts" at equal time: budgets 3/6/10 s, from the lift vs random, public + 8 held-out synthetic instances, rule fixed in advance | done (rule: relax_rand from R* = 10 s; but ≥ 10 s idle occurred at only 4/51 points, so see caveats) | `code/experiments/{e12_relax,make_heldout}.py`, `code/results/e12_{pilot,freeze,duel,report}.log`, `e12_pilot.json`, `e12_relax.json`, `e12_report{,_public,_synthetic}.md`, `heldout_params.json`, `docs/local_minima_research.md` §6 |
+| E13 | Regimes: which measurable features separate A/B/C/D, and does sizing the stages from them help? d15 / d17 / regime / regime + start cap on 10 public + 5 synthetic mixed instances, both runs, 2 repeats | done | `code/experiments/e13_regimes.py`, `code/experiments/mixed_instances.py`, `code/model_v0_2/regime.py`, `code/results/e13_regimes.{json,log}`, `e13_regimes_report.md`, `e13_regime_grader_check.log` |
+| E14 | Held-out check of D19 vs D17 / D15 on 12 new synthetic instances (N = 64–2048), rule fixed before the run | done (passes) | `code/experiments/e14_heldout.py`, `code/experiments/mixed_instances.py` (HELDOUT), `code/results/e14_heldout.{json,log}`, `e14_heldout_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1291,6 +1316,159 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   `e12_report{,_public,_synthetic}.md`, `heldout_params.json`. H*.npz and the e12 stall points are not committed
   (.gitignore). Regenerate them with `make_heldout.py` and `e12_relax.py freeze`.
 
+### E13. Regimes: what separates the instance types, and does a regime-aware solver help? (2026-11-20, eytanezer)
+* **Question:** the four types behave very differently. Which *measurable* quantities separate them (no
+  `param.kind`, AGENTS.md), what is the right lever in each regime, and does a solver that sizes its stages from
+  those measurements beat D15 and D17, also on mixed instances we have never seen (the held-out check of §4)?
+* **Features** (cheap, measured inside the call; `regime.features`):
+
+  | | N | block product N×8 (M4) | wanted strength w = N·max b² | rank ratio (K+J)/N | what it implies |
+  |---|---|---|---|---|---|
+  | A | 64 | ~µs | **4.0** | 0.27 | SDP tight, global optimum in ms (D6) |
+  | B | 2048 | 1.5 ms | 0 | 2.0 | L-BFGS converges in ~1–3 s, then idle time (O6) |
+  | C | 2048 | 1.5 ms | 0.035 (16 signals, 0.56 in all) | 2.0 | behaves like B, with more basin spread (E10, E11) |
+  | D | 4096 | 6.2 ms | 0 | 2.0 | iteration-limited: L-BFGS does not converge in 5 s |
+
+  w is the most one wanted signal can lower f, against the interference total of ~1. It separates A (strong)
+  from C (weak) by a factor of ~100.
+* **Synthetic mixed instances** (`experiments/mixed_instances.py`): sources resampled from a public instance and
+  rescaled in time to the target N (τ and L scale with N, f stays, β·N stays), K = 2N, amplitudes normalized to
+  Σ‖c‖² = N (f(x0) = 0.94–0.98 on every mix, as for the public ones). Wanted signals strong (A-like, w = 4) or
+  weak (C-like, 16 × w = 0.035). Mixes: **AB** N = 64 crowded (seeds 0, 1), **AC** N = 64 crowded + strong wanted,
+  **BA** N = 2048 crowded + strong wanted, **CD** N = 4096 crowded + 16 weak wanted.
+* **Pilot findings** (one-off, before the benchmark):
+  * **A strong wanted signal makes the problem easy at any N.** The dual certificate (E4) closes on AC (λ_min(S) =
+    1e-8) and on BA, N = 2048 (λ_min(S) = −4e-7, bound = f to 6 digits): globally optimal, every configuration
+    ties.
+  * **Small N without a strong wanted signal is not easy.** On AB the SDP bound is 0.0068–0.0100 (Burer–Monteiro
+    r = 24, dual-certified), against 0.0126–0.0173 reached: the SDP is not tight (rank 3–4).
+  * On AB, the best local minimum is reached by only 0.2–5% of starts. ~300–470 L-BFGS solves fit in 4 s at
+    N = 64. Seed 1: fresh SDR-rounded or random starts reach 0.017290, perturbing the best point (σ = 1) only
+    0.018951.
+  * The spectral start's f_start on the M4 (2 seeds): 0.28 at 15 block products, 0.22 at 60, 0.21 at 120,
+    0.20 at 240, on B_1, C_1 and D_1 alike. The 0.35 share gives it ~250 products (D short) to ~4000 (B long).
+* **Setup:** `experiments/e13_regimes.py run --repeats 2`, 15 instances (A_1, B_1–3, C_1–3, D_1–3, AB, AB1, AC,
+  BA, CD) × 2 runs × 4 configurations × 2 repeats = 240 runs, rotated order, seed = repeat:
+  * `d15`: v02_lbfgs_spec (the default);
+  * `d17`: v02_spec_f64_starts (proposed D17);
+  * `reg`: `regime.run_regime(start_cap=None)`, i.e. d17 + "auto" exploration once the starts list is used up
+    (SDR multistart if ≥ 100 more solves fit, else perturb);
+  * `reg_cap`: the same, with the spectral start capped at 200 block products.
+
+  Apple M4, one thread, `caffeinate -i`, nothing else of ours running. **No late run** (max 4.52 s / 18.02 s).
+* **Result** (mean of 2 repeats, change against d15; full tables in `results/e13_regimes_report.md` and NOTES.md):
+
+  | | d17 short | reg short | reg_cap short | d17 long | reg long | reg_cap long |
+  |---|---|---|---|---|---|---|
+  | A_1, AC, BA (strong wanted) | 0 | 0 | 0 | 0 | 0 | 0 |
+  | AB / AB1 (small N, crowded) | −12.9 / −15.9% | **−13.2 / −19.8%** | −13.2 / −19.8% | −12.9 / −15.9% | **−13.2 / −19.8%** | −13.2 / −19.8% |
+  | B, mean of 3 | −1.4% | +0.1% | +1.2% | −2.5% | −2.6% | +1.0% |
+  | C, mean of 3 | −6.6% | −5.9% | **+17.8%** | −4.6% | −4.7% | **+19.9%** |
+  | D, mean of 3 | +0.4% | +0.2% | +0.5% | −0.3% | +1.1% | +2.0% |
+  | CD (f < 0, small) | −20% | +19% | +4% | +0.1% | +2.0% | +2.1% |
+
+* **Reading it:**
+  * **Strong wanted signal (A, AC, BA): solved.** Certified optimal, all tie.
+  * **Small N crowded (AB): the regime that matters most, and the one D15 handles worst.** D15 returns after
+    0.01 s and gives away 13–20%. D17's extra starts recover most of it, but rep 1 lands worse (AB 0.012701,
+    AB1 0.018951). `reg` uses the remaining ~4 s / ~18 s for 350–2000 SDR-rounded solves and reaches 0.012595 /
+    0.017290 in **all 4 runs** of each instance: better and seed-independent.
+  * **N ≥ 2048 (B, C, D, BA, CD): `reg` never reached its new stage.** The starts list was never used up (0–6
+    of ~13 starts ran). So `reg` and `d17` run the same algorithm there. Their gaps come only from a different
+    random stream (the feature measurement draws from the rng first), and they **measure the seed noise:** up to
+    4–5% per instance mean on C_2 and B_3, and CD short −0.0036 vs −0.0018. D17's gains over D15 are of the same
+    size as this noise per instance and only hold in aggregate, as E10 found.
+  * **The start cap is clearly worse.** It lost on 8 (short) and 9 (long) of 15 instances, by 7–30% on C, and is
+    rejected. Surprise: f_start had plateaued (0.21 vs 0.20), but a longer LOBPCG still gives a better *subspace*,
+    and L-BFGS from it ends in better basins. f_start is not a good proxy for the start's value. This also settles
+    E9b's "untested lever" (negative).
+  * **D (iteration-limited):** nothing tested here moves it beyond the noise.
+* **Official grader** (`results/e13_regime_grader_check.log`, `solver_v02_regime.py`): all `ok`. A_1
+  −3.650098 (4.45 s / 17.95 s); B_1 0.012931 / 0.012870; C_1 0.012015 / 0.010764; D_1 0.012323 / 0.011480
+  (4.51 s / 18.01 s). Memory unchanged (1353 MB on D, set by loading).
+* **Conclusion:**
+  * The useful regime variables are **how many local solves fit** (time per solve) and **wanted-signal
+    strength**. N alone is not the variable: a strong wanted signal makes N = 2048 as easy as A.
+  * Per regime: strong wanted → nothing to gain; small N crowded → sampling-based exploration (SDR multistart):
+    equal to D17 where D17 found the best minimum (rep 0), 0.8% and 8.8% better where it did not (rep 1), so it
+    removes D17's seed dependence; N = 2048 crowded → D17's starts list, the
+    rest is noise; N = 4096 → iteration-limited, no lever found here.
+  * → D19 proposed (D17 + SDR multistart when ≥ 100 solves fit). At N ≥ 2048 it is D17 exactly.
+* **Caveats:** the mixes are our guess at "combined types" (the hidden generator is unknown); AB has 2 seeds; 2
+  repeats against a seed spread of up to 5% at N ≥ 2048; one machine (the M4, faster than the grader may be).
+  The threshold of 100 solves and the BM rank 16 were not tuned.
+
+### E14. Held-out check of D19 (2026-11-20, eytanezer; rule fixed before the run)
+* **Question:** does D19 (E13's `reg`) beat D17 and D15 on instances that were **never used** to build or judge it?
+  E13's small-N evidence came from one synthetic mix (AB, 2 samples), so it may be overfit to that case.
+* **Frozen before the run (nothing is tuned on E14):** D19 = `regime.run_regime(start_cap=None)` with
+  MANY_SOLVES = 100 and BM rank 16, unchanged from E13. D17 = `v02_spec_f64_starts`, D15 = `v02_lbfgs_spec`.
+* **Held-out instances** (`experiments/mixed_instances.py`, `HELDOUT`; none is an E13 instance; generator seeds
+  10–21; sources and wanted signals from public instances other than the ones E13 used where possible):
+
+  | id | N | sources (K) | wanted | what it probes |
+  |---|---|---|---|---|
+  | H01–H03 | 64 | crowded 2N, from B_2 / C_3 / D_2 | none | E13's AB case with new sources |
+  | H04 | 64 | crowded 2N, from B_3 | 16 weak (C_2) | new mix: small N + C-like wanted |
+  | H05 | 64 | sparse 16, from A_2 | none | new mix: A without its wanted signal |
+  | H06 | 64 | sparse 16, from A_3 | 16 weak (C_3) | new mix: sparse + weak wanted |
+  | H07–H10 | 128 / 256 / 512 / 1024 | crowded 2N, from D_3 / C_2 / B_3 / D_3 | none | sizes where D19's switch (≥ 100 solves) may flip |
+  | H11 | 2048 | crowded 2N, from D_2 | none | a new B-like instance: D19 must behave as D17 |
+  | H12 | 64 | half-density N, from B_2 | none | a less crowded small band |
+
+* **Setup:** 12 instances × 2 runs × 3 configurations × 3 seeds, rotated order. Apple M4, one thread, caffeinate.
+* **Decision rule (pre-registered).** Per instance and run, compare the mean over the 3 seeds; "worse" or
+  "better" means beyond the grader's 1e-4 relative tie. D19 is adopted over D17 only if **all** hold:
+  * R1: no late return and no error in any run;
+  * R2: in each run length, D19 is worse than D17 on at most 1 of 12 instances, and never by more than 1%;
+  * R3: the mean change against D17 over the 12 instances is ≤ 0 in both run lengths, and ≤ −0.5% in at least
+    one;
+  * R4: on H11 (N = 2048) the new stage never starts (its log shows only the starts list), so D19 = D17 there.
+
+  The same rules are reported against D15, for the case where D17 is not adopted.
+* **Result** (`experiments/e14_heldout.py`, 216 runs, Apple M4, idle, caffeinate; **no late run, no error**;
+  full tables in `results/e14_heldout_report.md` and NOTES.md). Mean over 3 seeds:
+
+  | id | N | D15 | D17 | D19 | D19 vs D17 (short / long) | D19's extra stage |
+  |---|---|---|---|---|---|---|
+  | H01 | 64 | 0.022928 | 0.020843 | **0.019217** | −7.8% / −7.8% | sdr |
+  | H02 | 64 | 0.023260 | 0.022962 | **0.022149** | −3.5% / −3.5% | sdr |
+  | H03 | 64 | 0.015289 | 0.010640 | **0.010231** | −3.8% / −3.8% | sdr |
+  | H04 | 64 | 0.018146 | 0.005712 | 0.005712 | tie / tie | sdr |
+  | H05 | 64 | 2.4e-7 | 6.0e-8 | 3.2e-8 / 1.8e-8 | (f ≈ 0 for all: not meaningful) | sdr |
+  | H06 | 64 | −0.054279 | −0.054279 | −0.054279 | tie / tie | sdr |
+  | H07 | 128 | 0.020897 | 0.020018 | **0.016974 / 0.016962** | −15.2% / −15.3% | sdr |
+  | H08 | 256 | 0.015567 | 0.014849 | **0.013482 / 0.013621** | −9.2% / −8.3% | perturb (short), sdr (long) |
+  | H09 | 512 | 0.009471 | 0.009353 | 0.009116 / 0.009344 | −2.5% / −0.1% | perturb (short), sdr (long) |
+  | H10 | 1024 | 0.007980 | 0.007693 / 0.007654 | 0.007690 / 0.007568 | −0.05% / −1.1% (noise) | none (short), perturb (long) |
+  | H11 | 2048 | 0.005399 / 0.005396 | 0.005384 / 0.005292 | 0.005365 / 0.005274 | −0.4% / −0.3% (noise) | none |
+  | H12 | 64 | 0.002424 | 0.002038 | **0.001550 / 0.001459** | −24.0% / −28.4% | sdr |
+
+  (One value where short and long agree; "short / long" otherwise. D15 and D17 return early at N ≤ 512, so their
+  short and long values coincide.)
+* **Decision rule:** D19 vs D17: R1 pass, R2 pass (worse on 0 of 12 in both runs), R3 pass, R4 pass (H11: the
+  new stage never started in any run) → **adopt**. D19 vs D15: R1–R3 pass → **adopt**.
+* **Reading it (what the numbers do and do not show):**
+  * Without H05 (f ≈ 1e-7 everywhere, so relative changes there are meaningless), D19 is −6.1% / −6.3% against
+    D17 (median −3.5%) and −18% against D15 (median −13%). The rule's headline means (−9.4% / −11.6%) are
+    inflated by H05.
+  * **The gain is where the new stage runs: N ≤ 512.** At N = 1024 and 2048 the stage runs rarely or never, and
+    D19's gaps to D17 (≤ 1.1%) are below the seed spread (1–3e-4), i.e. noise, as R4 intended.
+  * **Where SDR multistart runs, D19 is seed-independent:** its spread over 3 seeds is ~1e-8, against up to 3e-3
+    for D17 and up to 9e-3 for D15. That is the robustness a single graded run needs.
+  * The switch flips where E13 could not test it: at N = 256–512 the short run picks perturb and the long run
+    sdr (more solves fit). Both choices beat D17 there, so the threshold of 100 is not knife-edge.
+  * It holds on mix types E13 never saw (weak wanted at small N, sparse sources, half-density band), and on
+    sources from five other public instances.
+* **What it does not show:**
+  * All held-out instances come from **our own generator** (the same rescaling idea as E13), so an assumption
+    built into the generator would be shared by both experiments. The hidden mixes may also be at N = 2048 or
+    4096, where D19 is D17 and gains nothing.
+  * One machine (the M4). On a slower grader fewer solves fit, so the switch picks perturb more often (at
+    N = 256–512 both beat D17 here).
+  * 3 seeds per instance.
+* **Status:** done. D19 passes its pre-registered rule against both D17 and D15.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -1341,6 +1519,13 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
        not wired into the solver. Left open for later: adopt it from 10 s, or re-test the 6 s threshold on fresh
        points with a tie-aware rule (b).
      * `--data public|synthetic|all` selects the course data, our synthetic data, or both.
+  2c. **E13 (2026-11-20, eytanezer):** regimes. A strong wanted signal makes any N certified-optimal; small N
+     crowded (synthetic mix) is where D15 loses most (13–20%), and SDR multistart fixes it → **D19 proposed**
+     (D17 + SDR multistart when ≥ 100 solves fit; identical to D17 at N ≥ 2048). The spectral-start cap (E9b's
+     untested lever) was tested and **rejected** (+7–30% worse on C). Decide D17 and D19 together.
+  2d. **E14 (2026-11-20, eytanezer):** held-out check of D19 on 12 new synthetic instances, rule fixed before the
+     run: **passes** against D17 and D15 (worse on none; gains at N ≤ 512). Remaining before adopting: the team
+     decision, and the official grader on all 12 public instances with `solver_v02_regime.py`.
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -1422,6 +1607,6 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`) |
-| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17 |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |

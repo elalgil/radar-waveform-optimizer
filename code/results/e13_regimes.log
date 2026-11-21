@@ -1,0 +1,255 @@
+== A_1 N=64 K=16 J=1 (load 0.0 s)
+A_1  short rep0 d15      f=-3.65009791 t=  0.02s  
+A_1  short rep0 d17      f=-3.65009790 t=  0.03s  
+A_1  short rep0 reg      f=-3.65009793 t=  4.45s  starts:13 sdr:7507
+A_1  short rep0 reg_cap  f=-3.65009793 t=  4.45s  starts:13 sdr:7720
+A_1  long  rep0 d15      f=-3.65009791 t=  0.01s  
+A_1  long  rep0 d17      f=-3.65009790 t=  0.03s  
+A_1  long  rep0 reg      f=-3.65009793 t= 17.95s  starts:13 sdr:31925
+A_1  long  rep0 reg_cap  f=-3.65009793 t= 17.95s  starts:13 sdr:32050
+A_1  short rep1 reg_cap  f=-3.65009792 t=  4.45s  starts:13 sdr:7793
+A_1  short rep1 reg      f=-3.65009792 t=  4.45s  starts:13 sdr:7829
+A_1  short rep1 d17      f=-3.65009786 t=  0.03s  
+A_1  short rep1 d15      f=-3.65009791 t=  0.01s  
+A_1  long  rep1 reg_cap  f=-3.65009792 t= 17.95s  starts:13 sdr:31539
+A_1  long  rep1 reg      f=-3.65009792 t= 17.95s  starts:13 sdr:31903
+A_1  long  rep1 d17      f=-3.65009786 t=  0.03s  
+A_1  long  rep1 d15      f=-3.65009791 t=  0.01s  
+== AB N=64 K=128 J=0 (load 0.0 s)
+AB   short rep0 d15      f=+0.01451255 t=  0.01s  
+AB   short rep0 d17      f=+0.01259468 t=  0.15s  
+AB   short rep0 reg      f=+0.01259470 t=  4.47s  starts:13 sdr:347
+AB   short rep0 reg_cap  f=+0.01259469 t=  4.46s  starts:13 sdr:346
+AB   long  rep0 d15      f=+0.01451255 t=  0.01s  
+AB   long  rep0 d17      f=+0.01259468 t=  0.15s  
+AB   long  rep0 reg      f=+0.01259470 t= 17.96s  starts:13 sdr:1698
+AB   long  rep0 reg_cap  f=+0.01259469 t= 17.96s  starts:13 sdr:1702
+AB   short rep1 reg_cap  f=+0.01259470 t=  4.46s  starts:13 sdr:339
+AB   short rep1 reg      f=+0.01259469 t=  4.46s  starts:13 sdr:346
+AB   short rep1 d17      f=+0.01270130 t=  0.16s  
+AB   short rep1 d15      f=+0.01451255 t=  0.01s  
+AB   long  rep1 reg_cap  f=+0.01259469 t= 17.95s  starts:13 sdr:1693
+AB   long  rep1 reg      f=+0.01259469 t= 17.96s  starts:13 sdr:1681
+AB   long  rep1 d17      f=+0.01270130 t=  0.16s  
+AB   long  rep1 d15      f=+0.01451255 t=  0.01s  
+== AB1 N=64 K=128 J=0 (load 0.0 s)
+AB1  short rep0 d15      f=+0.02155353 t=  0.02s  
+AB1  short rep0 d17      f=+0.01729003 t=  0.14s  
+AB1  short rep0 reg      f=+0.01729003 t=  4.46s  starts:13 sdr:417
+AB1  short rep0 reg_cap  f=+0.01729003 t=  4.45s  starts:13 sdr:412
+AB1  long  rep0 d15      f=+0.02155353 t=  0.02s  
+AB1  long  rep0 d17      f=+0.01729003 t=  0.14s  
+AB1  long  rep0 reg      f=+0.01729003 t= 17.96s  starts:13 sdr:1975
+AB1  long  rep0 reg_cap  f=+0.01729003 t= 17.96s  starts:13 sdr:1990
+AB1  short rep1 reg_cap  f=+0.01729003 t=  4.46s  starts:13 sdr:400
+AB1  short rep1 reg      f=+0.01729005 t=  4.45s  starts:13 sdr:398
+AB1  short rep1 d17      f=+0.01895133 t=  0.16s  
+AB1  short rep1 d15      f=+0.02155353 t=  0.02s  
+AB1  long  rep1 reg_cap  f=+0.01729004 t= 17.95s  starts:13 sdr:1934
+AB1  long  rep1 reg      f=+0.01729004 t= 17.95s  starts:13 sdr:1961
+AB1  long  rep1 d17      f=+0.01895133 t=  0.17s  
+AB1  long  rep1 d15      f=+0.02155353 t=  0.02s  
+== AC N=64 K=128 J=1 (load 0.0 s)
+AC   short rep0 d15      f=-3.30736605 t=  0.01s  
+AC   short rep0 d17      f=-3.30736604 t=  0.03s  
+AC   short rep0 reg      f=-3.30736605 t=  4.45s  starts:13 sdr:9015
+AC   short rep0 reg_cap  f=-3.30736605 t=  4.45s  starts:13 sdr:9035
+AC   long  rep0 d15      f=-3.30736605 t=  0.01s  
+AC   long  rep0 d17      f=-3.30736604 t=  0.03s  
+AC   long  rep0 reg      f=-3.30736605 t= 17.95s  starts:13 sdr:36422
+AC   long  rep0 reg_cap  f=-3.30736605 t= 17.95s  starts:13 sdr:35869
+AC   short rep1 reg_cap  f=-3.30736599 t=  4.45s  starts:13 sdr:8392
+AC   short rep1 reg      f=-3.30736599 t=  4.45s  starts:13 sdr:8776
+AC   short rep1 d17      f=-3.30736603 t=  0.03s  
+AC   short rep1 d15      f=-3.30736605 t=  0.01s  
+AC   long  rep1 reg_cap  f=-3.30736599 t= 17.95s  starts:13 sdr:35836
+AC   long  rep1 reg      f=-3.30736599 t= 17.95s  starts:13 sdr:35695
+AC   long  rep1 d17      f=-3.30736603 t=  0.03s  
+AC   long  rep1 d15      f=-3.30736605 t=  0.01s  
+== B_1 N=2048 K=4096 J=0 (load 1.4 s)
+B_1  short rep0 d15      f=+0.01347106 t=  3.63s  
+B_1  short rep0 d17      f=+0.01334816 t=  4.50s  
+B_1  short rep0 reg      f=+0.01293100 t=  4.50s  starts:1
+B_1  short rep0 reg_cap  f=+0.01334554 t=  4.50s  starts:1
+B_1  long  rep0 d15      f=+0.01325509 t=  7.11s  
+B_1  long  rep0 d17      f=+0.01303917 t= 18.00s  
+B_1  long  rep0 reg      f=+0.01262297 t= 18.00s  starts:4
+B_1  long  rep0 reg_cap  f=+0.01334554 t= 18.00s  starts:5
+B_1  short rep1 reg_cap  f=+0.01322192 t=  4.50s  
+B_1  short rep1 reg      f=+0.01319131 t=  4.50s  
+B_1  short rep1 d17      f=+0.01280980 t=  4.49s  
+B_1  short rep1 d15      f=+0.01280996 t=  3.98s  
+B_1  long  rep1 reg_cap  f=+0.01340625 t= 17.95s  starts:5
+B_1  long  rep1 reg      f=+0.01277284 t= 18.00s  starts:3
+B_1  long  rep1 d17      f=+0.01297932 t= 18.00s  
+B_1  long  rep1 d15      f=+0.01322718 t=  7.31s  
+== B_2 N=2048 K=4096 J=0 (load 1.4 s)
+B_2  short rep0 d15      f=+0.01357425 t=  2.95s  
+B_2  short rep0 d17      f=+0.01357582 t=  4.22s  
+B_2  short rep0 reg      f=+0.01343833 t=  4.50s  starts:1
+B_2  short rep0 reg_cap  f=+0.01370747 t=  4.36s  
+B_2  long  rep0 d15      f=+0.01362516 t=  6.99s  
+B_2  long  rep0 d17      f=+0.01307880 t= 18.00s  
+B_2  long  rep0 reg      f=+0.01324692 t= 18.00s  starts:3
+B_2  long  rep0 reg_cap  f=+0.01350081 t= 18.00s  starts:4
+B_2  short rep1 reg_cap  f=+0.01297013 t=  4.50s  
+B_2  short rep1 reg      f=+0.01358072 t=  4.50s  starts:1
+B_2  short rep1 d17      f=+0.01290844 t=  4.50s  
+B_2  short rep1 d15      f=+0.01328395 t=  2.78s  
+B_2  long  rep1 reg_cap  f=+0.01389601 t= 18.00s  starts:7
+B_2  long  rep1 reg      f=+0.01305275 t= 18.00s  starts:3
+B_2  long  rep1 d17      f=+0.01281813 t= 18.00s  
+B_2  long  rep1 d15      f=+0.01307152 t=  6.58s  
+== B_3 N=2048 K=4096 J=0 (load 1.3 s)
+B_3  short rep0 d15      f=+0.01377917 t=  2.17s  
+B_3  short rep0 d17      f=+0.01317781 t=  4.50s  
+B_3  short rep0 reg      f=+0.01342869 t=  4.50s  
+B_3  short rep0 reg_cap  f=+0.01394765 t=  4.50s  starts:1
+B_3  long  rep0 d15      f=+0.01327506 t=  7.11s  
+B_3  long  rep0 d17      f=+0.01313376 t= 18.00s  
+B_3  long  rep0 reg      f=+0.01319648 t= 17.80s  starts:3
+B_3  long  rep0 reg_cap  f=+0.01337618 t= 18.00s  starts:5
+B_3  short rep1 reg_cap  f=+0.01399190 t=  4.50s  starts:1
+B_3  short rep1 reg      f=+0.01367050 t=  4.50s  starts:1
+B_3  short rep1 d17      f=+0.01319964 t=  4.50s  
+B_3  short rep1 d15      f=+0.01326793 t=  2.45s  
+B_3  long  rep1 reg_cap  f=+0.01348386 t= 18.00s  starts:5
+B_3  long  rep1 reg      f=+0.01326880 t= 17.72s  starts:3
+B_3  long  rep1 d17      f=+0.01313161 t= 18.00s  
+B_3  long  rep1 d15      f=+0.01374567 t=  6.64s  
+== C_1 N=2048 K=4096 J=16 (load 1.4 s)
+C_1  short rep0 d15      f=+0.01193266 t=  2.91s  
+C_1  short rep0 d17      f=+0.01193260 t=  4.50s  
+C_1  short rep0 reg      f=+0.01170258 t=  4.50s  starts:1
+C_1  short rep0 reg_cap  f=+0.01356029 t=  4.50s  starts:1
+C_1  long  rep0 d15      f=+0.01296644 t=  6.30s  
+C_1  long  rep0 d17      f=+0.01063981 t= 18.00s  
+C_1  long  rep0 reg      f=+0.01118655 t= 18.00s  starts:4
+C_1  long  rep0 reg_cap  f=+0.01308198 t= 17.84s  starts:6
+C_1  short rep1 reg_cap  f=+0.01386211 t=  4.50s  starts:1
+C_1  short rep1 reg      f=+0.01217651 t=  4.28s  starts:0
+C_1  short rep1 d17      f=+0.01183093 t=  4.50s  
+C_1  short rep1 d15      f=+0.01183113 t=  2.93s  
+C_1  long  rep1 reg_cap  f=+0.01375416 t= 18.00s  starts:7
+C_1  long  rep1 reg      f=+0.01093487 t= 18.00s  starts:6
+C_1  long  rep1 d17      f=+0.01155952 t= 17.81s  
+C_1  long  rep1 d15      f=+0.01202848 t=  6.61s  
+== C_2 N=2048 K=4096 J=16 (load 1.4 s)
+C_2  short rep0 d15      f=+0.01033420 t=  3.99s  
+C_2  short rep0 d17      f=+0.00845671 t=  4.50s  
+C_2  short rep0 reg      f=+0.00880708 t=  4.50s  starts:1
+C_2  short rep0 reg_cap  f=+0.01252428 t=  4.50s  starts:1
+C_2  long  rep0 d15      f=+0.00943169 t=  7.20s  
+C_2  long  rep0 d17      f=+0.00865988 t= 18.00s  
+C_2  long  rep0 reg      f=+0.00856136 t= 18.00s  starts:4
+C_2  long  rep0 reg_cap  f=+0.01099478 t= 17.78s  starts:4
+C_2  short rep1 reg_cap  f=+0.01266321 t=  4.50s  starts:1
+C_2  short rep1 reg      f=+0.00883379 t=  4.50s  starts:1
+C_2  short rep1 d17      f=+0.00824785 t=  4.50s  
+C_2  short rep1 d15      f=+0.00994949 t=  2.56s  
+C_2  long  rep1 reg_cap  f=+0.01124402 t= 18.00s  starts:4
+C_2  long  rep1 reg      f=+0.00885018 t= 18.00s  starts:4
+C_2  long  rep1 d17      f=+0.00866875 t= 18.00s  
+C_2  long  rep1 d15      f=+0.00872865 t=  7.03s  
+== C_3 N=2048 K=4096 J=16 (load 1.4 s)
+C_3  short rep0 d15      f=+0.00916603 t=  2.57s  
+C_3  short rep0 d17      f=+0.00916587 t=  4.50s  
+C_3  short rep0 reg      f=+0.00881233 t=  4.50s  starts:1
+C_3  short rep0 reg_cap  f=+0.01183651 t=  4.50s  starts:1
+C_3  long  rep0 d15      f=+0.00902893 t=  6.58s  
+C_3  long  rep0 d17      f=+0.00902876 t= 18.00s  
+C_3  long  rep0 reg      f=+0.00914184 t= 18.00s  starts:3
+C_3  long  rep0 reg_cap  f=+0.01185942 t= 18.00s  starts:4
+C_3  short rep1 reg_cap  f=+0.00926155 t=  4.50s  starts:1
+C_3  short rep1 reg      f=+0.00876671 t=  4.50s  
+C_3  short rep1 d17      f=+0.00899291 t=  4.50s  
+C_3  short rep1 d15      f=+0.00937984 t=  4.03s  
+C_3  long  rep1 reg_cap  f=+0.01121681 t= 18.00s  starts:4
+C_3  long  rep1 reg      f=+0.00892384 t= 18.00s  starts:3
+C_3  long  rep1 d17      f=+0.00908108 t= 18.00s  
+C_3  long  rep1 d15      f=+0.00874596 t=  6.84s  
+== BA N=2048 K=4096 J=1 (load 1.6 s)
+BA   short rep0 d15      f=-3.43784962 t=  1.60s  
+BA   short rep0 d17      f=-3.43784981 t=  3.40s  
+BA   short rep0 reg      f=-3.43784982 t=  4.36s  starts:13 perturb:7
+BA   short rep0 reg_cap  f=-3.43784982 t=  4.22s  starts:13 perturb:13
+BA   long  rep0 d15      f=-3.43784962 t=  5.45s  
+BA   long  rep0 d17      f=-3.43784980 t=  7.00s  
+BA   long  rep0 reg      f=-3.43784974 t= 17.79s  starts:13 perturb:78
+BA   long  rep0 reg_cap  f=-3.43784985 t= 18.00s  starts:13 sdr:169
+BA   short rep1 reg_cap  f=-3.43784984 t=  4.34s  starts:13 perturb:14
+BA   short rep1 reg      f=-3.43784979 t=  4.25s  starts:13 perturb:8
+BA   short rep1 d17      f=-3.43784984 t=  3.05s  
+BA   short rep1 d15      f=-3.43784960 t=  1.62s  
+BA   long  rep1 reg_cap  f=-3.43784985 t= 17.98s  starts:13 sdr:150
+BA   long  rep1 reg      f=-3.43784969 t= 17.85s  starts:13 perturb:77
+BA   long  rep1 d17      f=-3.43784983 t=  6.69s  
+BA   long  rep1 d15      f=-3.43784960 t=  5.43s  
+== D_1 N=4096 K=8192 J=0 (load 9.4 s)
+D_1  short rep0 d15      f=+0.01239513 t=  4.50s  
+D_1  short rep0 d17      f=+0.01222434 t=  4.50s  
+D_1  short rep0 reg      f=+0.01230879 t=  4.50s  
+D_1  short rep0 reg_cap  f=+0.01229734 t=  4.51s  
+D_1  long  rep0 d15      f=+0.01122358 t= 18.01s  
+D_1  long  rep0 d17      f=+0.01125072 t= 18.00s  
+D_1  long  rep0 reg      f=+0.01145716 t= 18.01s  
+D_1  long  rep0 reg_cap  f=+0.01135115 t= 18.01s  
+D_1  short rep1 reg_cap  f=+0.01225504 t=  4.50s  
+D_1  short rep1 reg      f=+0.01213949 t=  4.51s  
+D_1  short rep1 d17      f=+0.01242281 t=  4.50s  
+D_1  short rep1 d15      f=+0.01265447 t=  4.51s  
+D_1  long  rep1 reg_cap  f=+0.01159199 t= 18.02s  
+D_1  long  rep1 reg      f=+0.01131949 t= 18.02s  
+D_1  long  rep1 d17      f=+0.01142926 t= 18.01s  
+D_1  long  rep1 d15      f=+0.01153780 t= 15.52s  
+== D_2 N=4096 K=8192 J=0 (load 10.1 s)
+D_2  short rep0 d15      f=+0.01242951 t=  4.51s  
+D_2  short rep0 d17      f=+0.01295505 t=  4.51s  
+D_2  short rep0 reg      f=+0.01269103 t=  4.51s  
+D_2  short rep0 reg_cap  f=+0.01251733 t=  4.51s  
+D_2  long  rep0 d15      f=+0.01163777 t= 14.68s  
+D_2  long  rep0 d17      f=+0.01156985 t= 18.01s  
+D_2  long  rep0 reg      f=+0.01203787 t= 18.01s  
+D_2  long  rep0 reg_cap  f=+0.01203998 t= 18.01s  
+D_2  short rep1 reg_cap  f=+0.01249900 t=  4.51s  
+D_2  short rep1 reg      f=+0.01248577 t=  4.50s  
+D_2  short rep1 d17      f=+0.01252870 t=  4.50s  
+D_2  short rep1 d15      f=+0.01252870 t=  4.51s  
+D_2  long  rep1 reg_cap  f=+0.01209191 t= 18.01s  starts:1
+D_2  long  rep1 reg      f=+0.01176852 t= 18.01s  
+D_2  long  rep1 d17      f=+0.01192780 t= 18.01s  
+D_2  long  rep1 d15      f=+0.01196678 t= 16.36s  
+== D_3 N=4096 K=8192 J=0 (load 9.3 s)
+D_3  short rep0 d15      f=+0.01248191 t=  4.51s  
+D_3  short rep0 d17      f=+0.01241670 t=  4.50s  
+D_3  short rep0 reg      f=+0.01272150 t=  4.51s  
+D_3  short rep0 reg_cap  f=+0.01276030 t=  4.51s  
+D_3  long  rep0 d15      f=+0.01163788 t= 17.54s  
+D_3  long  rep0 d17      f=+0.01163656 t= 18.01s  
+D_3  long  rep0 reg      f=+0.01186949 t= 18.01s  
+D_3  long  rep0 reg_cap  f=+0.01218970 t= 18.01s  
+D_3  short rep1 reg_cap  f=+0.01293635 t=  4.50s  
+D_3  short rep1 reg      f=+0.01270264 t=  4.51s  
+D_3  short rep1 d17      f=+0.01262128 t=  4.50s  
+D_3  short rep1 d15      f=+0.01238310 t=  4.51s  
+D_3  long  rep1 reg_cap  f=+0.01191563 t= 18.01s  
+D_3  long  rep1 reg      f=+0.01212782 t= 18.01s  
+D_3  long  rep1 d17      f=+0.01172446 t= 18.01s  
+D_3  long  rep1 d15      f=+0.01177532 t= 15.48s  
+== CD N=4096 K=8192 J=16 (load 10.6 s)
+CD   short rep0 d15      f=-0.00251946 t=  4.51s  
+CD   short rep0 d17      f=-0.00364435 t=  4.52s  
+CD   short rep0 reg      f=-0.00175093 t=  4.51s  
+CD   short rep0 reg_cap  f=-0.00205669 t=  4.51s  
+CD   long  rep0 d15      f=-0.00508740 t= 18.00s  
+CD   long  rep0 d17      f=-0.00509525 t= 18.01s  
+CD   long  rep0 reg      f=-0.00484628 t= 18.02s  
+CD   long  rep0 reg_cap  f=-0.00485835 t= 18.01s  
+CD   short rep1 reg_cap  f=-0.00276020 t=  4.51s  
+CD   short rep1 reg      f=-0.00230400 t=  4.50s  
+CD   short rep1 d17      f=-0.00235336 t=  4.50s  
+CD   short rep1 d15      f=-0.00247943 t=  4.50s  
+CD   long  rep1 reg_cap  f=-0.00482298 t= 18.01s  
+CD   long  rep1 reg      f=-0.00484955 t= 18.00s  
+CD   long  rep1 d17      f=-0.00478980 t= 18.01s  
+CD   long  rep1 d15      f=-0.00480272 t= 18.00s  

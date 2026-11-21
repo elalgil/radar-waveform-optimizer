@@ -1,0 +1,228 @@
+== H01 N=64 K=128 J=0 (build 0.0 s)
+H01 short s0 d15 f=+0.02105485 t=  0.02s  
+H01 short s0 d17 f=+0.02105481 t=  0.14s  
+H01 short s0 d19 f=+0.01921746 t=  4.45s  starts:13 sdr:368
+H01 long  s0 d15 f=+0.02105485 t=  0.02s  
+H01 long  s0 d17 f=+0.02105481 t=  0.14s  
+H01 long  s0 d19 f=+0.01921746 t= 17.95s  starts:13 sdr:1794
+H01 short s1 d17 f=+0.02225604 t=  0.15s  
+H01 short s1 d19 f=+0.01921747 t=  4.45s  starts:13 sdr:367
+H01 short s1 d15 f=+0.02533729 t=  0.02s  
+H01 long  s1 d17 f=+0.02225604 t=  0.15s  
+H01 long  s1 d19 f=+0.01921747 t= 17.96s  starts:13 sdr:1805
+H01 long  s1 d15 f=+0.02533729 t=  0.02s  
+H01 short s2 d19 f=+0.01921746 t=  4.46s  starts:13 sdr:365
+H01 short s2 d15 f=+0.02239059 t=  0.01s  
+H01 short s2 d17 f=+0.01921748 t=  0.15s  
+H01 long  s2 d19 f=+0.01921747 t= 17.96s  starts:13 sdr:1835
+H01 long  s2 d15 f=+0.02239059 t=  0.01s  
+H01 long  s2 d17 f=+0.01921748 t=  0.14s  
+== H02 N=64 K=128 J=0 (build 0.0 s)
+H02 short s0 d15 f=+0.02296186 t=  0.01s  
+H02 short s0 d17 f=+0.02296183 t=  0.14s  
+H02 short s0 d19 f=+0.02214932 t=  4.46s  starts:13 sdr:392
+H02 long  s0 d15 f=+0.02296186 t=  0.01s  
+H02 long  s0 d17 f=+0.02296183 t=  0.14s  
+H02 long  s0 d19 f=+0.02214931 t= 17.95s  starts:13 sdr:1889
+H02 short s1 d17 f=+0.02296183 t=  0.14s  
+H02 short s1 d19 f=+0.02214932 t=  4.46s  starts:13 sdr:387
+H02 short s1 d15 f=+0.02385553 t=  0.02s  
+H02 long  s1 d17 f=+0.02296183 t=  0.13s  
+H02 long  s1 d19 f=+0.02214931 t= 17.95s  starts:13 sdr:1929
+H02 long  s1 d15 f=+0.02385553 t=  0.02s  
+H02 short s2 d19 f=+0.02214932 t=  4.46s  starts:13 sdr:393
+H02 short s2 d15 f=+0.02296186 t=  0.01s  
+H02 short s2 d17 f=+0.02296183 t=  0.13s  
+H02 long  s2 d19 f=+0.02214931 t= 17.96s  starts:13 sdr:1905
+H02 long  s2 d15 f=+0.02296186 t=  0.01s  
+H02 long  s2 d17 f=+0.02296183 t=  0.13s  
+== H03 N=64 K=128 J=0 (build 0.0 s)
+H03 short s0 d15 f=+0.01528912 t=  0.02s  
+H03 short s0 d17 f=+0.01145804 t=  0.16s  
+H03 short s0 d19 f=+0.01023073 t=  4.45s  starts:13 sdr:317
+H03 long  s0 d15 f=+0.01528912 t=  0.02s  
+H03 long  s0 d17 f=+0.01145804 t=  0.16s  
+H03 long  s0 d19 f=+0.01023073 t= 17.96s  starts:13 sdr:1524
+H03 short s1 d17 f=+0.01023071 t=  0.15s  
+H03 short s1 d19 f=+0.01023073 t=  4.46s  starts:13 sdr:318
+H03 short s1 d15 f=+0.01528912 t=  0.02s  
+H03 long  s1 d17 f=+0.01023071 t=  0.15s  
+H03 long  s1 d19 f=+0.01023072 t= 17.96s  starts:13 sdr:1546
+H03 long  s1 d15 f=+0.01528912 t=  0.02s  
+H03 short s2 d19 f=+0.01023072 t=  4.46s  starts:13 sdr:319
+H03 short s2 d15 f=+0.01528912 t=  0.02s  
+H03 short s2 d17 f=+0.01023071 t=  0.17s  
+H03 long  s2 d19 f=+0.01023072 t= 17.97s  starts:13 sdr:1570
+H03 long  s2 d15 f=+0.01528912 t=  0.02s  
+H03 long  s2 d17 f=+0.01023071 t=  0.17s  
+== H04 N=64 K=128 J=16 (build 0.0 s)
+H04 short s0 d15 f=+0.02393733 t=  0.02s  
+H04 short s0 d17 f=+0.00571217 t=  0.14s  
+H04 short s0 d19 f=+0.00571218 t=  4.46s  starts:13 sdr:397
+H04 long  s0 d15 f=+0.02393733 t=  0.02s  
+H04 long  s0 d17 f=+0.00571217 t=  0.15s  
+H04 long  s0 d19 f=+0.00571217 t= 17.95s  starts:13 sdr:1954
+H04 short s1 d17 f=+0.00571217 t=  0.14s  
+H04 short s1 d19 f=+0.00571218 t=  4.45s  starts:13 sdr:395
+H04 short s1 d15 f=+0.01573844 t=  0.02s  
+H04 long  s1 d17 f=+0.00571217 t=  0.14s  
+H04 long  s1 d19 f=+0.00571219 t= 17.95s  starts:13 sdr:1918
+H04 long  s1 d15 f=+0.01573844 t=  0.02s  
+H04 short s2 d19 f=+0.00571218 t=  4.45s  starts:13 sdr:391
+H04 short s2 d15 f=+0.01476104 t=  0.02s  
+H04 short s2 d17 f=+0.00571217 t=  0.14s  
+H04 long  s2 d19 f=+0.00571218 t= 17.96s  starts:13 sdr:1918
+H04 long  s2 d15 f=+0.01476104 t=  0.02s  
+H04 long  s2 d17 f=+0.00571217 t=  0.14s  
+== H05 N=64 K=16 J=0 (build 0.0 s)
+H05 short s0 d15 f=+0.00000056 t=  0.01s  
+H05 short s0 d17 f=+0.00000007 t=  0.10s  
+H05 short s0 d19 f=+0.00000001 t=  4.45s  starts:13 sdr:596
+H05 long  s0 d15 f=+0.00000056 t=  0.01s  
+H05 long  s0 d17 f=+0.00000007 t=  0.10s  
+H05 long  s0 d19 f=+0.00000001 t= 17.95s  starts:13 sdr:2549
+H05 short s1 d17 f=+0.00000004 t=  0.10s  
+H05 short s1 d19 f=+0.00000004 t=  4.45s  starts:13 sdr:591
+H05 short s1 d15 f=+0.00000012 t=  0.02s  
+H05 long  s1 d17 f=+0.00000004 t=  0.10s  
+H05 long  s1 d19 f=+0.00000002 t= 17.95s  starts:13 sdr:2597
+H05 long  s1 d15 f=+0.00000012 t=  0.02s  
+H05 short s2 d19 f=+0.00000004 t=  4.45s  starts:13 sdr:594
+H05 short s2 d15 f=+0.00000003 t=  0.01s  
+H05 short s2 d17 f=+0.00000007 t=  0.10s  
+H05 long  s2 d19 f=+0.00000002 t= 17.95s  starts:13 sdr:2582
+H05 long  s2 d15 f=+0.00000003 t=  0.01s  
+H05 long  s2 d17 f=+0.00000007 t=  0.10s  
+== H06 N=64 K=16 J=16 (build 0.0 s)
+H06 short s0 d15 f=-0.05427887 t=  0.02s  
+H06 short s0 d17 f=-0.05427917 t=  0.31s  
+H06 short s0 d19 f=-0.05427917 t=  4.45s  starts:13 sdr:206
+H06 long  s0 d15 f=-0.05427887 t=  0.02s  
+H06 long  s0 d17 f=-0.05427917 t=  0.31s  
+H06 long  s0 d19 f=-0.05427917 t= 17.95s  starts:13 sdr:1035
+H06 short s1 d17 f=-0.05427917 t=  0.29s  
+H06 short s1 d19 f=-0.05427917 t=  4.46s  starts:13 sdr:209
+H06 short s1 d15 f=-0.05427874 t=  0.02s  
+H06 long  s1 d17 f=-0.05427917 t=  0.29s  
+H06 long  s1 d19 f=-0.05427917 t= 17.96s  starts:13 sdr:1039
+H06 long  s1 d15 f=-0.05427874 t=  0.02s  
+H06 short s2 d19 f=-0.05427914 t=  4.46s  starts:13 sdr:205
+H06 short s2 d15 f=-0.05427891 t=  0.02s  
+H06 short s2 d17 f=-0.05427917 t=  0.29s  
+H06 long  s2 d19 f=-0.05427917 t= 17.95s  starts:13 sdr:1024
+H06 long  s2 d15 f=-0.05427891 t=  0.02s  
+H06 long  s2 d17 f=-0.05427917 t=  0.30s  
+== H07 N=128 K=256 J=0 (build 0.0 s)
+H07 short s0 d15 f=+0.01948831 t=  0.04s  
+H07 short s0 d17 f=+0.01948829 t=  0.29s  
+H07 short s0 d19 f=+0.01697354 t=  4.46s  starts:13 sdr:210
+H07 long  s0 d15 f=+0.01948831 t=  0.03s  
+H07 long  s0 d17 f=+0.01948829 t=  0.28s  
+H07 long  s0 d19 f=+0.01696220 t= 17.95s  starts:13 sdr:1037
+H07 short s1 d17 f=+0.01991131 t=  0.25s  
+H07 short s1 d19 f=+0.01697354 t=  4.46s  starts:13 sdr:206
+H07 short s1 d15 f=+0.01991136 t=  0.03s  
+H07 long  s1 d17 f=+0.01991131 t=  0.25s  
+H07 long  s1 d19 f=+0.01696220 t= 17.96s  starts:13 sdr:1052
+H07 long  s1 d15 f=+0.01991136 t=  0.03s  
+H07 short s2 d19 f=+0.01697354 t=  4.45s  starts:13 sdr:212
+H07 short s2 d15 f=+0.02329048 t=  0.02s  
+H07 short s2 d17 f=+0.02065478 t=  0.26s  
+H07 long  s2 d19 f=+0.01696220 t= 17.96s  starts:13 sdr:1060
+H07 long  s2 d15 f=+0.02329048 t=  0.02s  
+H07 long  s2 d17 f=+0.02065478 t=  0.27s  
+== H08 N=256 K=512 J=0 (build 0.0 s)
+H08 short s0 d15 f=+0.01598401 t=  0.04s  
+H08 short s0 d17 f=+0.01526363 t=  0.57s  
+H08 short s0 d19 f=+0.01380031 t=  4.21s  starts:13 perturb:132
+H08 long  s0 d15 f=+0.01598401 t=  0.04s  
+H08 long  s0 d17 f=+0.01526363 t=  0.58s  
+H08 long  s0 d19 f=+0.01367276 t= 17.98s  starts:13 sdr:438
+H08 short s1 d17 f=+0.01471388 t=  0.57s  
+H08 short s1 d19 f=+0.01379090 t=  4.21s  starts:13 perturb:126
+H08 short s1 d15 f=+0.01471395 t=  0.04s  
+H08 long  s1 d17 f=+0.01471388 t=  0.58s  
+H08 long  s1 d19 f=+0.01357184 t= 17.97s  starts:13 sdr:443
+H08 long  s1 d15 f=+0.01471395 t=  0.04s  
+H08 short s2 d19 f=+0.01285425 t=  4.22s  starts:13 perturb:131
+H08 short s2 d15 f=+0.01600421 t=  0.04s  
+H08 short s2 d17 f=+0.01457022 t=  0.58s  
+H08 long  s2 d19 f=+0.01361700 t= 18.00s  starts:13 sdr:438
+H08 long  s2 d15 f=+0.01600421 t=  0.04s  
+H08 long  s2 d17 f=+0.01457022 t=  0.58s  
+== H09 N=512 K=1024 J=0 (build 0.1 s)
+H09 short s0 d15 f=+0.01003286 t=  0.10s  
+H09 short s0 d17 f=+0.00967780 t=  1.75s  
+H09 short s0 d19 f=+0.00877715 t=  4.24s  starts:13 perturb:33
+H09 long  s0 d15 f=+0.01003286 t=  0.10s  
+H09 long  s0 d17 f=+0.00967780 t=  1.76s  
+H09 long  s0 d19 f=+0.00895750 t= 18.00s  starts:13 sdr:130
+H09 short s1 d17 f=+0.00915207 t=  1.86s  
+H09 short s1 d19 f=+0.00932911 t=  4.24s  starts:13 perturb:30
+H09 short s1 d15 f=+0.00915214 t=  0.15s  
+H09 long  s1 d17 f=+0.00915207 t=  1.90s  
+H09 long  s1 d19 f=+0.00962867 t= 17.95s  starts:13 sdr:128
+H09 long  s1 d15 f=+0.00915214 t=  0.15s  
+H09 short s2 d19 f=+0.00924073 t=  4.22s  starts:13 perturb:27
+H09 short s2 d15 f=+0.00922904 t=  0.09s  
+H09 short s2 d17 f=+0.00922836 t=  1.77s  
+H09 long  s2 d19 f=+0.00944645 t= 17.98s  starts:13 sdr:125
+H09 long  s2 d15 f=+0.00922904 t=  0.08s  
+H09 long  s2 d17 f=+0.00922836 t=  1.76s  
+== H10 N=1024 K=2048 J=0 (build 0.3 s)
+H10 short s0 d15 f=+0.00797962 t=  0.41s  
+H10 short s0 d17 f=+0.00768839 t=  4.50s  
+H10 short s0 d19 f=+0.00778677 t=  4.50s  starts:8
+H10 long  s0 d15 f=+0.00797962 t=  0.40s  
+H10 long  s0 d17 f=+0.00768839 t=  7.50s  
+H10 long  s0 d19 f=+0.00768264 t= 17.89s  starts:13 perturb:18
+H10 short s1 d17 f=+0.00774186 t=  4.37s  
+H10 short s1 d19 f=+0.00753060 t=  4.50s  starts:7
+H10 short s1 d15 f=+0.00797962 t=  0.40s  
+H10 long  s1 d17 f=+0.00762474 t=  7.77s  
+H10 long  s1 d19 f=+0.00741901 t= 17.95s  starts:13 perturb:23
+H10 long  s1 d15 f=+0.00797962 t=  0.40s  
+H10 short s2 d19 f=+0.00775196 t=  4.37s  starts:7
+H10 short s2 d15 f=+0.00797962 t=  0.41s  
+H10 short s2 d17 f=+0.00764987 t=  4.41s  
+H10 long  s2 d19 f=+0.00760315 t= 17.75s  starts:13 perturb:21
+H10 long  s2 d15 f=+0.00797962 t=  0.39s  
+H10 long  s2 d17 f=+0.00764987 t=  7.78s  
+== H11 N=2048 K=4096 J=0 (build 1.4 s)
+H11 short s0 d15 f=+0.00544314 t=  3.82s  
+H11 short s0 d17 f=+0.00544230 t=  4.50s  
+H11 short s0 d19 f=+0.00534047 t=  4.50s  
+H11 long  s0 d15 f=+0.00529548 t=  7.60s  
+H11 long  s0 d17 f=+0.00516960 t= 18.00s  
+H11 long  s0 d19 f=+0.00513675 t= 18.00s  starts:2
+H11 short s1 d17 f=+0.00530388 t=  4.50s  
+H11 short s1 d19 f=+0.00523692 t=  4.50s  
+H11 short s1 d15 f=+0.00534055 t=  3.10s  
+H11 long  s1 d17 f=+0.00531844 t= 18.00s  
+H11 long  s1 d19 f=+0.00525058 t= 18.00s  starts:2
+H11 long  s1 d15 f=+0.00532446 t=  6.70s  
+H11 short s2 d19 f=+0.00551673 t=  4.50s  
+H11 short s2 d15 f=+0.00541338 t=  3.59s  
+H11 short s2 d17 f=+0.00540704 t=  4.50s  
+H11 long  s2 d19 f=+0.00543511 t= 18.00s  starts:2
+H11 long  s2 d15 f=+0.00556741 t=  6.82s  
+H11 long  s2 d17 f=+0.00538806 t= 18.01s  
+== H12 N=64 K=64 J=0 (build 0.0 s)
+H12 short s0 d15 f=+0.00195585 t=  0.05s  
+H12 short s0 d17 f=+0.00192711 t=  0.43s  
+H12 short s0 d19 f=+0.00154174 t=  4.48s  starts:13 sdr:114
+H12 long  s0 d15 f=+0.00195585 t=  0.03s  
+H12 long  s0 d17 f=+0.00192711 t=  0.42s  
+H12 long  s0 d19 f=+0.00141767 t= 17.98s  starts:13 sdr:574
+H12 short s1 d17 f=+0.00207424 t=  0.40s  
+H12 short s1 d19 f=+0.00141767 t=  4.49s  starts:13 sdr:111
+H12 short s1 d15 f=+0.00207453 t=  0.02s  
+H12 long  s1 d17 f=+0.00207424 t=  0.42s  
+H12 long  s1 d19 f=+0.00141767 t= 17.96s  starts:13 sdr:579
+H12 long  s1 d15 f=+0.00207453 t=  0.02s  
+H12 short s2 d19 f=+0.00168948 t=  4.47s  starts:13 sdr:108
+H12 short s2 d15 f=+0.00324014 t=  0.02s  
+H12 short s2 d17 f=+0.00211379 t=  0.38s  
+H12 long  s2 d19 f=+0.00154174 t= 17.98s  starts:13 sdr:605
+H12 long  s2 d15 f=+0.00324014 t=  0.02s  
+H12 long  s2 d17 f=+0.00211379 t=  0.39s  
