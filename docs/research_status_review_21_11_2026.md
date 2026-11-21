@@ -2,6 +2,22 @@
 
 **Project:** Optimization 67731 Mid-Semester Project — Topic 2: Radar Waveform Design (`radar`)
 
+> **Corrections (2026-11-21, elalgil, checked against `work_process.md`).** This review was written from the log up to
+> E12 / D18 and does not include E13, E14 or D19. Read the points below with these corrections:
+> 1. **Direction 1 (LOBPCG plateau cap) was already tested and rejected in E13.** Capping the spectral start at 200
+>    block products lost on 8–9 of 15 instances, by 7–30% on C. `f_start` had plateaued, but a longer LOBPCG still
+>    gives a better subspace, and L-BFGS from it ends in better basins. So `f_start` is not a valid stopping signal.
+>    Only a variant that stops on subspace convergence (Ritz residuals) is untested, and it is ranked last in Track A.
+> 2. **§2, long run:** the team decided on 2026-11-20 to keep D17, without the `relax_rand` gate (E12: ≥ 10 s idle
+>    occurred at only 4 of 51 points). §2 recommends adding that gate, but it is not part of the current solver.
+> 3. **§2 / Track A base:** the base is **D19** (D17 plus SDR multistart when ≥ 100 solves fit; E13, E14), not D17
+>    alone. It lives in `code/model_v0_1_1`, a copy of `model_v0_2` (D20), because D19 needs v0.2's `after.py`.
+> 4. **O7 in v0.1:** v0.1's pipeline has no "improve, then retry" logic, so O7 there is at most a ~2e-6 relative
+>    misranking, below the grader's 1e-4 tie. The fix is ported (D20), but it does not move scores.
+> 5. **Direction 2, "priority target D 5 s":** D is limited by how many iterations fit. Batching B trajectories
+>    divides the iterations each one gets by about B/2.7 (S0), so batching should help B/C long and small N more
+>    than D short. Track A3 starts with a go/no-go micro-benchmark for that reason.
+
 **Scope:** Review of progress through `E12` / `D18`, best-so-far solver configurations ($5\text{ s}$ & $20\text{ s}$), theoretical analysis of MM and simplex mirror descent (Lecture 6 / Recitation 6), and the roadmap for `model v0.1.1`, `model v0.2.1`, `NOTES.md`, and the interview slides.
 
 ## 1. Review of Work Process

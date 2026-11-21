@@ -360,7 +360,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 * **Why not yet applied:** a default change is a team decision (AGENTS.md). Before applying: run the official
   grader on all 12 instances (type A must stay at its optimum), and preferably repeat E10's long run on the
   Windows laptop, which has less idle time.
-* **Status:** proposed. *Update 2026-11-20 (elalgil): E11, on the Windows laptop, is consistent with D17, but it does
+* **Status:** adopted as part of D19 (2026-11-21, see D19/D20). *Update 2026-11-20 (elalgil): E11, on the Windows laptop, is consistent with D17, but it does
   not settle it.*
   * *No escape method beat "starts".*
   * *Its higher mean (+3.0% vs +1.4% for "perturb", long run) comes almost entirely from the 3 C instances. On B
@@ -413,41 +413,69 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   and −18% against D15 without the degenerate H05; seed-independent where SDR multistart runs. Gains are at
   N ≤ 512; at N ≥ 1024 D19 is D17 up to noise. Since D19 contains D17, adopting D19 also adopts D17's stages.
 * **Status:** proposed (team decision; the evidence is E10, E13 and E14).
+  **Update 2026-11-21 (elalgil, team decision): adopted** as the base and default of model v0.1.1 (D20,
+  `code/model_v0_1_1/solver_v011.py`). It supersedes D15 as the production default and includes D17's stages. The
+  official grader check on all 12 public instances is `code/results/v011_grader_check.log` (see D20).
+
+### D20. Model v0.1.1: the production line, a copy of v0.2 with D19 as the default (2026-11-21, elalgil)
+* **Decision:**
+  * `code/model_v0_1_1` is an exact copy of `code/model_v0_2` at commit a075300. Only the names are changed
+    (`model_v0_2` → `model_v0_1_1`, `v02_*` → `v011_*`).
+  * The default is D19 (`regime.run_regime(start_cap=None)`), with grading wrapper `solver_v011.py`.
+  * Track A of `docs/research_status_review_21_11_2026.md` (§5) builds on v0.1.1. Track B (rank-2 research, v0.2.1)
+    stays in `model_v0_2`. `model_v0_1` and `model_v0_2` are not edited for Track A.
+* **Why a copy of v0.2, and not of v0.1 as the review suggests:**
+  * D19 needs v0.2's after-convergence strategies (`after.py`), which v0.1 does not have.
+  * E13 and E14 measured D19 on exactly this code, so shipping the same code keeps that evidence valid.
+  * The research strategies (rank-2, relax-and-round) come along in `after.py` and `escape.py`, but the default
+    never calls them.
+* **Only logic change against v0.2 (O7, as asked by the review):**
+  * `regime.sdr_multistart` now accepts a polished rounding on its exact objective, not on L-BFGS's last value.
+  * That value may be complex64 when a run ends out of time before its complex128 continuation.
+  * The same fix was applied to `after._Tracker` in E11b. Its effect is ≤ 2e-6 relative, far below the grader's
+    1e-4 tie, and it costs one complex128 matvec per solve, only where solves are cheap (small N).
+  * The other O7 fix, the complex128 re-evaluation of the incumbent in `local_lbfgs`, was already in v0.2.
+* **Rule for changes:** a Track A upgrade becomes the v0.1.1 default only after it passes a decision rule fixed
+  before its experiment, on public and synthetic held-out instances (the `--data` split of E12).
+* **Check:** official grader, all 12 public instances, both runs (`code/results/v011_grader_check.log`).
+* **Status:** active.
 
 ---
 
 ## 3. Experiment log
 
-| id | question | status | files |
-|---|---|---|---|
-| S0 | Instance statistics: spectrum, matvec and eigensolver costs | done | `code/experiments/instance_stats.py`, `code/results/instance_stats.{json,log}`, NOTES.md |
-| B0 | Baseline values and convergence (bench + official grader) | done | `code/results/bench.json`, `bench_baselines.log`, `baseline_values_grader.json`, `objective_vs_time_*.png` |
-| R1 | Pre-test: which start helps the baselines? | done | `docs/BASELINE_REVIEW.md` §8 |
-| E1 | Quality and cost of each start | done | `code/results/stage1_e1.{json,log}` |
-| E2 | End to end: {x0, spectral, sdr} × {gd, power}, both runs | done (D rows noisy, see O4) | `code/results/bench_stage1.{json,log}` |
-| E3 | Sensitivity: init_frac, eigensolver, SDR rank | done | `code/results/stage1_e3.{json,log}` |
-| E4 | Type A: local minima vs the SDP value | done | `code/results/stage1_e4.{json,log}` |
-| E2b | Clean re-run of the disturbed D rows: gd vs spec_gd (resolves O4) | done | `code/results/bench_stage1_D_idle.{json,log}`, `bench_stage1_D2_rerun.{json,log}`, NOTES.md |
-| E5 | O1 check: time-checked LOBPCG stays within budget? | done | `code/experiments/o1_lobpcg_timing.py`, `code/results/o1_lobpcg_timing.{json,log}`, `o1_grader_check.log` |
-| V1 | Is `core.grad_theta` correct? (finite differences) | done | `code/experiments/check_gradient.py`, NOTES.md (Checks) |
-| V2 | Power v2: is the loose λ ≥ λ_max, and is f monotone? | done | `code/experiments/check_power_monotone.py`, NOTES.md (Checks) |
-| B1 | Baselines v2 (complex64 + fair power), all 12 × 2 runs | done | `code/results/bench.json`, `bench_baselines.log`, `values.json`, `objective_vs_time_*.png`; v1 archived as `*_v1_complex128.*` |
-| G1 | Official grader on baselines v2, all 12 × 2 runs, plain and `--compare` | done | `code/results/official_{gd,power}{,_compare}.log` |
-| E6 | Re-tune init_frac after the O1 fix (v1 complex128 GD) | done | `code/experiments/e6_init_frac.py`, `code/results/e6_init_frac.{json,log}` |
-| E6b | init_frac on the v2 (complex64) GD, with gd from x0 back to back (part of O5) | done, C/D disturbed | `code/results/e6b_init_frac_v2.{json,log}` |
-| V3 | Model v0.1 correctness: CD/MM monotone, D − A ⪰ 0, time limits, starts | done | `code/experiments/check_v01.py`, `code/results/check_v01.{json,log}` |
-| E7 | Model v0.1 benchmark: gd, spec_gd and 5 v01 configurations, B_1/C_1/D_1, both runs, 2 repeats | done | `code/results/bench_v01_rep{1,2}.{json,log}`, NOTES.md |
-| E8 | Should the 5 s and 20 s runs use different (start × main algorithm × start budget)? 16 combinations, B_1/C_1/D_1, 2 repeats | done | `code/experiments/e8_run_length.py` (run / report / selftest), `code/results/e8_run_length.{json,log}`, `e8_run_length_report.md` |
-| E9 | O6 diagnosis: why L-BFGS stops early on N = 2048, and does complex128 continue? B_1/C_1, 2 seeds | done | `code/experiments/o6_diagnose.py`, `code/results/o6_diagnose.{json,log}` |
-| E9b | Independent check of E9, plus the θ-Hessian at the stall point and an 8 s CD complex128 continuation; B_1/C_1, 2 seeds | done | `code/experiments/o6_hessian_check.py`, `code/results/o6_hessian_check.{json,log}`, `docs/O6_LBFGS_STALL_DIAGNOSIS.md` |
-| E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
-| V4 | Is the stuck point a true trap, and where are the escape directions? λ_min(S), S = A − Diag(y), at a converged L-BFGS point; B_1/C_1/D_1 | done | `code/experiments/probe_escape_certificate.py`, `code/results/probe_escape_certificate.log`, `docs/local_minima_research.md` §3 |
-| E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | done (negative: no escape beats multi-start) | `code/experiments/e11_escape.py` (freeze / duel / report / selftest), `code/model_v0_2/{escape,after}.py`, `code/results/e11_{freeze,duel}.log`, `e11_escape.json`, `e11_escape_report.md`, `docs/local_minima_research.md` §5 |
-| E11b | Why did the rank-2 escape gain 0.00%? Theory checks K1–K5 on 24 stuck points; rank-2 solver, rounding and relaxation checks K6–K8 on 6 | done (implementation: unconverged rank-2 descent + selection rule; theory holds; relaxation very loose) | `code/experiments/e11b_rank2_diagnosis.py`, `code/results/e11b_rank2_diagnosis.{json,log}` |
-| E12 | Relax-and-round (rank-r L-BFGS → rounding → L-BFGS) vs "starts" at equal time: budgets 3/6/10 s, from the lift vs random, public + 8 held-out synthetic instances, rule fixed in advance | done (rule: relax_rand from R* = 10 s; but ≥ 10 s idle occurred at only 4/51 points, so see caveats) | `code/experiments/{e12_relax,make_heldout}.py`, `code/results/e12_{pilot,freeze,duel,report}.log`, `e12_pilot.json`, `e12_relax.json`, `e12_report{,_public,_synthetic}.md`, `heldout_params.json`, `docs/local_minima_research.md` §6 |
-| E13 | Regimes: which measurable features separate A/B/C/D, and does sizing the stages from them help? d15 / d17 / regime / regime + start cap on 10 public + 5 synthetic mixed instances, both runs, 2 repeats | done | `code/experiments/e13_regimes.py`, `code/experiments/mixed_instances.py`, `code/model_v0_2/regime.py`, `code/results/e13_regimes.{json,log}`, `e13_regimes_report.md`, `e13_regime_grader_check.log` |
-| E14 | Held-out check of D19 vs D17 / D15 on 12 new synthetic instances (N = 64–2048), rule fixed before the run | done (passes) | `code/experiments/e14_heldout.py`, `code/experiments/mixed_instances.py` (HELDOUT), `code/results/e14_heldout.{json,log}`, `e14_heldout_report.md` |
-| E15 | Window LNS: can re-solving a window of the pulse (rest fixed) escape x*? Window-certificate scan on 9 B/C/D + duel vs starts at R = 6 s | done (negative: x* is the certified optimum of every window up to m = N/4; 0 windows accepted anywhere) | `code/model_v0_2/lns.py`, `code/experiments/e15_window_lns.py`, `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md` |
+Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments committed by elalgil ran on `WIN-I5-120U`, those committed by eytanezer on `M4` (by the author of the commit that first added the results). From now on every entry states its machine itself (AGENTS.md §3).
+
+| id | question | status | machine | files |
+|---|---|---|---|---|
+| S0 | Instance statistics: spectrum, matvec and eigensolver costs | done | M4 | `code/experiments/instance_stats.py`, `code/results/instance_stats.{json,log}`, NOTES.md |
+| B0 | Baseline values and convergence (bench + official grader) | done | M4 (bench); WIN-I5-120U (`baseline_values_grader.json`) | `code/results/bench.json`, `bench_baselines.log`, `baseline_values_grader.json`, `objective_vs_time_*.png` |
+| R1 | Pre-test: which start helps the baselines? | done | WIN-I5-120U | `docs/BASELINE_REVIEW.md` §8 |
+| E1 | Quality and cost of each start | done | WIN-I5-120U | `code/results/stage1_e1.{json,log}` |
+| E2 | End to end: {x0, spectral, sdr} × {gd, power}, both runs | done (D rows noisy, see O4) | WIN-I5-120U | `code/results/bench_stage1.{json,log}` |
+| E3 | Sensitivity: init_frac, eigensolver, SDR rank | done | WIN-I5-120U | `code/results/stage1_e3.{json,log}` |
+| E4 | Type A: local minima vs the SDP value | done | WIN-I5-120U | `code/results/stage1_e4.{json,log}` |
+| E2b | Clean re-run of the disturbed D rows: gd vs spec_gd (resolves O4) | done | WIN-I5-120U | `code/results/bench_stage1_D_idle.{json,log}`, `bench_stage1_D2_rerun.{json,log}`, NOTES.md |
+| E5 | O1 check: time-checked LOBPCG stays within budget? | done | WIN-I5-120U | `code/experiments/o1_lobpcg_timing.py`, `code/results/o1_lobpcg_timing.{json,log}`, `o1_grader_check.log` |
+| V1 | Is `core.grad_theta` correct? (finite differences) | done | M4 | `code/experiments/check_gradient.py`, NOTES.md (Checks) |
+| V2 | Power v2: is the loose λ ≥ λ_max, and is f monotone? | done | M4 | `code/experiments/check_power_monotone.py`, NOTES.md (Checks) |
+| B1 | Baselines v2 (complex64 + fair power), all 12 × 2 runs | done | M4 | `code/results/bench.json`, `bench_baselines.log`, `values.json`, `objective_vs_time_*.png`; v1 archived as `*_v1_complex128.*` |
+| G1 | Official grader on baselines v2, all 12 × 2 runs, plain and `--compare` | done | M4 | `code/results/official_{gd,power}{,_compare}.log` |
+| E6 | Re-tune init_frac after the O1 fix (v1 complex128 GD) | done | WIN-I5-120U | `code/experiments/e6_init_frac.py`, `code/results/e6_init_frac.{json,log}` |
+| E6b | init_frac on the v2 (complex64) GD, with gd from x0 back to back (part of O5) | done, C/D disturbed | WIN-I5-120U | `code/results/e6b_init_frac_v2.{json,log}` |
+| V3 | Model v0.1 correctness: CD/MM monotone, D − A ⪰ 0, time limits, starts | done | WIN-I5-120U | `code/experiments/check_v01.py`, `code/results/check_v01.{json,log}` |
+| E7 | Model v0.1 benchmark: gd, spec_gd and 5 v01 configurations, B_1/C_1/D_1, both runs, 2 repeats | done | WIN-I5-120U | `code/results/bench_v01_rep{1,2}.{json,log}`, NOTES.md |
+| E8 | Should the 5 s and 20 s runs use different (start × main algorithm × start budget)? 16 combinations, B_1/C_1/D_1, 2 repeats | done | WIN-I5-120U | `code/experiments/e8_run_length.py` (run / report / selftest), `code/results/e8_run_length.{json,log}`, `e8_run_length_report.md` |
+| E9 | O6 diagnosis: why L-BFGS stops early on N = 2048, and does complex128 continue? B_1/C_1, 2 seeds | done | M4 | `code/experiments/o6_diagnose.py`, `code/results/o6_diagnose.{json,log}` |
+| E9b | Independent check of E9, plus the θ-Hessian at the stall point and an 8 s CD complex128 continuation; B_1/C_1, 2 seeds | done | M4 | `code/experiments/o6_hessian_check.py`, `code/results/o6_hessian_check.{json,log}`, `docs/O6_LBFGS_STALL_DIAGNOSIS.md` |
+| E10 | Leftover time (O6 fix): default vs + complex128 continuation, + exploration from other starts, + perturbation; 9 B/C/D, both runs, 3 repeats | done | M4 | `code/experiments/e10_leftover_time.py`, `code/results/e10_leftover_time.{json,log}`, `e10_leftover_time_report.md`, `e10_sigma_pilot.log` |
+| V4 | Is the stuck point a true trap, and where are the escape directions? λ_min(S), S = A − Diag(y), at a converged L-BFGS point; B_1/C_1/D_1 | done | WIN-I5-120U | `code/experiments/probe_escape_certificate.py`, `code/results/probe_escape_certificate.log`, `docs/local_minima_research.md` §3 |
+| E11 | Escape the local minimum without restarting: rank-2 lift escape, certificate-guided kick, vs multi-start / random kick, paired from frozen stuck points | done (negative: no escape beats multi-start) | WIN-I5-120U | `code/experiments/e11_escape.py` (freeze / duel / report / selftest), `code/model_v0_2/{escape,after}.py`, `code/results/e11_{freeze,duel}.log`, `e11_escape.json`, `e11_escape_report.md`, `docs/local_minima_research.md` §5 |
+| E11b | Why did the rank-2 escape gain 0.00%? Theory checks K1–K5 on 24 stuck points; rank-2 solver, rounding and relaxation checks K6–K8 on 6 | done (implementation: unconverged rank-2 descent + selection rule; theory holds; relaxation very loose) | WIN-I5-120U | `code/experiments/e11b_rank2_diagnosis.py`, `code/results/e11b_rank2_diagnosis.{json,log}` |
+| E12 | Relax-and-round (rank-r L-BFGS → rounding → L-BFGS) vs "starts" at equal time: budgets 3/6/10 s, from the lift vs random, public + 8 held-out synthetic instances, rule fixed in advance | done (rule: relax_rand from R* = 10 s; but ≥ 10 s idle occurred at only 4/51 points, so see caveats) | WIN-I5-120U | `code/experiments/{e12_relax,make_heldout}.py`, `code/results/e12_{pilot,freeze,duel,report}.log`, `e12_pilot.json`, `e12_relax.json`, `e12_report{,_public,_synthetic}.md`, `heldout_params.json`, `docs/local_minima_research.md` §6 |
+| E13 | Regimes: which measurable features separate A/B/C/D, and does sizing the stages from them help? d15 / d17 / regime / regime + start cap on 10 public + 5 synthetic mixed instances, both runs, 2 repeats | done | M4 | `code/experiments/e13_regimes.py`, `code/experiments/mixed_instances.py`, `code/model_v0_2/regime.py`, `code/results/e13_regimes.{json,log}`, `e13_regimes_report.md`, `e13_regime_grader_check.log` |
+| E14 | Held-out check of D19 vs D17 / D15 on 12 new synthetic instances (N = 64–2048), rule fixed before the run | done (passes) | M4 | `code/experiments/e14_heldout.py`, `code/experiments/mixed_instances.py` (HELDOUT), `code/results/e14_heldout.{json,log}`, `e14_heldout_report.md` |
+| E15 | Window LNS: can re-solving a window of the pulse (rest fixed) escape x*? Window-certificate scan on 9 B/C/D + duel vs starts at R = 6 s | done (negative: x* is the certified optimum of every window up to m = N/4; 0 windows accepted anywhere) | M4 | `code/model_v0_2/lns.py`, `code/experiments/e15_window_lns.py`, `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1528,7 +1556,11 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * Before a default is final, confirm it on held-out instances that were never used for tuning. Proposal:
     synthetic instances generated with `problem.Instance(arrays, meta)` from sampled source parameters, including
     mixed types.
-* **Best solver so far:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
+* **Default since 2026-11-21: model v0.1.1, D19** (`code/model_v0_1_1/solver_v011.py`; D20). It is D17
+  (spectral + L-BFGS complex64 → complex128, then "starts"), plus SDR multistart when ≥ 100 more solves fit.
+  Track A of `docs/research_status_review_21_11_2026.md` builds on it (plan: A1 L-BFGS memory, A2 wanted-signal
+  starts, A3 batched multi-start behind a go/no-go test; the review's Direction 1 is already rejected by E13).
+* **Previous default:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
   variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
   ~1.5% better on average (E8).
@@ -1655,7 +1687,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`) |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20) |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |

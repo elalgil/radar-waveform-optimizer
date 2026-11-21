@@ -53,7 +53,21 @@ so the human can check that you read the history.
     D are iteration-limited.
   * Compare solvers **back to back in one session**.
   * **Do not run two benchmarks at the same time.**
-  * Record the machine and the load with every result.
+  * Record the machine and the load with every result (see the next point).
+* **Machine of every result (the team uses different machines):**
+  * The machine IDs are in `NOTES.md` → "Machines" (currently `M4` and `WIN-I5-120U`). Before you run anything on
+    a machine that is not listed, add a row for it.
+  * Set the environment variable `RADAR_MACHINE` to your ID. Every new script writes
+    `"machine": machine_info()` (from `code/machine.py`) into its JSON and prints `machine_tag()` as the first line
+    of its log. Scripts written before this rule have no such field, so the work_process entry is the record for
+    them.
+  * Every `work_process.md` §3 entry states the machine ID in its Setup, and the §3 index has a **machine**
+    column. Also state the load (idle, kept awake, other apps), the thread setting and the date.
+  * **Compare only like with like:** a claimed improvement needs both sides run on the same machine, back to back.
+    Never compare a number from one machine with a number from another, including `results/values.json` (M4)
+    against a laptop run. Cross-machine differences are reported as machine effects.
+  * A default change should be checked on the slower machine too, because the grader's CPU is unknown. A stage
+    that only triggers with idle time may never trigger there (E11, E12).
 * **Slow data:** loading a D instance takes 30–100 s (not timed). Reuse loaded instances inside one script,
   and use B_1 or C_1 for quick checks.
 * **Code style:**
@@ -103,7 +117,9 @@ code/
   make_values.py     results/bench.json -> results/values.json (the test_solver.py --compare file); rerun after each bench
   improved_baseline/ stage 1: spectral and SDR starting points + baseline local solvers (see its README, PLAN)
   model_v0_1/        research-summary algorithms (D13): quiet tone/path starts, portfolio, coordinate descent,
-                     L-BFGS, Gershgorin MM, pipeline + v01_* configurations (see its README; checks V3)
+                     L-BFGS, Gershgorin MM, pipeline + v01_* configurations (see its README; checks V3). Frozen (D18)
+  model_v0_2/        v0.1 + after-convergence strategies and rank-2 research (E11, E12; Track B)
+  model_v0_1_1/      the production line (D20): copy of v0.2, default D19 = solver_v011.py (Track A goes here)
   experiments/       one-off experiment scripts (instance_stats.py, stage1_init.py, o1_lobpcg_timing.py,
                      check_gradient.py, check_power_monotone.py)
   results/           raw results: json + log + png

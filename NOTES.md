@@ -29,7 +29,21 @@ cd ../radar_package && python3 test_solver.py ../code/baseline_power.py --compar
 ```
 
 ## Environment
-- Dev machine: Apple M4, Python 3.14.4, NumPy 2.4.6 (Accelerate BLAS), SciPy 1.17.1, PyTorch 2.12.0 available, no Numba.
+
+### Machines (registry; AGENTS.md §3 "Machine of every result")
+Every result names one of these IDs. Set `RADAR_MACHINE` to your ID, and `code/machine.py` then writes it into the
+results (`python code/machine.py` prints what it detects). Add a row before running anything on a new machine.
+
+| ID | used by | hardware | OS | Python / NumPy / SciPy | notes |
+|---|---|---|---|---|---|
+| `M4` | eytanezer (all of their committed experiments); leeronmohaban (E9b) | Apple M4 | macOS 26 (arm64) | 3.14.4 / 2.4.6 (Accelerate BLAS) / 1.17.1 | the faster machine: more idle time after L-BFGS stalls (E9, E10). PyTorch 2.12.0 available, no Numba. Kept awake with `caffeinate -i`. |
+| `WIN-I5-120U` | elalgil (all of their committed experiments) | Intel Core 5 120U laptop (10 cores / 12 threads), 15.7 GB RAM | Windows 11 Home | 3.12.3 / 2.5.5 / 1.18.1 (`radar_package/.venv` one level above the repo) | slower: no idle time in the short run or on D (E11). Speed drifts 2–4× under load (E2b, E6b), and standby inflates timings (E8). Close heavy apps and keep it awake. |
+
+Comparing results across machines: only compare a before/after or A/B pair that ran **on the same machine**,
+preferably back to back in one session. A difference between machines is a machine effect, not an improvement. A
+claim that should hold on the grader (CPU unknown) needs a check on both machines, or at least on the slower one.
+
+- (Older line, kept:) Dev machine: Apple M4, Python 3.14.4, NumPy 2.4.6 (Accelerate BLAS), SciPy 1.17.1, PyTorch 2.12.0 available, no Numba.
 - The grader's CPU is unknown. The ~20 ms per N=4096 matvec in our project summary (`radar_project.md`, "Measured on one core") is **not from the course handout**. It was an estimate from a quick test with a random matrix. Our own measurement on the real instances is 8–18 ms in complex128 and 3–10 ms in complex64 for N=4096 (noisy; see the table below). We don't know the grading machine's speed, so **always keep a margin**.
 
 ## Facts from reading the package (2026-11-20)
@@ -557,7 +571,10 @@ Mean change -24.58%; better / tie / worse: 11 / 1 / 0; worst +0.00%.
 - complex64 iterations (matvec about 2× faster), float64 polish.
 - Time-frequency starting point built from the interference parameters (DP/Viterbi path through free TF cells).
 - Low-rank SDP (Burer–Monteiro, r≈4–8, batched matvec) + randomized rounding; full SDP for N=64.
-- Type C/A: starting points from the phase of the wanted signals s_j.
+- Type C/A: starting points from the phase of the wanted signals s_j. (Planned as Track A2 in model v0.1.1:
+  phase(s_j) and phase(S w), w the lowest eigenvector of S^H A S, whenever J > 0.)
+- Second-order / preconditioned local solvers (Direction 5): exact theta-Hessian diagonal preconditioning H_nn = (2/N)(A_nn - Re(conj(x_n)*(Ax)_n)) for CG/L-BFGS, and Hessian-free trust-ncg using the E9b Hv product (for D short or complex128 polish).
+  Queued behind Tracks A and B (`docs/research_status_review_21_11_2026.md` §5, Track C).
 
 ## What didn't work
 - `eigsh(A, which="SA")` and shift-invert `eigsh(sigma=-1)` for λmin at N=4096: both ran > 10 min (clustered small

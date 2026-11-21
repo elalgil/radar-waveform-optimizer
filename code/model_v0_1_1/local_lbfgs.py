@@ -1,0 +1,108 @@
+"""L-BFGS on the phases (research summary, section 6).
+
+Same parametrization as the GD baseline: x = exp(i theta), theta in R^N (unconstrained), with
+
+    f(theta) = x^H A x / N,   grad_theta f = (2/N) Im(conj(x) * (A x))     (core.grad_theta, checked in V1).
+
+L-BFGS builds a low-rank estimate of the inverse Hessian from the last m (theta, gradient) pairs. Its steps
+follow the curvature, instead of using one scalar step for all directions like GD with Armijo. That matters
+here: the problem is badly conditioned (curvature from ~0.01 to ~10, D3), and GD's single step size is the bottleneck.
+One function evaluation is one matvec (f and the gradient come from the same A x). The L-BFGS overhead is O(m N),
+negligible next to the matvec.
+
+Implementation notes
+--------------------
+* `scipy.optimize.minimize(method="L-BFGS-B")`, with no bounds, so it is plain L-BFGS. The line search is
+  scipy's (Wolfe conditions).
+* scipy has no time limit, so the objective function itself checks the clock and raises `_OutOfTime`. The best
+  point is recorded on every evaluation, so nothing is lost when the exception aborts the optimizer. The
+  summary suggests a callback for this. A check inside the objective is tighter, because the callback runs only
+  once per iteration, after the line search.
+* The matvecs are complex64 (D11), and theta, f and the gradient are passed to scipy in float64.
+* Tolerances are set to zero (gtol, ftol), so scipy stops only on time, or when it can no longer make progress
+  (line-search failure, which happens near float32 resolution). If it stops early with time left, it is
+  restarted from the best point (the memory is reset).
+* scipy is imported at module level: an import inside the timed window once cost 0.9 s (AGENTS.md).
+"""
+import numpy as np
+from scipy.optimize import minimize
+
+from core import Best, Clock, fval, grad_theta
+
+from .utils import as_c64
+
+
+class _OutOfTime(Exception):
+    pass
+
+
+def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=10, max_restarts=20,
+              double_on_stall=False, stop_on_stall=False):
+    """L-BFGS on theta from x_init (default param.x0) until the clock runs out.
+
+    Parameters
+    ----------
+    A64 : complex64 copy of A, if available. memory : number of correction pairs (scipy's maxcor).
+    max_restarts : how many times to restart if scipy stops before the time is up.
+    double_on_stall : when the complex64 run stalls (scipy returns with time left), continue from the best point
+        with every matvec in complex128 (param.A itself, no copy). Why (E9): the float32 stall is a resolution
+        limit, not a local minimum. On B_1 a complex128 continuation still gained 0.2-1.1% in under 3 s, while
+        complex64 restarts gained nothing. A complex128 matvec costs ~2x a complex64 one, so single precision is
+        kept for the bulk of the descent.
+    stop_on_stall : return as soon as the final precision stalls, instead of up to `max_restarts` restarts. The
+        restarts of the default gained < 1e-6 relative in E9, so a caller with something better to do with the
+        time (the pipeline's exploration) returns early. Defaults False/False keep the original behaviour (D15).
+
+    Returns
+    -------
+    core.Best with `.info`: function evaluations, restarts, the last scipy message, and the time of each stall
+    ("t_stall64", "t_stall128", on the solver's clock) when the options are used.
+    """
+    clock = clock or Clock(max_time)
+    N = param.N
+    best = Best(clock, N)
+    x0 = np.array(param.x0 if x_init is None else x_init, dtype=np.complex64)
+    # The precision in use; fun() reads it, so switching precision needs no new closure.
+    prec = {"A": as_c64(param.A) if A64 is None else A64, "dtype": np.complex64}
+    state = {"evals": 0, "evals128": 0}
+
+    def fun(theta):
+        if clock.left() <= 0:
+            raise _OutOfTime
+        x = np.exp(1j * theta).astype(prec["dtype"])
+        Ax = prec["A"] @ x
+        f = fval(x, Ax, N)
+        best.offer(x, f)
+        state["evals"] += 1
+        if prec["dtype"] is np.complex128:
+            state["evals128"] += 1
+        return f, grad_theta(x, Ax, N).astype(np.float64)
+
+    theta = np.angle(x0).astype(np.float64)
+    restarts, msg, info = 0, "", {}
+    while clock.left() > 0 and restarts <= max_restarts:
+        try:
+            res = minimize(fun, theta, jac=True, method="L-BFGS-B",
+                           options={"maxcor": memory, "maxiter": 10 ** 9, "maxfun": 10 ** 9,
+                                    "gtol": 0.0, "ftol": 0.0})
+            msg = str(res.message)
+        except _OutOfTime:
+            msg = "out of time"
+            break
+        # scipy returned with time left: it cannot make progress at the current precision.
+        if double_on_stall and prec["dtype"] is np.complex64:
+            info["t_stall64"] = clock.elapsed()
+            prec["A"], prec["dtype"] = param.A, np.complex128
+            # O7: best.f is a complex64 value (relative error up to ~2e-6). From here on best.offer compares exact
+            # complex128 values, so make the incumbent exact too; otherwise a real complex128 gain smaller than
+            # the complex64 error would be rejected. One complex128 matvec, and there is time left (we stalled).
+            best.f = float(np.real(np.vdot(best.x, param.A @ best.x))) / N
+        elif stop_on_stall:
+            info["t_stall" + ("128" if prec["dtype"] is np.complex128 else "64")] = clock.elapsed()
+            break
+        else:
+            restarts += 1                                # restart from the best (memory reset)
+        theta = np.angle(best.x).astype(np.float64)
+    best.info = dict(info, local="lbfgs", evals=state["evals"], evals128=state["evals128"], restarts=restarts,
+                     message=msg, memory=memory)
+    return best
