@@ -26,6 +26,9 @@ Strategies (docs/local_minima_research.md §4-5):
                 rank-r relaxation for a share rho of the time left, randomized rounding, then L-BFGS from the
                 roundings far from x* (best f first) until the time is up
   relax_rand    the same from a random rank-r point: no eigenvector. E12 asks whether starting at x* matters
+  relax_spec    cheap relax and round (E16): the rank-r start is built from the spectral candidates we already have
+                (best pair first, later rounds the next pairs plus noise), the relaxed solve is capped at a few
+                block products (max_evals), and only the best `per_relax` roundings are polished before a new round
   lns           window large-neighbourhood search (E15, model_v0_2/lns.py): fix x* outside a window of m samples,
                 re-solve the window's small unimodular sub-problem by SDR multistart, accept only decreases, and
                 polish with full L-BFGS every few accepted windows
@@ -47,10 +50,10 @@ from .utils import SubClock
 MIN_LEFT = 0.3           # seconds: do not start an escape with less time than this
 IMPROVE = 1e-9           # relative decrease that counts as an improvement (far below the grader's 1e-4 tie rule)
 STRATEGIES = ("none", "starts", "perturb", "rank2", "guided", "window", "rank2_starts", "relax_lift",
-              "relax_rand", "lns")
+              "relax_rand", "lns", "relax_spec")
 # relax_*: rank r, complex128 continuation of the relaxed solve, share rho of the time left for that solve.
 # Defaults until the E12 pilot fixes them (docs/local_minima_research.md §6); run_after(relax_kw=...) overrides.
-RELAX = {"rank": 2, "double": False, "rho": 0.5}
+RELAX = {"rank": 2, "double": False, "rho": 0.5, "max_evals": None, "per_relax": None, "noise": 0.3}
 # lns: window size m, seconds per window sub-solve, window kind, full polish after this many accepted windows.
 # Defaults until the E15 pilot fixes them; run_after(lns_kw=...) overrides.
 LNS = {"m": 128, "sub_t": 0.2, "kind": "contig", "polish_every": 5}
@@ -148,10 +151,28 @@ def _rank2(param, T, clock, A64, rng, k=4, t=None, bm_max=0.8, info=None):
         info["rank2_rounds"] = rounds
 
 
-def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, info=None):
+def _spec_start(cands, used_label, rank, k, noise, rng, N):
+    """Rank-r start from the spectral candidates (E16): round k uses candidates k*rank .. k*rank + rank - 1 (best f
+    first, cycling), and from round 1 on adds complex noise of relative size `noise` for diversity. Why: the
+    candidates are already low-energy points (f ~ 0.20 vs ~1.0 for a random start), so the relaxation starting from
+    them is good after ~100 block products instead of ~400 (E16 curve on B_1/C_1)."""
+    cs = [c for c in sorted(cands or [], key=lambda c: c[0]) if c[1] != "x0"]
+    if len(cs) < rank:
+        return None
+    cols = [cs[(k * rank + j) % len(cs)][2] for j in range(rank)]
+    Y0 = np.stack([np.asarray(c, dtype=complex) for c in cols], axis=1)
+    if k > 0 and noise:
+        Y0 = Y0 + noise * random_complex(rng, Y0.shape)
+    return rownorm(Y0)
+
+
+def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, max_evals=None, per_relax=None,
+           noise=0.3, cands=None, used_label=None, info=None):
     """Relax and round (E12). One round: a rank-`rank` start (the lift of x* for start="lift", else random), L-BFGS on
     the relaxation for rho * (time left), rounding, then L-BFGS (`_polish`) from the candidates far from x*, lowest f
     first, until the time is up. Only if every candidate is used does a new round start, from a random point.
+    E16 options: start="spec" (warm start from the spectral candidates, every round), max_evals (cap on the relaxed
+    solve in block products), per_relax (polish only the best per_relax roundings, then start a new round).
 
     Why polish several roundings and drop those near x*: E11b. The lowest-f rounding of a barely-moved relaxation is
     x* itself, and rounding a converged one gives poor points (f 6-10x f*) that L-BFGS turns into better minima
@@ -169,16 +190,20 @@ def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, info
                 Y0, r["t_lift"] = lift_rank(T.x_star, U, rank, A64)
             else:
                 r["start"] = "random (no negative Ritz value)"
+        if start == "spec":
+            Y0 = _spec_start(cands, used_label, rank, len(rounds), noise, rng, N)
+            r["start"] = "spec" if Y0 is not None else "random (no spectral candidates)"
         if Y0 is None:
             Y0 = rownorm(random_complex(rng, (N, rank)))
         if clock.left() <= MIN_LEFT:
             break
-        Y, F, si = solve_rank_lbfgs(A64, Y0, rho * clock.left(), A128=param.A if double else None)
-        cands = round_candidates(A64, Y, T.x_star, rng)
+        Y, F, si = solve_rank_lbfgs(A64, Y0, rho * clock.left(), A128=param.A if double else None,
+                                    max_evals=max_evals)
+        cands_r = round_candidates(A64, Y, T.x_star, rng)
         r.update({"F_gain": (T.f_star - F) / abs(T.f_star), "evals": si["evals"], "t_solve": si["t"],
-                  "n_cands": len(cands), "n_polished": 0})
+                  "n_cands": len(cands_r), "n_polished": 0})
         rounds.append(r)
-        for f_r, ov, x in cands:
+        for f_r, ov, x in (cands_r[:per_relax] if per_relax else cands_r):
             if clock.left() <= MIN_LEFT:
                 break
             T.offer(f"relax:{r['start']}", f_r, _polish(param, x, clock, A64))
@@ -242,7 +267,8 @@ def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None,
     A64 : complex64 copy of A. rng : numpy Generator.
     cands : spectral candidates as (f, label, x) (from spectral_start(keep=...)), for "starts" and the hybrid.
     used_label : the spectral candidate the main run started from (not repeated by "starts").
-    relax_kw : overrides of RELAX (rank, double, rho) for relax_lift / relax_rand (the E12 pilot uses it).
+    relax_kw : overrides of RELAX (rank, double, rho, max_evals, per_relax, noise) for relax_lift / relax_rand /
+        relax_spec (the E12 and E16 pilots use it).
     lns_kw : overrides of LNS (m, sub_t, kind, polish_every) for lns (the E15 pilot uses it).
 
     Returns core.Best with `.info` = {strategy, f_star, attempts, n_attempts, n_improved, t_first_improvement, ...}.
@@ -263,9 +289,9 @@ def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None,
             _rank2(param, T, clock, A64, rng, info=info)
         elif name == "guided":
             _guided(param, T, clock, A64, rng, info=info)
-        elif name in ("relax_lift", "relax_rand"):
-            _relax(param, T, clock, A64, rng, "lift" if name == "relax_lift" else "random",
-                   **{**RELAX, **(relax_kw or {})}, info=info)
+        elif name in ("relax_lift", "relax_rand", "relax_spec"):
+            _relax(param, T, clock, A64, rng, {"relax_lift": "lift", "relax_rand": "random", "relax_spec": "spec"}[name],
+                   **{**RELAX, **(relax_kw or {})}, cands=cands, used_label=used_label, info=info)
         elif name == "lns":
             _lns(param, T, clock, A64, rng, info=info, **{**LNS, **(lns_kw or {})})
         elif name == "rank2_starts":

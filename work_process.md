@@ -448,6 +448,29 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
     grader's "points 100" compares against `values.json` (the M4 baselines), so it is not an improvement claim either.
 * **Status:** active.
 
+### D21 (proposed). Cheap relax-and-round in the leftover time from R* = 3 s (2026-11-21, eytanezer)
+* **Proposal:** in the after-convergence stage, when ≥ 3 s are left, use `relax_spec` instead of "starts", with
+  `relax_kw = {"rank": 2, "rho": 0.9, "max_evals": 200, "per_relax": 1}`. Otherwise keep "starts".
+  * Each round warm-starts the rank-2 relaxation from the next pair of spectral candidates (noise 0.3 from round 1).
+  * It runs at most 200 block products of L-BFGS on the relaxation, then rounds, then polishes the best rounding.
+* **Why:** E16. It passed E12's pre-registered rule at R = 3 s and 6 s on the 51 decision points:
+  * paired gain over starts +1.59% at 3 s (12/1 instances better/worse) and +2.45% at 6 s (14/1);
+  * the held-out instances alone gained +1.25% and +1.99%;
+  * no instance below −0.01%.
+  * At 6 s it also beats E12's relax_rand by +0.87% on average, so it supersedes the R ≥ 10 s relax_rand option of E12.
+  * A rule on the time left, never on `param.kind`.
+* **Caveats:**
+  * At R = 2 s it fails rule (b): only 8 of 17 instances are better, because 9 instances tie (D, H4/H5/H7/H8: no
+    polish fits).
+  * On D it needs ≥ 6 s (+0.25% to +0.92%).
+  * It is one machine (M4) and one seed per point.
+  * H6 (N = 3072) is the one case where relax_rand was clearly better (+6.5% vs +0.0% at 6 s).
+* **Before applying (D20's rule for changes):** `relax_spec` exists only in `model_v0_2` (E16 ran there). Port it
+  to `model_v0_1_1` (`after.py` relax_spec and the `escape.solve_rank_lbfgs` max_evals cap) as a Track A upgrade,
+  wire it into `regime.run_regime`'s after stage behind the time-left test, re-check it on the second machine
+  (`WIN-I5-120U`, where idle time is smaller), and run the official grader on all 12 public instances.
+* **Status:** proposed (team decision; evidence E12, E16).
+
 ---
 
 ## 3. Experiment log
@@ -484,6 +507,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E13 | Regimes: which measurable features separate A/B/C/D, and does sizing the stages from them help? d15 / d17 / regime / regime + start cap on 10 public + 5 synthetic mixed instances, both runs, 2 repeats | done | M4 | `code/experiments/e13_regimes.py`, `code/experiments/mixed_instances.py`, `code/model_v0_2/regime.py`, `code/results/e13_regimes.{json,log}`, `e13_regimes_report.md`, `e13_regime_grader_check.log` |
 | E14 | Held-out check of D19 vs D17 / D15 on 12 new synthetic instances (N = 64–2048), rule fixed before the run | done (passes) | M4 | `code/experiments/e14_heldout.py`, `code/experiments/mixed_instances.py` (HELDOUT), `code/results/e14_heldout.{json,log}`, `e14_heldout_report.md` |
 | E15 | Window LNS: can re-solving a window of the pulse (rest fixed) escape x*? Window-certificate scan on 9 B/C/D + duel vs starts at R = 6 s | done (negative: x* is the certified optimum of every window up to m = N/4; 0 windows accepted anywhere) | M4 | `code/model_v0_2/lns.py`, `code/experiments/e15_window_lns.py`, `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md` |
+| E16 | Cheaper relax-and-round: short warm-started rank-2 relaxation (spectral candidates, ~100 block products) + polish vs starts and E12's relax_rand at R = 2/3/6 s; E12's 51 points and rule | done (positive: qualifies at 3 s and 6 s, +1.6% / +2.5% over starts; D21 proposed) | M4 | `code/model_v0_2/after.py` (relax_spec), `escape.py` (max_evals), `code/experiments/e16_fast_relax.py`, `code/results/e16_{pilot,fast_relax}.json`, `e16_fast_relax.log`, `e16_fast_relax_report.md` |
 | E17 | L-BFGS memory m ∈ {10, 20, 40, 80} on the v0.1.1 default (D19): fresh full runs, 9 public B/C/D + H1–H8, 3 seeds, both runs; rule fixed in advance (Track A1) | **closed, negative**: no m qualifies; m = 10 stays | WIN-I5-120U | `code/experiments/e17_lbfgs_memory.py`, `code/results/e17_lbfgs_memory.json`, `e17_run.log`, `e17_report{,_public,_synthetic}.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
@@ -1552,6 +1576,61 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **Files:** `code/model_v0_2/lns.py`, `after.py` (strategy `lns`), `code/experiments/e15_window_lns.py`,
   `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md`.
 
+### E16. Cheaper relax and round (2026-11-21, eytanezer)
+* **Question:** E12's relax_rand beats starts at R ≥ 6 s but loses at 3 s, and the idle time is usually small. Can a
+  much cheaper relaxation keep the gain at R = 2–3 s? (Idea 3 of `docs/literature_escape_survey.md`.)
+* **Where E12's time went:** rho = 0.7 of R on the rank-2 L-BFGS (4.2 s, ~1000 block products at R = 6 s), then
+  one polish (1.6–3 s at N = 2048). At R = 3 s the polish never finished.
+* **Curve (scratch run, B_1 and C_1 seed 0, M4):** relaxation time T → f after rounding + one polish, gain over f*:
+
+  | start | T = 0.25 s | 0.5 s | 1 s | 2 s | 4 s |
+  |---|---|---|---|---|---|
+  | random, B_1 | −1.05% | +1.25% | +5.24% | +7.65% | +5.80% |
+  | spectral pair, B_1 | **+6.47%** | +4.75% | +6.42% | +7.32% | +8.65% |
+  | random, C_1 | −6.29% | +3.44% | +11.39% | +8.79% | +11.34% |
+  | spectral pair, C_1 | **+5.28%** | +5.56% | +5.20% | +11.47% | +7.10% |
+
+  "Spectral pair" means Y0 = rownorm([c1, c2]), the two best spectral candidates, which the main stage has already
+  computed. They have F0 ≈ 0.20, against ≈ 1.0 for a random start. So the warm start is good after ~100 block
+  products, where the random one is still worse than x*. Beyond ~0.5–1 s the gain is noisy and flat, and the polish
+  becomes the cost.
+* **Method** (`after.py` strategy `relax_spec`, a backward-compatible extension of `_relax`):
+  * round k starts from the spectral candidates 2k, 2k+1, with complex noise 0.3 from round 1 on;
+  * the relaxed solve is capped at `max_evals` block products (new optional argument of `escape.solve_rank_lbfgs`);
+  * the best `per_relax` roundings are polished, then a new round starts.
+  * E12's behaviour is unchanged: the defaults are None.
+* **Design** (`experiments/e16_fast_relax.py`; E12's protocol, so the numbers are comparable):
+  * points: the same 51 decision points as E12 (public seeds 1–3, H1–H8 seeds 0–2, frozen 20 s stuck points);
+  * budgets R = 2, 3, 6 s; arms starts / relax_rand (E12 setting) / relax_fast.
+  * Pilot: on seed 0 of B_1, C_1, D_1 at R = 3 s, grid start {spec, rand} × max_evals {50, 100, 200} ×
+    per_relax {1, 4}. Choose the highest mean gain; within 0.5%, prefer fewer evals, then per_relax 1, then spec.
+  * Decision rule = E12's (a)–(d) against starts, fixed before the duel. Also reported: relax_fast vs relax_rand at 6 s.
+  * Smoke (B_1 s0, R = 3 s): spec/100/1 +4.39%, rand/100/4 +0.00%, relax_rand +5.62%, starts +3.55%. All returned at
+    3.00 s. Single point, so this is only a correctness check.
+* **Pilot** (`results/e16_pilot.json`; mean gain over f* at R = 3 s, 3 points):
+  * spec starts: e200 +4.70–4.77%, e100 +3.53%, e50 +1.61–2.61%.
+  * random starts: ≤ +0.43%. The warm start is what makes it work.
+  * Chosen by the rule: spec, max_evals 200, per_relax 1. p4 was +0.07%, within 0.5%.
+* **Duel** (`results/e16_fast_relax_report.md`; M4, idle, caffeinate, 1 thread; 459 runs, 0 late, 0 errors). Paired
+  gain over starts:
+
+  | R | relax_rand (E12 setting) | relax_fast | relax_fast better/worse instances | held-out only | rule (a,b,c,d) |
+  |---|---|---|---|---|---|
+  | 2 s | +1.08% | +1.38% | 8/2 (7 ties) | +0.81% | ✓ ✗ ✓ ✓ |
+  | 3 s | +1.17% | **+1.59%** | 12/1 | +1.25% | ✓ ✓ ✓ ✓ |
+  | 6 s | +1.58% | **+2.45%** | 14/1 | +1.99% | ✓ ✓ ✓ ✓ |
+
+  * The largest gains are on C: C_1 +8–10% and C_2 +4–8% over starts. Another is H5 (mixed C + D) at 6 s, +11.6%.
+  * D needs 6 s: there it is +0.25% to +0.92%. At 2–3 s it ties, because no polish fits after the relaxation.
+  * relax_rand fails rule (b) or (c) at every budget here. Its 3 s value (+1.17%) is better than in E12 (−0.48%),
+    because this machine is faster and fits a polish.
+* **Conclusion:** the cheap version qualifies from R* = 3 s and beats the expensive one where both fit. Note that
+  34/51 points had ≥ 3 s idle, against 4/51 with ≥ 10 s. The gain comes from two things:
+  * the warm start, which makes 200 products enough;
+  * the time freed for the polish.
+  * The same spectral candidates that "starts" polishes directly are better used as a rank-2 relaxation's start.
+  * **D21 proposed.**
+
 ### E17. L-BFGS memory on the v0.1.1 default (2026-11-21, elalgil; Track A1, design and rule fixed before the run)
 * **Question:** scipy's L-BFGS memory m = 10 (maxcor) was never tuned (D14). Does m = 20, 40 or 80 make the default
   solver D19 better, in both runs? Why it might: the problem is badly conditioned (curvature ~0.01 to ~14, D3), and
@@ -1675,6 +1754,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   2e. **E15 (2026-11-21, eytanezer):** window LNS is **closed** (negative). On all 9 B/C/D, x* is the certified
      global optimum of every window up to m = N/4 (sub-problem certificate PSD), and LNS accepted 0 windows at
      R = 6 s while starts gained +2.9% on average. Escaping x* needs > 25% of the samples to change at once.
+  2f. **E16 (2026-11-21, eytanezer):** cheaper relax-and-round **qualifies** (E12's rule) at R = 3 s (+1.59% over
+     starts, 12/1 instances) and 6 s (+2.45%, 14/1). It also beats E12's relax_rand. **D21 proposed:** relax_spec
+     when ≥ 3 s are left. Next: wire it into the solver and run the official grader, then decide D21 (port relax_spec to model_v0_1_1, the D20 production line; check on WIN-I5-120U)
+     together.
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -1756,6 +1839,6 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20) |
-| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); cheap relax-and-round and E16 (`after.py` relax_spec, `experiments/e16_fast_relax.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |

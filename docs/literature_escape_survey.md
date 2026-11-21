@@ -128,6 +128,9 @@ All of these are triggered by time left or by measured cost, never by `param.kin
   instances have. Cheap to test on the E11 frozen points.
 
 **Idea 3. Make relax-and-round cheap enough to fire in the time we have.**
+> **Tested in E16 (2026-11-21): positive.** The warm start from the spectral candidates, with the relaxation capped
+> at 200 block products, qualifies under E12's rule at R = 3 s (+1.6% over starts) and at 6 s (+2.5%). D21 is
+> proposed. The Mixing method was not needed. See `work_process.md` E16.
 * E12: relax_rand beats "starts" by +2.2% at 6 s and +3.7% at 10 s, but the laptop rarely has that much
   idle. Two levers from the literature:
   * a faster relaxed solve: the Mixing method / block-coordinate BM (§3.1) instead of Riemannian GD; or L-BFGS (as
@@ -155,4 +158,4 @@ variant has lost to restarts on C so far. Only if ideas 1–3 fail.
   constant-envelope waveforms; it is for **quantized** constant envelope (see §3.4).
 * **Experiment id clash (resolved 2026-11-21):** eytanezer's regimes study and held-out check were renumbered
   E12 → E13 and E13 → E14 (files too), so E12 is elalgil's relax-and-round. `docs/local_minima_research.md` §6
-  still names its planned relax-random-as-start follow-up "E13"; it needs a new number (E15) when it is run.
+  still names its planned relax-random-as-start follow-up "E13"; it needs a free number (E18 or later; E15–E17 are taken) when it is run.

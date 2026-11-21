@@ -182,7 +182,7 @@ class _OutOfTime(Exception):
     pass
 
 
-def solve_rank_lbfgs(A64, Y0, budget, A128=None):
+def solve_rank_lbfgs(A64, Y0, budget, A128=None, max_evals=None):
     """L-BFGS on the rank-r relaxation  min F(Y) = tr(Y^H A Y)/N,  ||Y_n|| = 1,  within `budget` seconds.
 
     Parametrization: Y = rownorm(Z) with Z in C^{N x r} unconstrained, so plain L-BFGS (scipy) applies.
@@ -194,6 +194,9 @@ def solve_rank_lbfgs(A64, Y0, budget, A128=None):
     L-BFGS 58-92%. E11's 0.8 s of GD (17-18 steps) moved nothing, which is why "rank2" gained 0.00%.
 
     A64 : complex64 A, used for every product (half the memory traffic of complex128).
+    max_evals : optional cap on the number of block products (E16). A cap in products, not seconds, scales with N and
+        the machine on its own: E16's curve showed the warm-started relaxation is good after ~100 products, and every
+        later second is better spent on polishing.
     A128 : optional complex128 A. If given, when the complex64 run stalls (scipy returns with time left, the float32
         resolution limit of E9/O6), continue from the best Y in complex128.
     The clock is checked before every block product, so the overshoot is at most one product (N x N times N x r).
@@ -209,7 +212,7 @@ def solve_rank_lbfgs(A64, Y0, budget, A128=None):
     cnt = {"evals": 0, "stalls": 0}
 
     def fun(z):
-        if time.perf_counter() > deadline:
+        if time.perf_counter() > deadline or (max_evals is not None and cnt["evals"] >= max_evals):
             raise _OutOfTime
         Z = z.view(complex).reshape(N, r)
         nr = np.linalg.norm(Z, axis=1, keepdims=True)

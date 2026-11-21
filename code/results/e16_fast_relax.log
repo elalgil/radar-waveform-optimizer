@@ -1,0 +1,697 @@
+H1: N=2048 K=4096 J=0 s_amp=0.0 seed=1001 (0.1 s)
+H2: N=2048 K=4096 J=0 s_amp=0.0 seed=1002 (0.1 s)
+H3: N=2048 K=4096 J=16 s_amp=0.00413 seed=1003 (0.1 s)
+H4: N=4096 K=8192 J=0 s_amp=0.0 seed=1004 (0.4 s)
+H5: N=4096 K=8192 J=16 s_amp=0.00413 seed=1005 (0.4 s)
+H6: N=3072 K=6144 J=8 s_amp=0.00413 seed=1006 (0.2 s)
+H7: N=2048 K=4096 J=1 s_amp=0.03 seed=1007 (0.1 s)
+H8: N=2048 K=512 J=0 s_amp=0.0 seed=1008 (0.0 s)
+--- B_1: N=2048 J=0 (load 1 s)
+  B_1 seed 1: f*=0.013027 stall at 9.12s (idle R=8.88s)
+  B_1 seed 2: f*=0.013352 stall at 8.71s (idle R=9.28s)
+  B_1 seed 3: f*=0.012860 stall at 8.08s (idle R=9.91s)
+--- B_2: N=2048 J=0 (load 1 s)
+  B_2 seed 1: f*=0.013397 stall at 10.73s (idle R=7.27s)
+  B_2 seed 2: f*=0.013073 stall at 8.23s (idle R=9.77s)
+  B_2 seed 3: f*=0.013007 stall at 8.39s (idle R=9.61s)
+--- B_3: N=2048 J=0 (load 1 s)
+  B_3 seed 1: f*=0.013386 stall at 9.18s (idle R=8.82s)
+  B_3 seed 2: f*=0.013425 stall at 7.24s (idle R=10.76s)
+  B_3 seed 3: f*=0.013936 stall at 8.03s (idle R=9.97s)
+--- C_1: N=2048 J=16 (load 1 s)
+  C_1 seed 1: f*=0.011016 stall at 6.79s (idle R=11.21s)
+  C_1 seed 2: f*=0.012124 stall at 6.67s (idle R=11.33s)
+  C_1 seed 3: f*=0.012083 stall at 7.94s (idle R=10.06s)
+--- C_2: N=2048 J=16 (load 1 s)
+  C_2 seed 1: f*=0.008728 stall at 7.56s (idle R=10.44s)
+  C_2 seed 2: f*=0.008612 stall at 7.22s (idle R=10.78s)
+  C_2 seed 3: f*=0.010160 stall at 7.11s (idle R=10.89s)
+--- C_3: N=2048 J=16 (load 1 s)
+  C_3 seed 1: f*=0.009824 stall at 6.62s (idle R=11.38s)
+  C_3 seed 2: f*=0.010263 stall at 7.25s (idle R=10.75s)
+  C_3 seed 3: f*=0.008756 stall at 8.51s (idle R=9.48s)
+--- D_1: N=4096 J=0 (load 8 s)
+  D_1 seed 1: f*=0.011333 stall at 18.00s (idle R=0.00s)
+  D_1 seed 2: f*=0.011120 stall at 18.00s (idle R=0.00s)
+  D_1 seed 3: f*=0.011459 stall at 13.49s (idle R=4.51s)
+--- D_2: N=4096 J=0 (load 8 s)
+  D_2 seed 1: f*=0.011527 stall at 16.01s (idle R=1.99s)
+  D_2 seed 2: f*=0.011837 stall at 15.38s (idle R=2.61s)
+  D_2 seed 3: f*=0.011795 stall at 13.50s (idle R=4.49s)
+--- D_3: N=4096 J=0 (load 8 s)
+  D_3 seed 1: f*=0.011680 stall at 18.00s (idle R=0.00s)
+  D_3 seed 2: f*=0.011461 stall at 18.00s (idle R=0.00s)
+  D_3 seed 3: f*=0.011519 stall at 17.68s (idle R=0.31s)
+--- H1: N=2048 J=0 (load 1 s)
+  H1 seed 0: f*=0.012557 stall at 8.05s (idle R=9.94s)
+  H1 seed 1: f*=0.012637 stall at 7.58s (idle R=10.42s)
+  H1 seed 2: f*=0.012454 stall at 8.13s (idle R=9.87s)
+--- H2: N=2048 J=0 (load 1 s)
+  H2 seed 0: f*=0.012711 stall at 8.43s (idle R=9.57s)
+  H2 seed 1: f*=0.012890 stall at 8.15s (idle R=9.85s)
+  H2 seed 2: f*=0.012401 stall at 11.33s (idle R=6.67s)
+--- H3: N=2048 J=16 (load 2 s)
+  H3 seed 0: f*=0.010099 stall at 8.41s (idle R=9.59s)
+  H3 seed 1: f*=0.009295 stall at 8.83s (idle R=9.17s)
+  H3 seed 2: f*=0.009626 stall at 8.86s (idle R=9.14s)
+--- H4: N=4096 J=0 (load 8 s)
+  H4 seed 0: f*=0.010658 stall at 16.25s (idle R=1.74s)
+  H4 seed 1: f*=0.010411 stall at 18.00s (idle R=0.00s)
+  H4 seed 2: f*=0.010497 stall at 18.00s (idle R=0.00s)
+--- H5: N=4096 J=16 (load 9 s)
+  H5 seed 0: f*=-0.002485 stall at 13.65s (idle R=4.35s)
+  H5 seed 1: f*=-0.002716 stall at 16.61s (idle R=1.38s)
+  H5 seed 2: f*=-0.002759 stall at 18.00s (idle R=0.00s)
+--- H6: N=3072 J=8 (load 4 s)
+  H6 seed 0: f*=0.005084 stall at 13.62s (idle R=4.38s)
+  H6 seed 1: f*=0.005520 stall at 16.08s (idle R=1.92s)
+  H6 seed 2: f*=0.005433 stall at 18.00s (idle R=0.00s)
+--- H7: N=2048 J=1 (load 1 s)
+  H7 seed 0: f*=-1.237736 stall at 5.33s (idle R=12.67s)
+  H7 seed 1: f*=-1.237736 stall at 5.34s (idle R=12.66s)
+  H7 seed 2: f*=-1.237736 stall at 5.30s (idle R=12.70s)
+--- H8: N=2048 J=0 (load 0 s)
+  H8 seed 0: f*=0.000000 stall at 17.65s (idle R=0.35s)
+  H8 seed 1: f*=0.000000 stall at 17.31s (idle R=0.69s)
+  H8 seed 2: f*=0.000000 stall at 16.37s (idle R=1.63s)
+--- B_1: N=2048 J=0 (load 1 s)
+  B_1 s0 spec_e50_p1    gain +2.78% rounds 2 evals [50, 50] t=3.00s
+  B_1 s0 spec_e50_p4    gain +4.01% rounds 1 evals [50] t=3.00s
+  B_1 s0 spec_e100_p1   gain +4.40% rounds 1 evals [100] t=3.00s
+  B_1 s0 spec_e100_p4   gain +4.40% rounds 1 evals [100] t=3.00s
+  B_1 s0 spec_e200_p1   gain +6.62% rounds 2 evals [200, 200] t=3.00s
+  B_1 s0 spec_e200_p4   gain +6.84% rounds 1 evals [200] t=3.00s
+  B_1 s0 rand_e50_p1    gain -0.00% rounds 2 evals [50, 50] t=2.79s
+  B_1 s0 rand_e50_p4    gain -0.00% rounds 1 evals [50] t=3.00s
+  B_1 s0 rand_e100_p1   gain -0.00% rounds 1 evals [100] t=2.95s
+  B_1 s0 rand_e100_p4   gain -0.00% rounds 1 evals [100] t=2.94s
+  B_1 s0 rand_e200_p1   gain +1.30% rounds 1 evals [200] t=2.74s
+  B_1 s0 rand_e200_p4   gain +1.30% rounds 1 evals [200] t=3.00s
+--- C_1: N=2048 J=16 (load 1 s)
+  C_1 s0 spec_e50_p1    gain +1.99% rounds 2 evals [50, 50] t=3.00s
+  C_1 s0 spec_e50_p4    gain +3.71% rounds 1 evals [50] t=3.00s
+  C_1 s0 spec_e100_p1   gain +4.74% rounds 2 evals [100, 100] t=2.77s
+  C_1 s0 spec_e100_p4   gain +4.74% rounds 1 evals [100] t=3.00s
+  C_1 s0 spec_e200_p1   gain +7.47% rounds 1 evals [200] t=3.00s
+  C_1 s0 spec_e200_p4   gain +7.47% rounds 1 evals [200] t=3.00s
+  C_1 s0 rand_e50_p1    gain -0.00% rounds 1 evals [50] t=3.00s
+  C_1 s0 rand_e50_p4    gain -0.00% rounds 1 evals [50] t=3.00s
+  C_1 s0 rand_e100_p1   gain -0.00% rounds 1 evals [100] t=2.85s
+  C_1 s0 rand_e100_p4   gain -0.00% rounds 1 evals [100] t=2.83s
+  C_1 s0 rand_e200_p1   gain -0.00% rounds 2 evals [200, 200] t=2.77s
+  C_1 s0 rand_e200_p4   gain -0.00% rounds 1 evals [200] t=3.00s
+--- D_1: N=4096 J=0 (load 8 s)
+  D_1 s0 spec_e50_p1    gain +0.07% rounds 1 evals [50] t=3.01s
+  D_1 s0 spec_e50_p4    gain +0.10% rounds 1 evals [50] t=3.01s
+  D_1 s0 spec_e100_p1   gain +1.45% rounds 1 evals [100] t=3.01s
+  D_1 s0 spec_e100_p4   gain +1.46% rounds 1 evals [100] t=3.01s
+  D_1 s0 spec_e200_p1   gain +0.00% rounds 1 evals [200] t=3.01s
+  D_1 s0 spec_e200_p4   gain +0.00% rounds 1 evals [200] t=3.01s
+  D_1 s0 rand_e50_p1    gain +0.00% rounds 1 evals [50] t=3.01s
+  D_1 s0 rand_e50_p4    gain +0.00% rounds 1 evals [50] t=3.01s
+  D_1 s0 rand_e100_p1   gain +0.00% rounds 1 evals [100] t=3.01s
+  D_1 s0 rand_e100_p4   gain +0.00% rounds 1 evals [100] t=3.01s
+  D_1 s0 rand_e200_p1   gain +0.00% rounds 1 evals [200] t=3.01s
+  D_1 s0 rand_e200_p4   gain +0.00% rounds 1 evals [200] t=3.01s
+  spec_e200_p4   mean gain +4.77%
+  spec_e200_p1   mean gain +4.70%
+  spec_e100_p4   mean gain +3.53%
+  spec_e100_p1   mean gain +3.53%
+  spec_e50_p4    mean gain +2.61%
+  spec_e50_p1    mean gain +1.61%
+  rand_e200_p1   mean gain +0.43%
+  rand_e200_p4   mean gain +0.43%
+  rand_e50_p1    mean gain -0.00%
+  rand_e50_p4    mean gain -0.00%
+  rand_e100_p1   mean gain -0.00%
+  rand_e100_p4   mean gain -0.00%
+PILOT CHOSEN: spec_e200_p1 -> {'start': 'spec', 'max_evals': 200, 'per_relax': 1}
+relax_fast configuration (from the pilot): {'start': 'spec', 'max_evals': 200, 'per_relax': 1}
+--- B_1: N=2048 J=0 (load 1 s)
+  B_1 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  B_1 s1 R=2.0 relax_rand gain +1.20% attempts 1 improved 1 t=2.00s
+  B_1 s1 R=2.0 relax_fast gain +1.20% attempts 1 improved 1 t=2.00s
+  B_1 s1 R=3.0 relax_rand gain +2.60% attempts 1 improved 1 t=3.00s
+  B_1 s1 R=3.0 relax_fast gain +0.95% attempts 1 improved 1 t=3.00s
+  B_1 s1 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  B_1 s1 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=5.87s
+  B_1 s1 R=6.0 relax_fast gain +1.20% attempts 3 improved 1 t=6.00s
+  B_1 s1 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=6.00s
+  B_1 s2 R=2.0 relax_rand gain +4.65% attempts 1 improved 1 t=2.00s
+  B_1 s2 R=2.0 relax_fast gain +4.94% attempts 1 improved 1 t=2.00s
+  B_1 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  B_1 s2 R=3.0 relax_fast gain +3.97% attempts 1 improved 1 t=3.00s
+  B_1 s2 R=3.0 starts     gain -0.00% attempts 2 improved 0 t=3.00s
+  B_1 s2 R=3.0 relax_rand gain +4.38% attempts 1 improved 1 t=3.00s
+  B_1 s2 R=6.0 relax_fast gain +4.10% attempts 2 improved 1 t=6.00s
+  B_1 s2 R=6.0 starts     gain +2.04% attempts 2 improved 1 t=6.00s
+  B_1 s2 R=6.0 relax_rand gain +4.24% attempts 1 improved 1 t=6.00s
+  B_1 s3 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.00s
+  B_1 s3 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  B_1 s3 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.00s
+  B_1 s3 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  B_1 s3 R=3.0 relax_rand gain +0.40% attempts 1 improved 1 t=3.00s
+  B_1 s3 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.00s
+  B_1 s3 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=6.00s
+  B_1 s3 R=6.0 relax_rand gain +1.69% attempts 1 improved 1 t=6.00s
+  B_1 s3 R=6.0 relax_fast gain +0.23% attempts 2 improved 1 t=6.00s
+--- B_2: N=2048 J=0 (load 1 s)
+  B_2 s1 R=2.0 starts     gain +2.84% attempts 1 improved 1 t=2.00s
+  B_2 s1 R=2.0 relax_rand gain +2.63% attempts 1 improved 1 t=2.00s
+  B_2 s1 R=2.0 relax_fast gain +3.15% attempts 1 improved 1 t=2.00s
+  B_2 s1 R=3.0 relax_rand gain +4.52% attempts 1 improved 1 t=3.00s
+  B_2 s1 R=3.0 relax_fast gain +6.35% attempts 1 improved 1 t=2.98s
+  B_2 s1 R=3.0 starts     gain +2.85% attempts 1 improved 1 t=3.00s
+  B_2 s1 R=6.0 relax_rand gain +4.41% attempts 1 improved 1 t=6.00s
+  B_2 s1 R=6.0 relax_fast gain +6.37% attempts 2 improved 1 t=6.00s
+  B_2 s1 R=6.0 starts     gain +2.85% attempts 2 improved 1 t=6.00s
+  B_2 s2 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.00s
+  B_2 s2 R=2.0 relax_fast gain +0.21% attempts 1 improved 1 t=2.00s
+  B_2 s2 R=2.0 starts     gain +0.93% attempts 1 improved 1 t=2.00s
+  B_2 s2 R=3.0 relax_fast gain +0.21% attempts 1 improved 1 t=2.81s
+  B_2 s2 R=3.0 starts     gain +1.46% attempts 1 improved 1 t=3.00s
+  B_2 s2 R=3.0 relax_rand gain +3.65% attempts 1 improved 1 t=3.00s
+  B_2 s2 R=6.0 relax_fast gain +0.21% attempts 2 improved 1 t=5.90s
+  B_2 s2 R=6.0 starts     gain +1.46% attempts 2 improved 1 t=6.00s
+  B_2 s2 R=6.0 relax_rand gain +3.77% attempts 1 improved 1 t=6.00s
+  B_2 s3 R=2.0 relax_fast gain +1.08% attempts 1 improved 1 t=2.00s
+  B_2 s3 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  B_2 s3 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.00s
+  B_2 s3 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  B_2 s3 R=3.0 relax_rand gain +0.64% attempts 1 improved 1 t=3.00s
+  B_2 s3 R=3.0 relax_fast gain +1.08% attempts 1 improved 1 t=2.83s
+  B_2 s3 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=6.01s
+  B_2 s3 R=6.0 relax_rand gain +4.98% attempts 1 improved 1 t=5.92s
+  B_2 s3 R=6.0 relax_fast gain +3.84% attempts 2 improved 2 t=6.00s
+--- B_3: N=2048 J=0 (load 1 s)
+  B_3 s1 R=2.0 starts     gain +1.90% attempts 1 improved 1 t=2.00s
+  B_3 s1 R=2.0 relax_rand gain +3.00% attempts 1 improved 1 t=2.00s
+  B_3 s1 R=2.0 relax_fast gain +1.68% attempts 1 improved 1 t=2.00s
+  B_3 s1 R=3.0 relax_rand gain +2.77% attempts 1 improved 1 t=3.00s
+  B_3 s1 R=3.0 relax_fast gain +1.12% attempts 2 improved 1 t=3.00s
+  B_3 s1 R=3.0 starts     gain +1.90% attempts 1 improved 1 t=2.85s
+  B_3 s1 R=6.0 relax_rand gain +5.71% attempts 1 improved 1 t=6.00s
+  B_3 s1 R=6.0 relax_fast gain +4.07% attempts 2 improved 1 t=6.00s
+  B_3 s1 R=6.0 starts     gain +1.90% attempts 2 improved 1 t=5.98s
+  B_3 s2 R=2.0 relax_rand gain +2.00% attempts 1 improved 1 t=2.00s
+  B_3 s2 R=2.0 relax_fast gain +1.63% attempts 1 improved 1 t=2.00s
+  B_3 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  B_3 s2 R=3.0 relax_fast gain +1.98% attempts 1 improved 1 t=3.00s
+  B_3 s2 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  B_3 s2 R=3.0 relax_rand gain +1.23% attempts 1 improved 1 t=3.00s
+  B_3 s2 R=6.0 relax_fast gain +1.98% attempts 2 improved 1 t=5.98s
+  B_3 s2 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=6.00s
+  B_3 s2 R=6.0 relax_rand gain +3.92% attempts 1 improved 1 t=6.00s
+  B_3 s3 R=2.0 relax_fast gain +4.36% attempts 1 improved 1 t=2.00s
+  B_3 s3 R=2.0 starts     gain +4.47% attempts 1 improved 1 t=2.00s
+  B_3 s3 R=2.0 relax_rand gain +3.25% attempts 1 improved 1 t=2.00s
+  B_3 s3 R=3.0 starts     gain +7.41% attempts 1 improved 1 t=3.00s
+  B_3 s3 R=3.0 relax_rand gain +5.26% attempts 1 improved 1 t=3.00s
+  B_3 s3 R=3.0 relax_fast gain +6.34% attempts 1 improved 1 t=2.96s
+  B_3 s3 R=6.0 starts     gain +7.42% attempts 2 improved 1 t=6.00s
+  B_3 s3 R=6.0 relax_rand gain +6.78% attempts 1 improved 1 t=6.00s
+  B_3 s3 R=6.0 relax_fast gain +9.53% attempts 3 improved 1 t=6.00s
+--- C_1: N=2048 J=16 (load 1 s)
+  C_1 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  C_1 s1 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.00s
+  C_1 s1 R=2.0 relax_fast gain +2.98% attempts 1 improved 1 t=2.00s
+  C_1 s1 R=3.0 relax_rand gain +3.96% attempts 1 improved 1 t=3.00s
+  C_1 s1 R=3.0 relax_fast gain +5.68% attempts 2 improved 2 t=3.00s
+  C_1 s1 R=3.0 starts     gain -0.00% attempts 2 improved 0 t=3.00s
+  C_1 s1 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=5.80s
+  C_1 s1 R=6.0 relax_fast gain +4.97% attempts 3 improved 2 t=6.00s
+  C_1 s1 R=6.0 starts     gain -0.00% attempts 3 improved 0 t=6.00s
+  C_1 s2 R=2.0 relax_rand gain +7.84% attempts 1 improved 1 t=2.00s
+  C_1 s2 R=2.0 relax_fast gain +10.60% attempts 1 improved 1 t=1.99s
+  C_1 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  C_1 s2 R=3.0 relax_fast gain +8.46% attempts 2 improved 1 t=3.00s
+  C_1 s2 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=2.88s
+  C_1 s2 R=3.0 relax_rand gain +6.60% attempts 1 improved 1 t=3.00s
+  C_1 s2 R=6.0 relax_fast gain +12.66% attempts 3 improved 2 t=6.00s
+  C_1 s2 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=5.75s
+  C_1 s2 R=6.0 relax_rand gain +9.49% attempts 2 improved 1 t=6.00s
+  C_1 s3 R=2.0 relax_fast gain +10.05% attempts 1 improved 1 t=1.73s
+  C_1 s3 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=1.87s
+  C_1 s3 R=2.0 relax_rand gain +10.47% attempts 1 improved 1 t=2.00s
+  C_1 s3 R=3.0 starts     gain -0.00% attempts 2 improved 0 t=3.00s
+  C_1 s3 R=3.0 relax_rand gain +8.88% attempts 1 improved 1 t=3.00s
+  C_1 s3 R=3.0 relax_fast gain +10.36% attempts 1 improved 1 t=2.97s
+  C_1 s3 R=6.0 starts     gain -0.00% attempts 3 improved 0 t=6.00s
+  C_1 s3 R=6.0 relax_rand gain +10.56% attempts 2 improved 1 t=6.00s
+  C_1 s3 R=6.0 relax_fast gain +12.41% attempts 3 improved 2 t=6.00s
+--- C_2: N=2048 J=16 (load 1 s)
+  C_2 s1 R=2.0 starts     gain +0.68% attempts 2 improved 1 t=2.00s
+  C_2 s1 R=2.0 relax_rand gain +5.80% attempts 1 improved 1 t=2.00s
+  C_2 s1 R=2.0 relax_fast gain +2.86% attempts 1 improved 1 t=1.87s
+  C_2 s1 R=3.0 relax_rand gain +5.29% attempts 1 improved 1 t=3.00s
+  C_2 s1 R=3.0 relax_fast gain +6.78% attempts 1 improved 1 t=2.97s
+  C_2 s1 R=3.0 starts     gain +0.68% attempts 2 improved 1 t=3.00s
+  C_2 s1 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.00s
+  C_2 s1 R=6.0 relax_fast gain +7.12% attempts 3 improved 3 t=6.00s
+  C_2 s1 R=6.0 starts     gain +0.68% attempts 4 improved 1 t=6.00s
+  C_2 s2 R=2.0 relax_rand gain +3.52% attempts 1 improved 1 t=2.00s
+  C_2 s2 R=2.0 relax_fast gain +3.45% attempts 1 improved 1 t=2.00s
+  C_2 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  C_2 s2 R=3.0 relax_fast gain +3.45% attempts 1 improved 1 t=2.78s
+  C_2 s2 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  C_2 s2 R=3.0 relax_rand gain +1.85% attempts 1 improved 1 t=3.00s
+  C_2 s2 R=6.0 relax_fast gain +9.36% attempts 3 improved 1 t=6.00s
+  C_2 s2 R=6.0 starts     gain -0.00% attempts 3 improved 0 t=6.00s
+  C_2 s2 R=6.0 relax_rand gain +4.58% attempts 1 improved 1 t=5.90s
+  C_2 s3 R=2.0 relax_fast gain +14.07% attempts 1 improved 1 t=2.00s
+  C_2 s3 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  C_2 s3 R=2.0 relax_rand gain +8.11% attempts 1 improved 1 t=2.00s
+  C_2 s3 R=3.0 starts     gain +12.15% attempts 2 improved 1 t=3.00s
+  C_2 s3 R=3.0 relax_rand gain +19.97% attempts 1 improved 1 t=3.00s
+  C_2 s3 R=3.0 relax_fast gain +15.18% attempts 1 improved 1 t=3.00s
+  C_2 s3 R=6.0 starts     gain +15.73% attempts 3 improved 1 t=6.00s
+  C_2 s3 R=6.0 relax_rand gain +18.16% attempts 1 improved 1 t=6.00s
+  C_2 s3 R=6.0 relax_fast gain +21.72% attempts 2 improved 2 t=6.00s
+--- C_3: N=2048 J=16 (load 1 s)
+  C_3 s1 R=2.0 starts     gain +7.56% attempts 1 improved 1 t=2.00s
+  C_3 s1 R=2.0 relax_rand gain +7.99% attempts 1 improved 1 t=2.00s
+  C_3 s1 R=2.0 relax_fast gain +11.19% attempts 1 improved 1 t=1.81s
+  C_3 s1 R=3.0 relax_rand gain +8.58% attempts 1 improved 1 t=3.00s
+  C_3 s1 R=3.0 relax_fast gain +11.19% attempts 2 improved 1 t=3.00s
+  C_3 s1 R=3.0 starts     gain +7.56% attempts 2 improved 1 t=3.00s
+  C_3 s1 R=6.0 relax_rand gain +10.48% attempts 1 improved 1 t=6.01s
+  C_3 s1 R=6.0 relax_fast gain +11.19% attempts 3 improved 1 t=6.00s
+  C_3 s1 R=6.0 starts     gain +7.56% attempts 3 improved 1 t=6.00s
+  C_3 s2 R=2.0 relax_rand gain +12.09% attempts 1 improved 1 t=2.00s
+  C_3 s2 R=2.0 relax_fast gain +12.85% attempts 1 improved 1 t=2.00s
+  C_3 s2 R=2.0 starts     gain +16.95% attempts 1 improved 1 t=2.00s
+  C_3 s2 R=3.0 relax_fast gain +17.68% attempts 2 improved 1 t=3.00s
+  C_3 s2 R=3.0 starts     gain +16.95% attempts 2 improved 1 t=3.00s
+  C_3 s2 R=3.0 relax_rand gain +10.49% attempts 1 improved 1 t=3.00s
+  C_3 s2 R=6.0 relax_fast gain +16.48% attempts 3 improved 1 t=6.00s
+  C_3 s2 R=6.0 starts     gain +16.95% attempts 4 improved 1 t=6.00s
+  C_3 s2 R=6.0 relax_rand gain +12.90% attempts 1 improved 1 t=6.00s
+  C_3 s3 R=2.0 relax_fast gain +0.23% attempts 1 improved 1 t=1.92s
+  C_3 s3 R=2.0 starts     gain +0.00% attempts 1 improved 0 t=2.00s
+  C_3 s3 R=2.0 relax_rand gain +0.00% attempts 1 improved 0 t=2.00s
+  C_3 s3 R=3.0 starts     gain +0.00% attempts 2 improved 0 t=3.00s
+  C_3 s3 R=3.0 relax_rand gain +0.00% attempts 1 improved 0 t=3.00s
+  C_3 s3 R=3.0 relax_fast gain +0.23% attempts 2 improved 1 t=3.00s
+  C_3 s3 R=6.0 starts     gain +0.00% attempts 3 improved 0 t=6.00s
+  C_3 s3 R=6.0 relax_rand gain +0.00% attempts 1 improved 0 t=6.00s
+  C_3 s3 R=6.0 relax_fast gain +0.23% attempts 3 improved 1 t=6.00s
+--- D_1: N=4096 J=0 (load 9 s)
+  D_1 s1 R=2.0 starts     gain +0.00% attempts 1 improved 0 t=2.01s
+  D_1 s1 R=2.0 relax_rand gain +0.00% attempts 1 improved 0 t=2.01s
+  D_1 s1 R=2.0 relax_fast gain +0.00% attempts 1 improved 0 t=2.01s
+  D_1 s1 R=3.0 relax_rand gain +0.00% attempts 1 improved 0 t=3.01s
+  D_1 s1 R=3.0 relax_fast gain +0.00% attempts 1 improved 0 t=3.01s
+  D_1 s1 R=3.0 starts     gain +0.00% attempts 1 improved 0 t=3.01s
+  D_1 s1 R=6.0 relax_rand gain +0.00% attempts 1 improved 0 t=6.01s
+  D_1 s1 R=6.0 relax_fast gain +0.07% attempts 1 improved 1 t=6.01s
+  D_1 s1 R=6.0 starts     gain +0.00% attempts 1 improved 0 t=6.01s
+  D_1 s2 R=2.0 relax_rand gain +0.00% attempts 1 improved 0 t=2.01s
+  D_1 s2 R=2.0 relax_fast gain +0.00% attempts 1 improved 0 t=2.01s
+  D_1 s2 R=2.0 starts     gain +0.00% attempts 1 improved 0 t=2.01s
+  D_1 s2 R=3.0 relax_fast gain +0.00% attempts 1 improved 0 t=3.01s
+  D_1 s2 R=3.0 starts     gain +0.00% attempts 1 improved 0 t=3.01s
+  D_1 s2 R=3.0 relax_rand gain +0.00% attempts 1 improved 0 t=3.01s
+  D_1 s2 R=6.0 relax_fast gain +0.00% attempts 1 improved 0 t=6.01s
+  D_1 s2 R=6.0 starts     gain +0.00% attempts 1 improved 0 t=6.01s
+  D_1 s2 R=6.0 relax_rand gain +0.00% attempts 1 improved 0 t=6.01s
+  D_1 s3 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  D_1 s3 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  D_1 s3 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  D_1 s3 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  D_1 s3 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  D_1 s3 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  D_1 s3 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  D_1 s3 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  D_1 s3 R=6.0 relax_fast gain +2.70% attempts 1 improved 1 t=6.01s
+--- D_2: N=4096 J=0 (load 9 s)
+  D_2 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s1 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s1 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s1 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s1 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s1 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s1 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  D_2 s1 R=6.0 relax_fast gain +0.58% attempts 1 improved 1 t=6.01s
+  D_2 s1 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  D_2 s2 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s2 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s2 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s2 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s2 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s2 R=6.0 relax_fast gain +2.25% attempts 1 improved 1 t=6.01s
+  D_2 s2 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  D_2 s2 R=6.0 relax_rand gain +0.68% attempts 1 improved 1 t=6.01s
+  D_2 s3 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s3 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s3 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  D_2 s3 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s3 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s3 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  D_2 s3 R=6.0 starts     gain +1.70% attempts 1 improved 1 t=6.01s
+  D_2 s3 R=6.0 relax_rand gain +0.52% attempts 1 improved 1 t=6.01s
+  D_2 s3 R=6.0 relax_fast gain -0.00% attempts 1 improved 0 t=6.01s
+--- D_3: N=4096 J=0 (load 8 s)
+  D_3 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s1 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s1 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s1 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s1 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s1 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s1 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  D_3 s1 R=6.0 relax_fast gain +0.59% attempts 1 improved 1 t=6.01s
+  D_3 s1 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  D_3 s2 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s2 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s2 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s2 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s2 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s2 R=6.0 relax_fast gain -0.00% attempts 1 improved 0 t=6.01s
+  D_3 s2 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  D_3 s2 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  D_3 s3 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s3 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s3 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  D_3 s3 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s3 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s3 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  D_3 s3 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  D_3 s3 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  D_3 s3 R=6.0 relax_fast gain +0.17% attempts 1 improved 1 t=6.01s
+--- H1: N=2048 J=0 (load 1 s)
+  H1 s0 R=2.0 relax_fast gain +0.38% attempts 1 improved 1 t=2.00s
+  H1 s0 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  H1 s0 R=2.0 relax_rand gain +1.52% attempts 1 improved 1 t=2.00s
+  H1 s0 R=3.0 starts     gain -0.00% attempts 2 improved 0 t=3.00s
+  H1 s0 R=3.0 relax_rand gain +0.65% attempts 1 improved 1 t=3.00s
+  H1 s0 R=3.0 relax_fast gain +1.18% attempts 1 improved 1 t=3.00s
+  H1 s0 R=6.0 starts     gain -0.00% attempts 3 improved 0 t=6.00s
+  H1 s0 R=6.0 relax_rand gain +1.10% attempts 1 improved 1 t=6.00s
+  H1 s0 R=6.0 relax_fast gain +2.06% attempts 1 improved 1 t=5.97s
+  H1 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  H1 s1 R=2.0 relax_rand gain +0.41% attempts 1 improved 1 t=2.00s
+  H1 s1 R=2.0 relax_fast gain +1.67% attempts 1 improved 1 t=2.00s
+  H1 s1 R=3.0 relax_rand gain +0.70% attempts 1 improved 1 t=3.00s
+  H1 s1 R=3.0 relax_fast gain +1.67% attempts 1 improved 1 t=2.78s
+  H1 s1 R=3.0 starts     gain +0.39% attempts 1 improved 1 t=3.00s
+  H1 s1 R=6.0 relax_rand gain +5.35% attempts 1 improved 1 t=6.00s
+  H1 s1 R=6.0 relax_fast gain +3.18% attempts 2 improved 2 t=5.78s
+  H1 s1 R=6.0 starts     gain +1.45% attempts 2 improved 2 t=6.00s
+  H1 s2 R=2.0 relax_rand gain +1.45% attempts 1 improved 1 t=2.00s
+  H1 s2 R=2.0 relax_fast gain +1.47% attempts 1 improved 1 t=2.00s
+  H1 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  H1 s2 R=3.0 relax_fast gain +0.55% attempts 1 improved 1 t=3.00s
+  H1 s2 R=3.0 starts     gain -0.00% attempts 2 improved 0 t=3.00s
+  H1 s2 R=3.0 relax_rand gain +1.23% attempts 1 improved 1 t=3.00s
+  H1 s2 R=6.0 relax_fast gain +0.76% attempts 2 improved 2 t=6.00s
+  H1 s2 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=6.00s
+  H1 s2 R=6.0 relax_rand gain +2.57% attempts 1 improved 1 t=6.00s
+--- H2: N=2048 J=0 (load 1 s)
+  H2 s0 R=2.0 relax_fast gain +4.29% attempts 1 improved 1 t=2.00s
+  H2 s0 R=2.0 starts     gain +0.67% attempts 1 improved 1 t=2.00s
+  H2 s0 R=2.0 relax_rand gain +1.93% attempts 1 improved 1 t=2.00s
+  H2 s0 R=3.0 starts     gain +0.67% attempts 2 improved 1 t=3.00s
+  H2 s0 R=3.0 relax_rand gain +1.53% attempts 1 improved 1 t=3.00s
+  H2 s0 R=3.0 relax_fast gain +2.67% attempts 1 improved 1 t=3.00s
+  H2 s0 R=6.0 starts     gain +2.20% attempts 2 improved 2 t=5.75s
+  H2 s0 R=6.0 relax_rand gain +5.81% attempts 1 improved 1 t=6.00s
+  H2 s0 R=6.0 relax_fast gain +3.67% attempts 2 improved 2 t=6.00s
+  H2 s1 R=2.0 starts     gain +0.88% attempts 1 improved 1 t=2.00s
+  H2 s1 R=2.0 relax_rand gain +3.88% attempts 1 improved 1 t=2.00s
+  H2 s1 R=2.0 relax_fast gain +2.38% attempts 1 improved 1 t=2.00s
+  H2 s1 R=3.0 relax_rand gain +3.54% attempts 1 improved 1 t=3.00s
+  H2 s1 R=3.0 relax_fast gain +1.81% attempts 1 improved 1 t=3.00s
+  H2 s1 R=3.0 starts     gain +2.59% attempts 1 improved 1 t=3.00s
+  H2 s1 R=6.0 relax_rand gain +7.55% attempts 1 improved 1 t=6.00s
+  H2 s1 R=6.0 relax_fast gain +2.65% attempts 3 improved 2 t=6.00s
+  H2 s1 R=6.0 starts     gain +3.05% attempts 2 improved 1 t=6.00s
+  H2 s2 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.00s
+  H2 s2 R=2.0 relax_fast gain +2.28% attempts 1 improved 1 t=2.00s
+  H2 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=1.79s
+  H2 s2 R=3.0 relax_fast gain +2.16% attempts 1 improved 1 t=3.00s
+  H2 s2 R=3.0 starts     gain +0.28% attempts 2 improved 1 t=3.00s
+  H2 s2 R=3.0 relax_rand gain +0.41% attempts 1 improved 1 t=3.00s
+  H2 s2 R=6.0 relax_fast gain +4.29% attempts 2 improved 1 t=6.00s
+  H2 s2 R=6.0 starts     gain +0.87% attempts 3 improved 1 t=6.00s
+  H2 s2 R=6.0 relax_rand gain +3.25% attempts 1 improved 1 t=6.00s
+--- H3: N=2048 J=16 (load 1 s)
+  H3 s0 R=2.0 relax_fast gain +5.56% attempts 1 improved 1 t=2.00s
+  H3 s0 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  H3 s0 R=2.0 relax_rand gain +8.42% attempts 1 improved 1 t=2.00s
+  H3 s0 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  H3 s0 R=3.0 relax_rand gain +3.73% attempts 1 improved 1 t=3.00s
+  H3 s0 R=3.0 relax_fast gain +5.64% attempts 1 improved 1 t=3.00s
+  H3 s0 R=6.0 starts     gain +9.29% attempts 2 improved 1 t=6.00s
+  H3 s0 R=6.0 relax_rand gain +3.69% attempts 1 improved 1 t=6.00s
+  H3 s0 R=6.0 relax_fast gain +7.05% attempts 2 improved 2 t=6.00s
+  H3 s1 R=2.0 starts     gain +0.00% attempts 1 improved 0 t=2.00s
+  H3 s1 R=2.0 relax_rand gain +0.00% attempts 1 improved 0 t=2.00s
+  H3 s1 R=2.0 relax_fast gain +0.00% attempts 1 improved 0 t=2.00s
+  H3 s1 R=3.0 relax_rand gain +0.03% attempts 1 improved 1 t=3.00s
+  H3 s1 R=3.0 relax_fast gain +0.00% attempts 1 improved 0 t=3.00s
+  H3 s1 R=3.0 starts     gain +0.00% attempts 1 improved 0 t=2.92s
+  H3 s1 R=6.0 relax_rand gain +0.00% attempts 1 improved 0 t=6.00s
+  H3 s1 R=6.0 relax_fast gain +0.00% attempts 3 improved 0 t=6.00s
+  H3 s1 R=6.0 starts     gain +0.00% attempts 2 improved 0 t=6.00s
+  H3 s2 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.00s
+  H3 s2 R=2.0 relax_fast gain +3.02% attempts 1 improved 1 t=2.00s
+  H3 s2 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.00s
+  H3 s2 R=3.0 relax_fast gain +3.61% attempts 1 improved 1 t=3.00s
+  H3 s2 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  H3 s2 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.00s
+  H3 s2 R=6.0 relax_fast gain +3.61% attempts 2 improved 1 t=5.92s
+  H3 s2 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=6.00s
+  H3 s2 R=6.0 relax_rand gain +5.41% attempts 1 improved 1 t=6.00s
+--- H4: N=4096 J=0 (load 8 s)
+  H4 s0 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  H4 s0 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  H4 s0 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  H4 s0 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  H4 s0 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  H4 s0 R=3.0 relax_fast gain +0.85% attempts 1 improved 1 t=3.01s
+  H4 s0 R=6.0 starts     gain +0.92% attempts 1 improved 1 t=6.01s
+  H4 s0 R=6.0 relax_rand gain +0.14% attempts 1 improved 1 t=6.01s
+  H4 s0 R=6.0 relax_fast gain +3.49% attempts 1 improved 1 t=6.01s
+  H4 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  H4 s1 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  H4 s1 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  H4 s1 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  H4 s1 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  H4 s1 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  H4 s1 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  H4 s1 R=6.0 relax_fast gain +0.53% attempts 1 improved 1 t=6.01s
+  H4 s1 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  H4 s2 R=2.0 relax_rand gain +0.00% attempts 1 improved 0 t=2.01s
+  H4 s2 R=2.0 relax_fast gain +0.00% attempts 1 improved 0 t=2.01s
+  H4 s2 R=2.0 starts     gain +0.00% attempts 1 improved 0 t=2.01s
+  H4 s2 R=3.0 relax_fast gain +0.00% attempts 1 improved 0 t=3.01s
+  H4 s2 R=3.0 starts     gain +0.00% attempts 1 improved 0 t=3.01s
+  H4 s2 R=3.0 relax_rand gain +0.00% attempts 1 improved 0 t=3.01s
+  H4 s2 R=6.0 relax_fast gain +0.68% attempts 1 improved 1 t=6.01s
+  H4 s2 R=6.0 starts     gain +0.92% attempts 1 improved 1 t=6.02s
+  H4 s2 R=6.0 relax_rand gain +0.00% attempts 1 improved 0 t=6.01s
+--- H5: N=4096 J=16 (load 9 s)
+  H5 s0 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  H5 s0 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  H5 s0 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  H5 s0 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  H5 s0 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  H5 s0 R=3.0 relax_fast gain +9.91% attempts 1 improved 1 t=3.01s
+  H5 s0 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  H5 s0 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  H5 s0 R=6.0 relax_fast gain +20.53% attempts 1 improved 1 t=6.01s
+  H5 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  H5 s1 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.01s
+  H5 s1 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  H5 s1 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  H5 s1 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.01s
+  H5 s1 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  H5 s1 R=6.0 relax_rand gain -0.00% attempts 1 improved 0 t=6.01s
+  H5 s1 R=6.0 relax_fast gain -0.00% attempts 1 improved 0 t=6.01s
+  H5 s1 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  H5 s2 R=2.0 relax_rand gain +0.00% attempts 1 improved 0 t=2.01s
+  H5 s2 R=2.0 relax_fast gain +0.00% attempts 1 improved 0 t=2.01s
+  H5 s2 R=2.0 starts     gain +0.00% attempts 1 improved 0 t=2.01s
+  H5 s2 R=3.0 relax_fast gain +0.60% attempts 1 improved 1 t=3.01s
+  H5 s2 R=3.0 starts     gain +0.00% attempts 1 improved 0 t=3.01s
+  H5 s2 R=3.0 relax_rand gain +0.00% attempts 1 improved 0 t=3.01s
+  H5 s2 R=6.0 relax_fast gain +14.15% attempts 1 improved 1 t=6.01s
+  H5 s2 R=6.0 starts     gain +0.00% attempts 1 improved 0 t=6.01s
+  H5 s2 R=6.0 relax_rand gain +0.53% attempts 1 improved 1 t=6.01s
+--- H6: N=3072 J=8 (load 4 s)
+  H6 s0 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.00s
+  H6 s0 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  H6 s0 R=2.0 relax_rand gain -0.00% attempts 1 improved 0 t=2.00s
+  H6 s0 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.01s
+  H6 s0 R=3.0 relax_rand gain -0.00% attempts 1 improved 0 t=3.01s
+  H6 s0 R=3.0 relax_fast gain +3.34% attempts 1 improved 1 t=3.00s
+  H6 s0 R=6.0 starts     gain -0.00% attempts 1 improved 0 t=6.01s
+  H6 s0 R=6.0 relax_rand gain +2.11% attempts 1 improved 1 t=6.00s
+  H6 s0 R=6.0 relax_fast gain -0.00% attempts 1 improved 0 t=6.00s
+  H6 s1 R=2.0 starts     gain -0.00% attempts 1 improved 0 t=2.01s
+  H6 s1 R=2.0 relax_rand gain +2.78% attempts 1 improved 1 t=2.01s
+  H6 s1 R=2.0 relax_fast gain -0.00% attempts 1 improved 0 t=2.01s
+  H6 s1 R=3.0 relax_rand gain +8.72% attempts 1 improved 1 t=3.01s
+  H6 s1 R=3.0 relax_fast gain -0.00% attempts 1 improved 0 t=3.00s
+  H6 s1 R=3.0 starts     gain -0.00% attempts 1 improved 0 t=3.00s
+  H6 s1 R=6.0 relax_rand gain +9.86% attempts 1 improved 1 t=6.01s
+  H6 s1 R=6.0 relax_fast gain -0.00% attempts 1 improved 0 t=6.01s
+  H6 s1 R=6.0 starts     gain -0.00% attempts 2 improved 0 t=6.01s
+  H6 s2 R=2.0 relax_rand gain +0.00% attempts 1 improved 0 t=2.01s
+  H6 s2 R=2.0 relax_fast gain +0.00% attempts 1 improved 0 t=2.00s
+  H6 s2 R=2.0 starts     gain +0.00% attempts 1 improved 0 t=2.01s
+  H6 s2 R=3.0 relax_fast gain +0.00% attempts 1 improved 0 t=3.01s
+  H6 s2 R=3.0 starts     gain +0.00% attempts 1 improved 0 t=3.01s
+  H6 s2 R=3.0 relax_rand gain +3.05% attempts 1 improved 1 t=3.01s
+  H6 s2 R=6.0 relax_fast gain +0.00% attempts 1 improved 0 t=6.01s
+  H6 s2 R=6.0 starts     gain +0.00% attempts 1 improved 0 t=6.00s
+  H6 s2 R=6.0 relax_rand gain +7.45% attempts 1 improved 1 t=6.01s
+--- H7: N=2048 J=1 (load 1 s)
+  H7 s0 R=2.0 relax_fast gain +0.00% attempts 0 improved 0 t=1.84s
+  H7 s0 R=2.0 starts     gain +0.00% attempts 8 improved 8 t=1.80s
+  H7 s0 R=2.0 relax_rand gain +0.00% attempts 0 improved 0 t=1.72s
+  H7 s0 R=3.0 starts     gain +0.00% attempts 12 improved 12 t=2.78s
+  H7 s0 R=3.0 relax_rand gain +0.00% attempts 0 improved 0 t=2.81s
+  H7 s0 R=3.0 relax_fast gain +0.00% attempts 1 improved 1 t=2.83s
+  H7 s0 R=6.0 starts     gain +0.00% attempts 13 improved 13 t=2.91s
+  H7 s0 R=6.0 relax_rand gain +0.00% attempts 0 improved 0 t=5.89s
+  H7 s0 R=6.0 relax_fast gain +0.00% attempts 3 improved 3 t=5.71s
+  H7 s1 R=2.0 starts     gain +0.00% attempts 7 improved 7 t=1.83s
+  H7 s1 R=2.0 relax_rand gain +0.00% attempts 0 improved 0 t=1.76s
+  H7 s1 R=2.0 relax_fast gain +0.00% attempts 0 improved 0 t=1.73s
+  H7 s1 R=3.0 relax_rand gain +0.00% attempts 1 improved 1 t=2.91s
+  H7 s1 R=3.0 relax_fast gain +0.00% attempts 1 improved 1 t=2.76s
+  H7 s1 R=3.0 starts     gain +0.00% attempts 11 improved 11 t=2.81s
+  H7 s1 R=6.0 relax_rand gain +0.00% attempts 3 improved 3 t=5.92s
+  H7 s1 R=6.0 relax_fast gain +0.00% attempts 2 improved 2 t=5.72s
+  H7 s1 R=6.0 starts     gain +0.00% attempts 13 improved 13 t=3.36s
+  H7 s2 R=2.0 relax_rand gain +0.00% attempts 0 improved 0 t=1.82s
+  H7 s2 R=2.0 relax_fast gain +0.00% attempts 0 improved 0 t=1.88s
+  H7 s2 R=2.0 starts     gain +0.00% attempts 7 improved 7 t=1.77s
+  H7 s2 R=3.0 relax_fast gain +0.00% attempts 0 improved 0 t=2.75s
+  H7 s2 R=3.0 starts     gain +0.00% attempts 12 improved 12 t=2.85s
+  H7 s2 R=3.0 relax_rand gain +0.00% attempts 1 improved 1 t=2.72s
+  H7 s2 R=6.0 relax_fast gain +0.00% attempts 1 improved 1 t=5.87s
+  H7 s2 R=6.0 starts     gain +0.00% attempts 13 improved 13 t=3.05s
+  H7 s2 R=6.0 relax_rand gain +0.00% attempts 0 improved 0 t=5.90s
+--- H8: N=2048 J=0 (load 0 s)
+  H8 s0 R=2.0 relax_fast gain -0.03% attempts 1 improved 0 t=2.00s
+  H8 s0 R=2.0 starts     gain -0.03% attempts 1 improved 0 t=2.00s
+  H8 s0 R=2.0 relax_rand gain -0.03% attempts 1 improved 0 t=2.00s
+  H8 s0 R=3.0 starts     gain -0.03% attempts 1 improved 0 t=3.00s
+  H8 s0 R=3.0 relax_rand gain -0.03% attempts 1 improved 0 t=3.00s
+  H8 s0 R=3.0 relax_fast gain -0.03% attempts 1 improved 0 t=3.00s
+  H8 s0 R=6.0 starts     gain -0.03% attempts 1 improved 0 t=6.00s
+  H8 s0 R=6.0 relax_rand gain -0.03% attempts 1 improved 0 t=6.00s
+  H8 s0 R=6.0 relax_fast gain -0.03% attempts 1 improved 0 t=6.00s
+  H8 s1 R=2.0 starts     gain -0.06% attempts 1 improved 0 t=2.00s
+  H8 s1 R=2.0 relax_rand gain -0.06% attempts 1 improved 0 t=2.00s
+  H8 s1 R=2.0 relax_fast gain -0.06% attempts 1 improved 0 t=2.00s
+  H8 s1 R=3.0 relax_rand gain -0.06% attempts 1 improved 0 t=3.00s
+  H8 s1 R=3.0 relax_fast gain -0.06% attempts 1 improved 0 t=3.00s
+  H8 s1 R=3.0 starts     gain -0.06% attempts 1 improved 0 t=3.00s
+  H8 s1 R=6.0 relax_rand gain -0.06% attempts 1 improved 0 t=6.00s
+  H8 s1 R=6.0 relax_fast gain -0.06% attempts 1 improved 0 t=6.00s
+  H8 s1 R=6.0 starts     gain -0.06% attempts 1 improved 0 t=6.00s
+  H8 s2 R=2.0 relax_rand gain -0.01% attempts 1 improved 0 t=2.00s
+  H8 s2 R=2.0 relax_fast gain -0.01% attempts 1 improved 0 t=2.00s
+  H8 s2 R=2.0 starts     gain -0.01% attempts 1 improved 0 t=2.00s
+  H8 s2 R=3.0 relax_fast gain -0.01% attempts 1 improved 0 t=3.00s
+  H8 s2 R=3.0 starts     gain -0.01% attempts 1 improved 0 t=3.00s
+  H8 s2 R=3.0 relax_rand gain -0.01% attempts 1 improved 0 t=3.00s
+  H8 s2 R=6.0 relax_fast gain -0.01% attempts 1 improved 0 t=6.00s
+  H8 s2 R=6.0 starts     gain -0.01% attempts 1 improved 0 t=6.00s
+  H8 s2 R=6.0 relax_rand gain -0.01% attempts 1 improved 0 t=6.00s
+# E16 report: cheaper relax and round (macOS-26.6.2-arm64-arm-64bit-Mach-O)
+
+relax_fast = {'start': 'spec', 'max_evals': 200, 'per_relax': 1} (from the pilot). relax_rand = E12's setting {'rank': 2, 'double': False, 'rho': 0.7}. 51 decision points, 17 instances. Paired gain over starts = (f_starts - f_arm) / f_starts.
+
+## R = 2 s (51 points; 35 of them had >= 2 s idle in their own 20 s run)
+
+| arm | gain over f* | paired gain over starts | W/T/L | instances better/worse | worst instance | held-out only | public only | late | rule (a,b,c,d) |
+|---|---|---|---|---|---|---|---|---|---|
+| starts | +0.72% | (reference) | | | | | | 0 | |
+| relax_rand | +1.82% | +1.08% | 17/30/4 | 8/3 | C_3 -1.80% | +0.79% | +1.34% | 0 | ✓ ✗ ✗ ✓ |
+| relax_fast | +2.11% | +1.38% | 21/26/4 | 8/2 | C_3 -0.26% | +0.81% | +1.88% | 0 | ✓ ✗ ✓ ✓ |
+
+| instance | relax_rand | relax_fast | fast - rand |
+|---|---|---|---|
+| B_1 | +1.95% | +2.05% | +0.10% |
+| B_2 | -0.39% | +0.22% | +0.61% |
+| B_3 | +0.61% | +0.43% | -0.19% |
+| C_1 | +6.10% | +7.88% | +1.78% |
+| C_2 | +5.60% | +6.57% | +0.98% |
+| C_3 | -1.80% | -0.26% | +1.53% |
+| D_1 | +0.00% | +0.00% | +0.00% |
+| D_2 | +0.00% | +0.00% | +0.00% |
+| D_3 | +0.00% | +0.00% | +0.00% |
+| H1 | +1.13% | +1.17% | +0.04% |
+| H2 | +1.43% | +2.48% | +1.05% |
+| H3 | +2.81% | +2.86% | +0.05% |
+| H4 | +0.00% | +0.00% | +0.00% |
+| H5 | +0.00% | +0.00% | +0.00% |
+| H6 | +0.93% | +0.00% | -0.93% |
+| H7 | -0.00% | -0.00% | +0.00% |
+| H8 | +0.00% | +0.00% | +0.00% |
+
+## R = 3 s (51 points; 34 of them had >= 3 s idle in their own 20 s run)
+
+| arm | gain over f* | paired gain over starts | W/T/L | instances better/worse | worst instance | held-out only | public only | late | rule (a,b,c,d) |
+|---|---|---|---|---|---|---|---|---|---|
+| starts | +1.07% | (reference) | | | | | | 0 | |
+| relax_rand | +2.25% | +1.17% | 25/24/2 | 8/3 | C_3 -2.22% | +0.82% | +1.48% | 0 | ✓ ✗ ✗ ✓ |
+| relax_fast | +2.64% | +1.59% | 25/22/4 | 12/1 | H7 -0.00% | +1.25% | +1.89% | 0 | ✓ ✓ ✓ ✓ |
+
+| instance | relax_rand | relax_fast | fast - rand |
+|---|---|---|---|
+| B_1 | +2.46% | +1.64% | -0.82% |
+| B_2 | +1.53% | +1.14% | -0.39% |
+| B_3 | -0.07% | +0.01% | +0.08% |
+| C_1 | +6.48% | +8.17% | +1.69% |
+| C_2 | +5.13% | +4.35% | -0.78% |
+| C_3 | -2.22% | +1.68% | +3.90% |
+| D_1 | +0.00% | +0.00% | +0.00% |
+| D_2 | +0.00% | +0.00% | +0.00% |
+| D_3 | +0.00% | +0.00% | +0.00% |
+| H1 | +0.73% | +1.00% | +0.27% |
+| H2 | +0.66% | +1.03% | +0.37% |
+| H3 | +1.25% | +3.08% | +1.83% |
+| H4 | +0.00% | +0.28% | +0.28% |
+| H5 | +0.00% | +3.50% | +3.50% |
+| H6 | +3.92% | +1.11% | -2.81% |
+| H7 | -0.00% | -0.00% | +0.00% |
+| H8 | +0.00% | +0.00% | +0.00% |
+
+## R = 6 s (51 points; 30 of them had >= 6 s idle in their own 20 s run)
+
+| arm | gain over f* | paired gain over starts | W/T/L | instances better/worse | worst instance | held-out only | public only | late | rule (a,b,c,d) |
+|---|---|---|---|---|---|---|---|---|---|
+| starts | +1.51% | (reference) | | | | | | 0 | |
+| relax_rand | +3.09% | +1.58% | 24/20/7 | 9/5 | H4 -0.57% | +1.49% | +1.65% | 0 | ✓ ✗ ✓ ✓ |
+| relax_fast | +3.93% | +2.45% | 32/13/6 | 14/1 | H7 -0.00% | +1.99% | +2.87% | 0 | ✓ ✓ ✓ ✓ |
+
+| instance | relax_rand | relax_fast | fast - rand |
+|---|---|---|---|
+| B_1 | +1.31% | +1.17% | -0.13% |
+| B_2 | +2.98% | +2.06% | -0.91% |
+| B_3 | +2.37% | +2.16% | -0.21% |
+| C_1 | +6.68% | +10.01% | +3.33% |
+| C_2 | +2.26% | +7.65% | +5.39% |
+| C_3 | -0.57% | +1.20% | +1.77% |
+| D_1 | +0.00% | +0.92% | +0.92% |
+| D_2 | -0.17% | +0.37% | +0.54% |
+| D_3 | +0.00% | +0.25% | +0.25% |
+| H1 | +2.54% | +1.53% | -1.01% |
+| H2 | +3.58% | +1.51% | -2.06% |
+| H3 | -0.26% | +0.38% | +0.63% |
+| H4 | -0.57% | +0.96% | +1.53% |
+| H5 | +0.18% | +11.56% | +11.38% |
+| H6 | +6.47% | +0.00% | -6.47% |
+| H7 | -0.00% | -0.00% | +0.00% |
+| H8 | +0.00% | +0.00% | +0.00% |
+
+## Decision (rule fixed before the duel)
+
+* relax_fast qualifies at: 3 s, 6 s
+* **Use relax_fast when time left >= R* = 3 s; starts otherwise (a proposal for the team).**
