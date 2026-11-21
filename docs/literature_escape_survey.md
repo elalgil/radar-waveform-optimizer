@@ -74,7 +74,7 @@ where most of the "escape" methods are.
 | Lourenço, Martin, Stützle, *Iterated local search*, Handbook of Metaheuristics, [arXiv math/0102188](https://arxiv.org/abs/math/0102188) (2019 ed. [DOI 10.1007/978-3-319-91086-4_5](https://doi.org/10.1007/978-3-319-91086-4_5)) | Perturb the incumbent, re-optimize, accept by a rule; perturbation strength and acceptance criterion are the design levers. | Our "perturb" is ILS with fixed σ = 1 and "better-only" acceptance. It lost to "starts" on C (E10, E11, E12). |
 | Benlic, Hao, *Breakout local search for the Max-Cut problem*, Eng. Appl. AI 26(3):1162–1173, 2013 ([preprint](https://leria-info.univ-angers.fr/~jinkao.hao/papers/BenlicHaoMaxCut2012.pdf)) | ILS with **adaptive perturbation**: weak/strong and random/directed kicks, chosen from the search state (e.g. how often it falls back into the same minimum). | **Not tried.** Our σ came from a single pilot. Cheap to add, but the evidence (kicks lose to restarts on C) makes it low priority. |
 | Festa, Pardalos, Resende, Ribeiro, *Randomized heuristics for the MAX-CUT problem*, Optim. Methods Softw. 17(6):1033–1058, 2002, [DOI 10.1080/1055678021000090033](https://doi.org/10.1080/1055678021000090033) ([abstract](https://optimization-online.org/2002/06/497/)); Wang, Lü, Glover, Hao, *Path relinking for UBQP*, EJOR 223(3):595–604, 2012 ([PDF](https://leria-info.univ-angers.fr/~jinkao.hao/papers/EJORWangetal2012.pdf)) | **Path relinking / elite pool**: keep several good local minima and build new starts *between* them (walk from one toward another, or combine their parts), then re-optimize. GRASP + path relinking beats either alone (abstracts). | **Not tried.** "starts" throws its minima away after comparing values. See idea 2 for a version that uses our time-locality. |
-| Pisinger, Ropke, *Large neighborhood search*, Handbook of Metaheuristics 2010, [DOI 10.1007/978-1-4419-1665-5_13](https://doi.org/10.1007/978-1-4419-1665-5_13) ([PDF](https://backend.orbit.dtu.dk/ws/portalfiles/portal/5293785/Pisinger.pdf)) | "Destroy and repair": free a large part of the solution, re-solve that part well (often with an exact or strong method), keep the rest. | **Not tried.** See idea 1. |
+| Pisinger, Ropke, *Large neighborhood search*, Handbook of Metaheuristics 2010, [DOI 10.1007/978-1-4419-1665-5_13](https://doi.org/10.1007/978-1-4419-1665-5_13) ([PDF](https://backend.orbit.dtu.dk/ws/portalfiles/portal/5293785/Pisinger.pdf)) | "Destroy and repair": free a large part of the solution, re-solve that part well (often with an exact or strong method), keep the rest. | **Tried in E15: closed** (x* is window-optimal up to N/4). See idea 1. |
 | Wales, Doye, *Global optimization by basin-hopping*, J. Phys. Chem. A 101:5111–5116, 1997, [DOI 10.1021/jp970984n](https://doi.org/10.1021/jp970984n) ([arXiv cond-mat/9803344](https://arxiv.org/abs/cond-mat/9803344)) | Random kick + local minimization + Metropolis acceptance (also accepts worse minima). | Our "perturb" without the Metropolis step. Same evidence as ILS. |
 
 ### 3.4 Radar / unimodular-sequence local solvers (no escape mechanism)
@@ -100,6 +100,11 @@ Listed so the slides can say we checked.
 All of these are triggered by time left or by measured cost, never by `param.kind`.
 
 **Idea 1 [ours, built on LNS + De Maio's neighbourhood + V4]. Window large-neighbourhood search.**
+> **Tested in E15 (2026-11-21): closed.** On all 9 B/C/D stuck points, x* is the certified global optimum of every
+> window of up to N/4 samples (the window sub-problem's certificate is PSD), and LNS accepted 0 windows. The
+> negative directions of S are spread over the whole pulse: the top 10% of samples hold only 22–25% of their joint
+> energy (the 64–68% below is for u_1 alone). This also weakens idea 2, since a time splice is a window move.
+> See `work_process.md` E15.
 * V4/E11b: the escape eigenvector puts 64–68% of its energy in 10% of the samples. The interference is localized in
   time (bursts). So the "trap" is a few time windows.
 * Fix x outside a window W (|W| = 64–256 samples) and re-solve the window. With b = A_{W,W̄} x_{W̄} (read off the Ax we

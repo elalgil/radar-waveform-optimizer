@@ -447,6 +447,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
 | E12 | Relax-and-round (rank-r L-BFGS → rounding → L-BFGS) vs "starts" at equal time: budgets 3/6/10 s, from the lift vs random, public + 8 held-out synthetic instances, rule fixed in advance | done (rule: relax_rand from R* = 10 s; but ≥ 10 s idle occurred at only 4/51 points, so see caveats) | `code/experiments/{e12_relax,make_heldout}.py`, `code/results/e12_{pilot,freeze,duel,report}.log`, `e12_pilot.json`, `e12_relax.json`, `e12_report{,_public,_synthetic}.md`, `heldout_params.json`, `docs/local_minima_research.md` §6 |
 | E13 | Regimes: which measurable features separate A/B/C/D, and does sizing the stages from them help? d15 / d17 / regime / regime + start cap on 10 public + 5 synthetic mixed instances, both runs, 2 repeats | done | `code/experiments/e13_regimes.py`, `code/experiments/mixed_instances.py`, `code/model_v0_2/regime.py`, `code/results/e13_regimes.{json,log}`, `e13_regimes_report.md`, `e13_regime_grader_check.log` |
 | E14 | Held-out check of D19 vs D17 / D15 on 12 new synthetic instances (N = 64–2048), rule fixed before the run | done (passes) | `code/experiments/e14_heldout.py`, `code/experiments/mixed_instances.py` (HELDOUT), `code/results/e14_heldout.{json,log}`, `e14_heldout_report.md` |
+| E15 | Window LNS: can re-solving a window of the pulse (rest fixed) escape x*? Window-certificate scan on 9 B/C/D + duel vs starts at R = 6 s | done (negative: x* is the certified optimum of every window up to m = N/4; 0 windows accepted anywhere) | `code/model_v0_2/lns.py`, `code/experiments/e15_window_lns.py`, `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1469,6 +1470,51 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * 3 seeds per instance.
 * **Status:** done. D19 passes its pre-registered rule against both D17 and D15.
 
+### E15. Window large-neighbourhood search (2026-11-21, eytanezer)
+* **Question:** can we improve the stuck point x* by keeping most of it fixed and re-solving one window of the pulse
+  globally? This is idea 1 of `docs/literature_escape_survey.md` (large neighbourhood search, Pisinger & Ropke 2010;
+  De Maio et al. 2008's similarity constraint is the radar version). The hope: the window sub-problem is small, where
+  our SDR multistart is strong (E13/E14), and the method needs no restart, so it could also work on D.
+* **Method** (`model_v0_2/lns.py`, strategy `lns` in `after.py`):
+  * fix x outside a window W of m samples; with b = (Ax)_W − A_WW x_W, the window problem is again a unimodular QP
+    after homogenization: z = [x_W; t], M = [[A_WW, b], [bᴴ, 0]], min zᴴMz, size m + 1;
+  * solve it by Burer–Monteiro rank 16 + Gaussian rounding + small L-BFGS; accept only a decrease (f monotone, exact
+    complex128 bookkeeping), then polish with full L-BFGS.
+* **Prototype (B_1, seed 0 long-run stuck point, R = 6 s, M4):** `starts` +3.55%. LNS with m = 64/128/256 (contiguous or
+  scattered), 15–57 windows and 1.8k–10.7k sub-solves per run: **0 windows accepted, +0.00%**. Also 0 with m = 768
+  and m = 1024 (only 3–6 windows fit).
+* **Why (found by the certificate, not by tuning):** the window sub-problem has its own dual certificate
+  S_sub = M − Diag(y_z), y_z = Re(conj(z0)(M z0)) (Boumal 2015, as in E4/V4). On B_1, with λ_min(S) = −0.052 and
+  297 negative eigenvalues of the full S, **every** window with m ≤ 512 (25% of N) had S_sub ⪰ 0 (λ_min = 0 to machine
+  precision): 20/20 random contiguous windows per size, and also the guided window (the m samples with the most
+  negative-eigenspace energy). So x* is the **proven global optimum of every such window**: no sub-solver can improve
+  it. Negative sub-curvature appeared only at m = 1024 (half the pulse), where the "sub-problem" is as hard as a restart.
+* **Full run** (Apple M4, idle, caffeinate, 1 thread; `results/e15_window_lns_report.md`):
+  `experiments/e15_window_lns.py cert` (same scan, m = 64–2048, all 9 B/C/D, seed 0) and
+  `duel` (starts vs lns m = 128 vs lns m = N/2 at R = 6 s, 1 thread). Rule fixed before the run: if no window with
+  m ≤ N/4 has negative sub-curvature on any instance, small-window LNS is closed; a full E12-style duel only if an lns arm
+  beats starts on ≥ 5 of 9 instances.
+* **Result:**
+  * Certificate scan, all 9 instances: **0/20 contiguous windows with negative sub-curvature for every m ≤ 512 on
+    B/C and every m ≤ 1024 on D, i.e. up to N/4**; the guided window is PSD there too. The first negative windows
+    appear at m = 768 on B/C (0–1 of 20) and m = 1536 on D (0–1 of 20); at m = N/2 (B/C) or m = N (D) all are
+    negative. So x* is the proven global optimum of every window of up to a quarter of the pulse, on every instance.
+  * The full S has 274–297 negative eigenvalues on B/C and 584–598 on D (≈ 14% of N; V4 had seen "≥ 5" with a
+    small LOBPCG block). Their joint energy is **not** concentrated: the top 10% of samples hold 22–25% of it
+    (V4's 64–68% was for u_1 alone).
+  * Duel at R = 6 s: starts +0.00% to +8.11% (mean +2.9%); lns_small (m = 128, ~29 windows, ~5k sub-solves) and
+    lns_half (m = N/2, 4–6 windows) **+0.00% on 9/9, 0 windows accepted**. lns_half overran R by up to 0.17 s on D
+    (the rank-16 sub-solve at m = 2048 overshoots its 1 s slice); irrelevant here, but it would need a fix if used.
+* **Conclusion:** both pre-registered conditions fail, so window LNS is **closed**. The reason is structural, not a
+  weak sub-solver: x*'s non-optimality is spread over the whole pulse (hundreds of delocalized negative directions),
+  and any fixed-rest neighbourhood small enough to be cheap is already solved to global optimality by x* itself. This
+  is the strongest explanation so far of why kicks and window kicks (E10, E11) lose to restarts: escaping x* needs
+  changing more than a quarter of the samples at once, which is a restart in all but name. Slide material: one table
+  (the certificate scan) proves it. It also argues against idea 2 of the survey (splicing minima in time windows),
+  since a time splice is a window move.
+* **Files:** `code/model_v0_2/lns.py`, `after.py` (strategy `lns`), `code/experiments/e15_window_lns.py`,
+  `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md`.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -1526,6 +1572,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   2d. **E14 (2026-11-20, eytanezer):** held-out check of D19 on 12 new synthetic instances, rule fixed before the
      run: **passes** against D17 and D15 (worse on none; gains at N ≤ 512). Remaining before adopting: the team
      decision, and the official grader on all 12 public instances with `solver_v02_regime.py`.
+  2e. **E15 (2026-11-21, eytanezer):** window LNS is **closed** (negative). On all 9 B/C/D, x* is the certified
+     global optimum of every window up to m = N/4 (sub-problem certificate PSD), and LNS accepted 0 windows at
+     R = 6 s while starts gained +2.9% on average. Escaping x* needs > 25% of the samples to change at once.
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -1607,6 +1656,6 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`) |
-| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |

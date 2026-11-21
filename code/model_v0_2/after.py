@@ -26,6 +26,9 @@ Strategies (docs/local_minima_research.md §4-5):
                 rank-r relaxation for a share rho of the time left, randomized rounding, then L-BFGS from the
                 roundings far from x* (best f first) until the time is up
   relax_rand    the same from a random rank-r point: no eigenvector. E12 asks whether starting at x* matters
+  lns           window large-neighbourhood search (E15, model_v0_2/lns.py): fix x* outside a window of m samples,
+                re-solve the window's small unimodular sub-problem by SDR multistart, accept only decreases, and
+                polish with full L-BFGS every few accepted windows
 `.info` records every escape attempt (kind, f of its start, f after L-BFGS, time), the number of attempts, and
 when the first improvement happened.
 """
@@ -44,10 +47,13 @@ from .utils import SubClock
 MIN_LEFT = 0.3           # seconds: do not start an escape with less time than this
 IMPROVE = 1e-9           # relative decrease that counts as an improvement (far below the grader's 1e-4 tie rule)
 STRATEGIES = ("none", "starts", "perturb", "rank2", "guided", "window", "rank2_starts", "relax_lift",
-              "relax_rand")
+              "relax_rand", "lns")
 # relax_*: rank r, complex128 continuation of the relaxed solve, share rho of the time left for that solve.
 # Defaults until the E12 pilot fixes them (docs/local_minima_research.md §6); run_after(relax_kw=...) overrides.
 RELAX = {"rank": 2, "double": False, "rho": 0.5}
+# lns: window size m, seconds per window sub-solve, window kind, full polish after this many accepted windows.
+# Defaults until the E15 pilot fixes them; run_after(lns_kw=...) overrides.
+LNS = {"m": 128, "sub_t": 0.2, "kind": "contig", "polish_every": 5}
 
 
 def _polish(param, x, clock, A64):
@@ -182,6 +188,26 @@ def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, info
         info["relax_rounds"] = rounds
 
 
+def _lns(param, T, clock, A64, rng, info=None, **kw):
+    """Window LNS (lns.lns_search). Every new best point goes to the tracker with its exact value; the attempt log
+    gets one row per accepted window, so n_improved counts accepted windows plus improving polishes."""
+    from .lns import lns_search
+
+    def on_point(x, f):
+        f_exact = float(param.objective(x))
+        if f_exact < T.best.f * (1 - IMPROVE):
+            T.best.offer(x, f_exact)
+            if T.t_first is None:
+                T.t_first = clock.elapsed()
+            T.attempts.append({"kind": "lns", "f_start": None, "f_end": f_exact, "t": clock.elapsed(),
+                               "improved": True})
+
+    st = lns_search(param, T.best.x, clock, rng, lambda x: _polish(param, x, clock, A64), min_left=MIN_LEFT,
+                    on_point=on_point, **kw)
+    if info is not None:
+        info["lns"] = st
+
+
 def _guided(param, T, clock, A64, rng, k=4, tries=4, info=None):
     """Certificate-guided rank-1 kicks: score all kick candidates in one block product, polish the best few.
     Eigenvectors as in _rank2 (time share, warm start, "no direction found" ends the strategy)."""
@@ -207,7 +233,7 @@ def _guided(param, T, clock, A64, rng, k=4, tries=4, info=None):
         info["guided_rounds"] = rounds
 
 
-def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None, relax_kw=None):
+def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None, relax_kw=None, lns_kw=None):
     """Run after-convergence strategy `name` (see STRATEGIES) from the stuck point x_star until the clock ends.
 
     Parameters
@@ -217,6 +243,7 @@ def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None,
     cands : spectral candidates as (f, label, x) (from spectral_start(keep=...)), for "starts" and the hybrid.
     used_label : the spectral candidate the main run started from (not repeated by "starts").
     relax_kw : overrides of RELAX (rank, double, rho) for relax_lift / relax_rand (the E12 pilot uses it).
+    lns_kw : overrides of LNS (m, sub_t, kind, polish_every) for lns (the E15 pilot uses it).
 
     Returns core.Best with `.info` = {strategy, f_star, attempts, n_attempts, n_improved, t_first_improvement, ...}.
     """
@@ -239,6 +266,8 @@ def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None,
         elif name in ("relax_lift", "relax_rand"):
             _relax(param, T, clock, A64, rng, "lift" if name == "relax_lift" else "random",
                    **{**RELAX, **(relax_kw or {})}, info=info)
+        elif name == "lns":
+            _lns(param, T, clock, A64, rng, info=info, **{**LNS, **(lns_kw or {})})
         elif name == "rank2_starts":
             _rank2(param, T, SubClock(clock, 0.5 * clock.left()), A64, rng, info=info)
             _starts(param, T, clock, A64, rng, cands, used_label)

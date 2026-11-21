@@ -1,0 +1,164 @@
+--- B_1.npz: N=2048 (load 2 s)
+B_1: lambda_min(S) = -0.05216, 297 negative eigenvalues, top 10% of samples hold 23% of the negative-eigenspace energy
+  m=   64 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.11e-15); guided +1.11e-15
+  m=  128 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.1e-15); guided -6.94e-16
+  m=  256 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.45e-15); guided -1.38e-15
+  m=  512 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.27e-15); guided -5.12e-15
+  m=  768 (37.5% of N): contiguous windows with a negative sub-certificate 1/20 (min -0.000729); guided -2.23e-15
+  m= 1024 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.016); guided -0.0208
+  m= 1536 (75.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0382); guided -0.043
+--- B_2.npz: N=2048 (load 1 s)
+  froze B_2 s0: f*=0.013560, idle R=9.55s
+B_2: lambda_min(S) = -0.0477, 294 negative eigenvalues, top 10% of samples hold 23% of the negative-eigenspace energy
+  m=   64 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -1.06e-15); guided +7.03e-16
+  m=  128 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -6e-15); guided +2.34e-15
+  m=  256 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -8.15e-15); guided +4.33e-16
+  m=  512 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.45e-15); guided +2.39e-15
+  m=  768 (37.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -2.61e-15); guided +4.15e-15
+  m= 1024 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0135); guided -0.0194
+  m= 1536 (75.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0353); guided -0.039
+--- B_3.npz: N=2048 (load 1 s)
+  froze B_3 s0: f*=0.013275, idle R=10.54s
+B_3: lambda_min(S) = -0.05088, 291 negative eigenvalues, top 10% of samples hold 23% of the negative-eigenspace energy
+  m=   64 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -1.99e-15); guided -3.64e-15
+  m=  128 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.22e-15); guided -7.44e-16
+  m=  256 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.82e-15); guided -9.59e-16
+  m=  512 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.13e-15); guided +3.26e-15
+  m=  768 (37.5% of N): contiguous windows with a negative sub-certificate 1/20 (min -0.000962); guided -5.91e-15
+  m= 1024 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0151); guided -0.0208
+  m= 1536 (75.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.038); guided -0.0418
+--- C_1.npz: N=2048 (load 1 s)
+  froze C_1 s0: f*=0.012183, idle R=10.30s
+C_1: lambda_min(S) = -0.05752, 283 negative eigenvalues, top 10% of samples hold 24% of the negative-eigenspace energy
+  m=   64 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -1.78e-15); guided +1.49e-15
+  m=  128 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.77e-15); guided -4e-15
+  m=  256 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -7.32e-15); guided -3.16e-15
+  m=  512 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.7e-15); guided +5.38e-16
+  m=  768 (37.5% of N): contiguous windows with a negative sub-certificate 1/20 (min -0.000116); guided -0.000698
+  m= 1024 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0182); guided -0.0243
+  m= 1536 (75.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0429); guided -0.0465
+--- C_2.npz: N=2048 (load 1 s)
+  froze C_2 s0: f*=0.009431, idle R=10.03s
+C_2: lambda_min(S) = -0.057, 274 negative eigenvalues, top 10% of samples hold 25% of the negative-eigenspace energy
+  m=   64 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -2.46e-15); guided +2.22e-16
+  m=  128 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.23e-15); guided +2.22e-15
+  m=  256 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.01e-15); guided +1.91e-16
+  m=  512 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.71e-15); guided +3.91e-15
+  m=  768 (37.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.89e-15); guided +2.6e-15
+  m= 1024 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0165); guided -0.0215
+  m= 1536 (75.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.042); guided -0.0445
+--- C_3.npz: N=2048 (load 1 s)
+  froze C_3 s0: f*=0.009529, idle R=9.76s
+C_3: lambda_min(S) = -0.05488, 280 negative eigenvalues, top 10% of samples hold 24% of the negative-eigenspace energy
+  m=   64 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -2.28e-15); guided -1.11e-15
+  m=  128 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.08e-15); guided -2.67e-15
+  m=  256 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.46e-15); guided +1.56e-15
+  m=  512 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.71e-15); guided -1.08e-15
+  m=  768 (37.5% of N): contiguous windows with a negative sub-certificate 1/20 (min -0.00137); guided -0.000689
+  m= 1024 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.018); guided -0.0235
+  m= 1536 (75.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0405); guided -0.0436
+--- D_1.npz: N=4096 (load 9 s)
+  froze D_1 s0: f*=0.011376, idle R=1.46s
+D_1: lambda_min(S) = -0.04716, 598 negative eigenvalues, top 10% of samples hold 22% of the negative-eigenspace energy
+  m=   64 ( 1.6% of N): contiguous windows with a negative sub-certificate 0/20 (min -1.55e-15); guided -4.44e-16
+  m=  128 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.11e-15); guided -3.51e-16
+  m=  256 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -4.88e-15); guided -6.89e-16
+  m=  512 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -8.82e-15); guided -5.58e-16
+  m=  768 (18.8% of N): contiguous windows with a negative sub-certificate 0/20 (min -5.61e-15); guided +3.68e-15
+  m= 1024 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -7.5e-15); guided +2.82e-15
+  m= 1536 (37.5% of N): contiguous windows with a negative sub-certificate 1/20 (min -0.000748); guided +7.3e-16
+  m= 2048 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0159); guided -0.0191
+--- D_2.npz: N=4096 (load 9 s)
+  froze D_2 s0: f*=0.011583, idle R=4.88s
+D_2: lambda_min(S) = -0.05235, 584 negative eigenvalues, top 10% of samples hold 23% of the negative-eigenspace energy
+  m=   64 ( 1.6% of N): contiguous windows with a negative sub-certificate 0/20 (min -1.37e-15); guided +1.55e-15
+  m=  128 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -3.56e-15); guided +1.71e-15
+  m=  256 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -7.24e-15); guided -7.14e-16
+  m=  512 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -8.12e-15); guided -3.66e-16
+  m=  768 (18.8% of N): contiguous windows with a negative sub-certificate 0/20 (min -7.07e-15); guided -7.16e-15
+  m= 1024 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.09e-15); guided +2.04e-15
+  m= 1536 (37.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -7.56e-15); guided +6.01e-16
+  m= 2048 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0134); guided -0.0196
+--- D_3.npz: N=4096 (load 9 s)
+  froze D_3 s0: f*=0.011988, idle R=0.00s
+D_3: lambda_min(S) = -0.04837, 592 negative eigenvalues, top 10% of samples hold 23% of the negative-eigenspace energy
+  m=   64 ( 1.6% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.61e-13); guided -4.25e-13
+  m=  128 ( 3.1% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.66e-13); guided -5.52e-13
+  m=  256 ( 6.2% of N): contiguous windows with a negative sub-certificate 0/20 (min -5.96e-13); guided -5.45e-13
+  m=  512 (12.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -6.57e-13); guided -7.06e-13
+  m=  768 (18.8% of N): contiguous windows with a negative sub-certificate 0/20 (min -8.36e-13); guided -8.28e-13
+  m= 1024 (25.0% of N): contiguous windows with a negative sub-certificate 0/20 (min -1.07e-12); guided -1.06e-12
+  m= 1536 (37.5% of N): contiguous windows with a negative sub-certificate 0/20 (min -2.46e-12); guided -2.85e-12
+  m= 2048 (50.0% of N): contiguous windows with a negative sub-certificate 20/20 (min -0.0159); guided -0.0193
+--- B_1.npz: N=2048 (load 1 s)
+  B_1 starts    gain +3.550% t=6.00s lns=None
+  B_1 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 4703, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  B_1 lns_half  gain +0.000% t=5.73s lns={'tried': 6, 'accepted': 0, 'polishes': 0, 'roundings': 43, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- B_2.npz: N=2048 (load 1 s)
+  B_2 starts    gain +2.466% t=6.00s lns=None
+  B_2 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 4926, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  B_2 lns_half  gain +0.000% t=5.72s lns={'tried': 6, 'accepted': 0, 'polishes': 0, 'roundings': 42, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- B_3.npz: N=2048 (load 1 s)
+  B_3 starts    gain +1.064% t=6.00s lns=None
+  B_3 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 4586, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  B_3 lns_half  gain +0.000% t=5.76s lns={'tried': 6, 'accepted': 0, 'polishes': 0, 'roundings': 43, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- C_1.npz: N=2048 (load 1 s)
+  C_1 starts    gain +3.090% t=6.00s lns=None
+  C_1 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 4686, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  C_1 lns_half  gain +0.000% t=5.76s lns={'tried': 6, 'accepted': 0, 'polishes': 0, 'roundings': 50, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- C_2.npz: N=2048 (load 1 s)
+  C_2 starts    gain +8.115% t=6.00s lns=None
+  C_2 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 4972, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  C_2 lns_half  gain +0.000% t=5.80s lns={'tried': 6, 'accepted': 0, 'polishes': 0, 'roundings': 43, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- C_3.npz: N=2048 (load 1 s)
+  C_3 starts    gain +5.245% t=6.00s lns=None
+  C_3 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 4690, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  C_3 lns_half  gain +0.000% t=5.75s lns={'tried': 6, 'accepted': 0, 'polishes': 0, 'roundings': 43, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- D_1.npz: N=4096 (load 9 s)
+  D_1 starts    gain +0.950% t=6.01s lns=None
+  D_1 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 5798, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  D_1 lns_half  gain +0.000% t=6.11s lns={'tried': 4, 'accepted': 0, 'polishes': 0, 'roundings': 8, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- D_2.npz: N=4096 (load 9 s)
+  D_2 starts    gain +0.000% t=6.01s lns=None
+  D_2 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 6113, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  D_2 lns_half  gain +0.000% t=6.12s lns={'tried': 4, 'accepted': 0, 'polishes': 0, 'roundings': 8, 'gain_windows': 0.0, 'gain_polish': 0.0}
+--- D_3.npz: N=4096 (load 9 s)
+  D_3 starts    gain +1.739% t=6.01s lns=None
+  D_3 lns_small gain +0.000% t=5.70s lns={'tried': 29, 'accepted': 0, 'polishes': 0, 'roundings': 5626, 'gain_windows': 0.0, 'gain_polish': 0.0}
+  D_3 lns_half  gain +0.000% t=6.17s lns={'tried': 4, 'accepted': 0, 'polishes': 0, 'roundings': 8, 'gain_windows': 0.0, 'gain_polish': 0.0}
+# E15 report: window LNS (macOS-26.6.2-arm64-arm-64bit-Mach-O)
+
+## Window-certificate scan (seed 0 stuck points, long run)
+
+Share of 20 random contiguous windows whose sub-problem certificate has a negative eigenvalue (0/20 = x* is the proven global optimum of every such window). In brackets: the guided window (the m samples with the most negative-eigenspace energy) - n = negative, 0 = PSD.
+
+| instance | N | lambda_min(S) | #neg | top-10% energy | m=64 | m=128 | m=256 | m=512 | m=768 | m=1024 | m=1536 | m=2048 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B_1 | 2048 | -0.0522 | 297 | 23% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 1/20 (0) | 20/20 (n) | 20/20 (n) | - |
+| B_2 | 2048 | -0.0477 | 294 | 23% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 20/20 (n) | 20/20 (n) | - |
+| B_3 | 2048 | -0.0509 | 291 | 23% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 1/20 (0) | 20/20 (n) | 20/20 (n) | - |
+| C_1 | 2048 | -0.0575 | 283 | 24% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 1/20 (n) | 20/20 (n) | 20/20 (n) | - |
+| C_2 | 2048 | -0.0570 | 274 | 25% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 20/20 (n) | 20/20 (n) | - |
+| C_3 | 2048 | -0.0549 | 280 | 24% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 1/20 (n) | 20/20 (n) | 20/20 (n) | - |
+| D_1 | 4096 | -0.0472 | 598 | 22% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 1/20 (0) | 20/20 (n) |
+| D_2 | 4096 | -0.0523 | 584 | 23% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 20/20 (n) |
+| D_3 | 4096 | -0.0484 | 592 | 23% | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 0/20 (0) | 20/20 (n) |
+
+## Duel at R = 6 s (fresh clock, same x*, 1 thread)
+
+| instance | starts | lns_small (m=128) | lns_half (m=N/2) | windows accepted (small / half) |
+|---|---|---|---|---|
+| B_1 | +3.55% | +0.00% | +0.00% | 0/29 / 0/6 |
+| B_2 | +2.47% | +0.00% | +0.00% | 0/29 / 0/6 |
+| B_3 | +1.06% | +0.00% | +0.00% | 0/29 / 0/6 |
+| C_1 | +3.09% | +0.00% | +0.00% | 0/29 / 0/6 |
+| C_2 | +8.11% | +0.00% | +0.00% | 0/29 / 0/6 |
+| C_3 | +5.25% | +0.00% | +0.00% | 0/29 / 0/6 |
+| D_1 | +0.95% | +0.00% | +0.00% | 0/29 / 0/4 |
+| D_2 | +0.00% | +0.00% | +0.00% | 0/29 / 0/4 |
+| D_3 | +1.74% | +0.00% | +0.00% | 0/29 / 0/4 |
+
+## Decision (rule fixed before the full run)
+
+* Small windows (m <= N/4): **closed** - no negative sub-certificate on any instance.
+* Wins over starts (of 9 instances; tie = 1e-4): lns_small 0, lns_half 0. A full duel is warranted only with >= 5 of 9.
