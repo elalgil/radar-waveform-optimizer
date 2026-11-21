@@ -484,6 +484,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E13 | Regimes: which measurable features separate A/B/C/D, and does sizing the stages from them help? d15 / d17 / regime / regime + start cap on 10 public + 5 synthetic mixed instances, both runs, 2 repeats | done | M4 | `code/experiments/e13_regimes.py`, `code/experiments/mixed_instances.py`, `code/model_v0_2/regime.py`, `code/results/e13_regimes.{json,log}`, `e13_regimes_report.md`, `e13_regime_grader_check.log` |
 | E14 | Held-out check of D19 vs D17 / D15 on 12 new synthetic instances (N = 64–2048), rule fixed before the run | done (passes) | M4 | `code/experiments/e14_heldout.py`, `code/experiments/mixed_instances.py` (HELDOUT), `code/results/e14_heldout.{json,log}`, `e14_heldout_report.md` |
 | E15 | Window LNS: can re-solving a window of the pulse (rest fixed) escape x*? Window-certificate scan on 9 B/C/D + duel vs starts at R = 6 s | done (negative: x* is the certified optimum of every window up to m = N/4; 0 windows accepted anywhere) | M4 | `code/model_v0_2/lns.py`, `code/experiments/e15_window_lns.py`, `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md` |
+| E17 | L-BFGS memory m ∈ {10, 20, 40, 80} on the v0.1.1 default (D19): fresh full runs, 9 public B/C/D + H1–H8, 3 seeds, both runs; rule fixed in advance (Track A1) | **closed, negative**: no m qualifies; m = 10 stays | WIN-I5-120U | `code/experiments/e17_lbfgs_memory.py`, `code/results/e17_lbfgs_memory.json`, `e17_run.log`, `e17_report{,_public,_synthetic}.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1551,6 +1552,62 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **Files:** `code/model_v0_2/lns.py`, `after.py` (strategy `lns`), `code/experiments/e15_window_lns.py`,
   `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md`.
 
+### E17. L-BFGS memory on the v0.1.1 default (2026-11-21, elalgil; Track A1, design and rule fixed before the run)
+* **Question:** scipy's L-BFGS memory m = 10 (maxcor) was never tuned (D14). Does m = 20, 40 or 80 make the default
+  solver D19 better, in both runs? Why it might: the problem is badly conditioned (curvature ~0.01 to ~14, D3), and
+  the m correction pairs are L-BFGS's only model of that curvature. Why it might not: a larger m costs more per
+  iteration. In the smoke test (B_1 short, not a result) m = 80 took 4.0 ms per evaluation against 2.7 ms for
+  m = 10, so 786 evaluations against 1171 in the same 4.5 s.
+* **Setup:**
+  * Arms m ∈ {10 (reference), 20, 40, 80}, set through the new `model_v0_1_1.local_lbfgs.DEFAULT_MEMORY`. Every
+    L-BFGS run of the solver reads it: main descent, starts, perturbation, SDR multistart. The default stays 10.
+  * Each run is a complete `regime.run_regime(param, T, start_cap=None, seed)` call (the `solver_v011.py` path), so
+    the memory affects the whole descent, not only a stage. T = 5 s and 20 s.
+  * Paired by (instance, seed, T); arm order rotated.
+  * Points: 9 public B/C/D and 8 synthetic H1–H8, seeds 0–2: 408 runs. A_1 is a sanity point only (m = 10 and
+    80; it must stay at −3.650098).
+  * Machine `WIN-I5-120U` (stored in the JSON), one thread, kept awake, nothing else running. About 1.6 h.
+* **Rule** (in the script's docstring; for each run length and each m ≠ 10):
+  * The paired gain is g = (f_10 − f_m) / max(|f_10|, 1e-3). The floor keeps f ≈ 0 instances (H5, H8) from
+    dominating (E12 caveat).
+  * (a) mean g ≥ +0.5%.
+  * (b) better on ≥ 2/3 of the *non-tied* instances, where an instance is tied if |its mean g| < 0.1%. Unlike E12's
+    (b), ties do not count as losses.
+  * (c) worst instance mean ≥ −1%.
+  * (d) public-only and synthetic-only means both > 0.
+  * (e) no return after T, and none after 0.9 T + 0.1 s.
+  * **Adoption:** an m that qualifies in **both** runs (one setting, as D15). Among several, the highest mean of
+    the two runs, except that a smaller m within 0.3% of it wins. Otherwise m = 10 stays. A one-run qualifier is
+    reported, not adopted.
+* **Result (WIN-I5-120U, 2026-11-21, one thread, kept awake, idle; 408 runs + 4 sanity runs, 0 late):**
+
+  | run | m | mean g | better / tied / worse | worst instance | public mean | synthetic mean | rule (a,b,c,d,e) |
+  |---|---|---|---|---|---|---|---|
+  | short | 20 | +0.81% | 5/4/8 | C_2 −2.75% | +0.28% | +1.42% | ✓ ✗ ✗ ✓ ✓ |
+  | short | 40 | −0.44% | 5/4/8 | C_3 −5.53% | −0.97% | +0.16% | ✗ ✗ ✗ ✗ ✓ |
+  | short | 80 | −1.49% | 4/3/10 | C_3 −7.80% | −1.34% | −1.67% | ✗ ✗ ✗ ✗ ✓ |
+  | long | 20 | −2.09% | 6/2/9 | H5 −28.19% | −0.86% | −3.48% | ✗ ✗ ✗ ✗ ✓ |
+  | long | 40 | +0.48% | 7/3/7 | H3 −3.24% | −0.20% | +1.26% | ✗ ✗ ✗ ✗ ✓ |
+  | long | 80 | +0.12% | 8/2/7 | C_1 −2.96% | −0.11% | +0.37% | ✗ ✗ ✗ ✗ ✓ |
+
+  * **Decision by the rule: no m qualifies in either run, so m = 10 stays** (`DEFAULT_MEMORY = 10`, no default
+    change). A_1 stays at −3.650098 with m = 10 and 80.
+  * **No signal, only noise.** No m wins on rule (b) anywhere. The signs flip between the runs (m = 20: +0.81%
+    short, −2.09% long), and the per-instance results flip too (C_1 +5.6% short, −6.8% long at m = 20). The
+    per-seed spread of g is 6–13% (31 of 51 m = 20 pairs differ by > 1%). The mechanism: a different m sends the
+    descent from the same start into a different local minimum, so f varies by a few percent whatever m is, and
+    the multistart stages repeat that. The memory does not change *how good* the minima found are.
+  * **The cost side is real:** the median time per evaluation rises with m (short: 2.39 ms at m = 10, 2.70 ms at
+    m = 80; long: 2.33 → 3.09 ms), so m = 80 makes ~16–18% fewer evaluations (median ratio 0.82–0.84). Nothing
+    buys that back. Per-evaluation times above are this laptop's, not comparable to M4.
+  * **What it does not show:** the H5 swings (+12.6% / −28.2%) are an f ≈ 0 instance even after the 1e-3 floor;
+    they decide no rule here. Only 3 seeds and one machine; M4 was not run. On M4 the matvec is faster, so the
+    O(mN) L-BFGS overhead is a larger share of each evaluation, which would make large m look worse, not better.
+  * **Conclusion:** Track A1 is closed, negative. The L-BFGS memory is not a lever for this problem. Further gains
+    must come from where the descent starts (A2) or from more starts (A3).
+* **Files:** `code/experiments/e17_lbfgs_memory.py`, `code/results/e17_lbfgs_memory.json`, `e17_run.log`,
+  `e17_report{,_public,_synthetic}.md`.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -1568,6 +1625,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   (spectral + L-BFGS complex64 → complex128, then "starts"), plus SDR multistart when ≥ 100 more solves fit.
   Track A of `docs/research_status_review_21_11_2026.md` builds on it (plan: A1 L-BFGS memory, A2 wanted-signal
   starts, A3 batched multi-start behind a go/no-go test; the review's Direction 1 is already rejected by E13).
+  **A1 done (E17, 2026-11-21): negative.** No memory m ∈ {20, 40, 80} beats m = 10 by the pre-registered rule; the
+  differences are local-minimum noise (per-seed spread 6–13%) and a larger m costs up to ~18% of the evaluations.
+  m = 10 stays. Next: A2.
 * **Previous default:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
   variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
@@ -1576,7 +1636,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   `code/improved_baseline/solver_spectral_gd.py`).
 * **Baselines are v2 (D11):** complex64 and a fair λ_max. The v2 reference values are in
   `code/results/values.json` (Apple M4). This also changes the GD phase of the stage 1 solver (D11, consequence 2).
-* **Being run:** nothing. E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
+* **Being run:** nothing on WIN-I5-120U (E17 finished 2026-11-21); E16 by eytanezer. E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
 * **Next:**
   0. **O5, remaining part:** a clean back-to-back check of spectral + GD against GD from x0 on v2, long runs on
      C_1 and D_1 (E6b covered B_1 and the short runs). Run it on an idle machine.
@@ -1592,7 +1652,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
        then decide. Untested lever (E9b): with exploration on, cap the spectral start near its ~1.5–2 s plateau
        (E5) instead of 0.35 of the budget, which gives about 40% more exploration runs in the long run.
      * confirm on all 12 public instances with the official grader;
-     * tune the L-BFGS memory;
+     * ~~tune the L-BFGS memory~~: done in E17 (m = 10 stays; no m qualifies);
      * ~~ablate the starts~~: done in E8 (the spectral start alone is best, D15).
   2b. **Rank-2 escape, revisited (E11b):** the E11 0.00% was an implementation failure (unconverged rank-2
      descent). Converged, rounding + L-BFGS beat x* by +3.9% to +20.9% on 6 points, but with ~40 s of extra

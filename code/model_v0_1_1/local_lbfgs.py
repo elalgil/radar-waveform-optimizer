@@ -36,13 +36,21 @@ class _OutOfTime(Exception):
     pass
 
 
-def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=10, max_restarts=20,
+# Number of L-BFGS correction pairs (scipy's maxcor) for every run that does not pass `memory` itself. All solver
+# stages (regime.run_regime, after.starts/perturb, regime.sdr_multistart) call run_lbfgs without `memory`, so this
+# one constant sets it for the whole solver. scipy's default is 10, and so far nothing was tuned (D14). Experiment
+# E17 sweeps it by setting this constant; change it here only through a decision (AGENTS.md).
+DEFAULT_MEMORY = 10
+
+
+def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=None, max_restarts=20,
               double_on_stall=False, stop_on_stall=False):
     """L-BFGS on theta from x_init (default param.x0) until the clock runs out.
 
     Parameters
     ----------
-    A64 : complex64 copy of A, if available. memory : number of correction pairs (scipy's maxcor).
+    A64 : complex64 copy of A, if available.
+    memory : number of correction pairs (scipy's maxcor); None means DEFAULT_MEMORY, read at call time.
     max_restarts : how many times to restart if scipy stops before the time is up.
     double_on_stall : when the complex64 run stalls (scipy returns with time left), continue from the best point
         with every matvec in complex128 (param.A itself, no copy). Why (E9): the float32 stall is a resolution
@@ -59,6 +67,7 @@ def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=10, max
     ("t_stall64", "t_stall128", on the solver's clock) when the options are used.
     """
     clock = clock or Clock(max_time)
+    memory = DEFAULT_MEMORY if memory is None else memory
     N = param.N
     best = Best(clock, N)
     x0 = np.array(param.x0 if x_init is None else x_init, dtype=np.complex64)
