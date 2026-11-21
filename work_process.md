@@ -437,7 +437,15 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * The other O7 fix, the complex128 re-evaluation of the incumbent in `local_lbfgs`, was already in v0.2.
 * **Rule for changes:** a Track A upgrade becomes the v0.1.1 default only after it passes a decision rule fixed
   before its experiment, on public and synthetic held-out instances (the `--data` split of E12).
-* **Check:** official grader, all 12 public instances, both runs (`code/results/v011_grader_check.log`).
+* **Check:** official grader, all 12 public instances, both runs (`code/results/v011_grader_check.log`;
+  machine `WIN-I5-120U`, 1 thread, kept awake, 2026-11-21).
+  * **All 24 runs `ok`.** The latest returns were 4.53 s short (D_1) and 18.11 s long (B_1), within the 5 s / 20 s
+    limits.
+  * **Type A at its certified optimum** (E4) in both runs: A_1 −3.650098, A_2 −3.971315, A_3 −3.864359.
+  * Memory 1362 MB on D, set by loading as before (G1).
+  * B/C/D values, short / long: B_1 0.013515 / 0.012764, C_1 0.013732 / 0.011563, D_1 0.013859 / 0.012100.
+    These are **not** comparable with E13's grader check: that ran on the M4 (AGENTS.md §3, like with like). The
+    grader's "points 100" compares against `values.json` (the M4 baselines), so it is not an improvement claim either.
 * **Status:** active.
 
 ---

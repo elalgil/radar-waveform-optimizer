@@ -27,7 +27,7 @@ No branch on `param.kind` or max_time. At N ≥ 2048 the list is never used up, 
 | `regime.sdr_multistart` | accept a polished rounding on its exact objective (`param.objective`), not on L-BFGS's value | O7: that value may be complex64 (error up to ~2e-6) when a run ends before its complex128 continuation, while the incumbent is exact. This is the same fix as `after._Tracker`, and it costs one complex128 matvec per solve, only where solves are cheap. |
 | `solver_v011.py` | the default wrapper | marks the default; same algorithm as `solver_v011_regime.py` |
 
-**Check:** official grader on all 12 public instances, both runs: `code/results/v011_grader_check.log`.
+**Check:** official grader on all 12 public instances, both runs (`code/results/v011_grader_check.log`, `WIN-I5-120U`, 2026-11-21): all 24 runs `ok` (latest 4.53 s / 18.11 s), type A at its certified optimum.
 
 Running, from `radar_package/`:
 ```
