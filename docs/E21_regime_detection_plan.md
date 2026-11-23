@@ -92,6 +92,11 @@ The D regime (iteration-limited, open part (a)) is about *size*, not interferenc
 The comparison point for everything after (team, 2026-11-23). Before any alternative path is tried, run **the
 default alone** on every type and measure not only its f but **how far from optimal it is**:
 
+* **Changed in stage 0 (smoke, before any data):** the dual-bound gap is loose on B-like instances too (T1: 26%,
+  the SDP relaxation is not tight there, as E4/E13 found), so it cannot select. The primary measure is the
+  **regret against the best known f** (a 60 s reference run per instance + every run of E21a); the certificate is
+  kept as "certified optimal" where it closes. And T1 is the public B_1/B_2 themselves: the resampled generator
+  made much easier instances (f ≈ 0.0027 vs 0.013). E21a is pre-registered in `work_process.md` §3.
 * **Arms:** W0 (the default) and W0b (the default again, A/A noise). 2 arms instead of 8.
 * **Instances and runs:** the 7 types of §5 × 2 instances × 2 seeds × both runs = 56 points, 112 runs, ≈ 21 min.
 * **Per type, offline (not timed):**
@@ -110,9 +115,11 @@ default alone** on every type and measure not only its f but **how far from opti
 ## 5b. Safety rule for any special path: public-identical by construction
 
 A special path is switched on **only for a regime label that no public instance (and no H instance) gets**. The
-detector is checked first on all 12 public instances and on the H instances (features and label only, no solver
-runs; the H sets are not run in E21/E22): they must all get the label that keeps the default (barrage, or
-solved-wanted for A), so that an H-like hidden instance cannot switch to a special path by mistake. Then the public results are **bit-identical** to today's, whatever the path
+detector is checked first on all 12 public instances (features and label only): they must all get the label that
+keeps the default (barrage, or solved-wanted for A). **Checked 2026-11-23 (stage 0): A_1–3 → solved-wanted, all
+nine B/C/D → barrage.** Correction to an earlier draft: the H instances are *not* barrage by measurement. Their
+chirped energy is 72–81% (public: 12–15%), so H1–H6 and H8 are labeled **swept** (H7: solved-wanted). They are
+existing examples of type T5; a swept path would act on them. The guarantee is for the public instances. Then the public results are **bit-identical** to today's, whatever the path
 does elsewhere, and E22 only has to show that the path helps its own type and that the detector does not
 misfire. Labels are computed from measured features, never `param.kind`.
 
@@ -198,8 +205,8 @@ with room → E22 confirmation on fresh instances → default change only after 
 1. Tier for E21b (S / M / L, §5c), decided after E21a.
 2. Whether to include public B_1 and C_1 in E21 as anchors (+2 instances; they are type T1 anyway).
    **Decided 2026-11-23: no H sets in E21/E22 runs.** They resemble the public instances on tone share and band
-   coverage (85% tones, full band), differ only in chirped energy (74–81% vs 13%), which T5 (swept) covers. They
-   stay in the zero-cost detector check of §5b (features and label only, no solver runs).
+   coverage (85% tones, full band) and differ in chirped energy (72–81% vs 13%): the detector labels them swept
+   (§5b), so they are seen examples of T5, which E21 generates fresh.
 3. Which arms to keep (§4); W3 (window LNS) and W4 (TF path starts) carry the most new information.
 4. Whether stage 3 (the D lever) is planned in parallel (code only) while E21 runs.
 

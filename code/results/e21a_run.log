@@ -1,0 +1,143 @@
+machine: WIN-I5-120U (Windows-11-10.0.26200-SP0, 12 CPUs, BLAS threads 1)
+  sanity A_1 short: f=-3.650098 t=4.45s
+  sanity A_1 long: f=-3.650098 t=17.95s
+--- T1 (barrage) k=0: N=2048 K=4096 (built in 3.7 s)
+  T1 k0 reference (60 s): f=0.012287 t=54.0s label=barrage/converging
+  T1 k0 s0 short W0  f=0.013155 t=4.25s label=barrage/iteration-limited plan=['starts', 'auto'] left=0.25s gap=82.90% lam_min=-5.22e-02
+  T1 k0 s0 short W0b f=0.012744 t=4.50s label=barrage/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T1 k0 s0 long  W0b f=0.012482 t=18.01s label=barrage/converging plan=['relax_spec'] left=7.54s
+  T1 k0 s0 long  W0  f=0.012482 t=18.01s label=barrage/converging plan=['relax_spec'] left=7.55s gap=81.98% lam_min=-4.92e-02
+  T1 k0 s1 short W0  f=0.013164 t=4.50s label=barrage/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=82.92% lam_min=-5.60e-02
+  T1 k0 s1 short W0b f=0.013185 t=4.50s label=barrage/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T1 k0 s1 long  W0b f=0.012728 t=18.01s label=barrage/converging plan=['relax_spec'] left=9.96s
+  T1 k0 s1 long  W0  f=0.012847 t=18.00s label=barrage/converging plan=['relax_spec'] left=7.77s gap=82.49% lam_min=-5.48e-02
+--- T1 (barrage) k=1: N=2048 K=4096 (built in 3.5 s)
+  T1 k1 reference (60 s): f=0.012318 t=54.0s label=barrage/converging
+  T1 k1 s0 short W0  f=0.013515 t=4.50s label=barrage/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=83.82% lam_min=-5.12e-02
+  T1 k1 s0 short W0b f=0.013500 t=4.50s label=barrage/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T1 k1 s0 long  W0b f=0.013295 t=17.81s label=barrage/converging plan=['relax_spec'] left=9.15s
+  T1 k1 s0 long  W0  f=0.013295 t=17.95s label=barrage/converging plan=['relax_spec'] left=9.13s gap=83.56% lam_min=-5.19e-02
+  T1 k1 s1 short W0  f=0.013519 t=4.50s label=barrage/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=83.83% lam_min=-5.16e-02
+  T1 k1 s1 short W0b f=0.013519 t=4.50s label=barrage/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T1 k1 s1 long  W0b f=0.013026 t=18.00s label=barrage/converging plan=['relax_spec'] left=4.68s
+  T1 k1 s1 long  W0  f=0.012712 t=18.01s label=barrage/converging plan=['relax_spec'] left=9.45s gap=82.80% lam_min=-4.97e-02
+--- T2 (partial-band) k=0: N=2048 K=4096 (built in 3.1 s)
+  T2 k0 reference (60 s): f=0.002740 t=54.0s label=partial-band/converging
+  T2 k0 s0 short W0  f=0.004655 t=4.50s label=partial-band/converging plan=['starts', 'auto'] left=0.75s gap=46.55% lam_min=-6.61e-02
+  T2 k0 s0 short W0b f=0.004655 t=4.50s label=partial-band/converging plan=['starts', 'auto'] left=0.78s
+  T2 k0 s0 long  W0b f=0.003122 t=18.01s label=partial-band/converging plan=['relax_spec'] left=10.31s
+  T2 k0 s0 long  W0  f=0.003830 t=18.01s label=partial-band/converging plan=['relax_spec'] left=7.77s gap=38.30% lam_min=-7.06e-02
+  T2 k0 s1 short W0  f=0.004919 t=4.50s label=partial-band/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=49.19% lam_min=-8.74e-02
+  T2 k0 s1 short W0b f=0.005010 t=4.50s label=partial-band/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T2 k0 s1 long  W0b f=0.003090 t=18.01s label=partial-band/converging plan=['relax_spec'] left=10.17s
+  T2 k0 s1 long  W0  f=0.002954 t=18.01s label=partial-band/converging plan=['relax_spec'] left=9.47s gap=29.54% lam_min=-4.79e-02
+--- T2 (partial-band) k=1: N=2048 K=4096 (built in 3.1 s)
+  T2 k1 reference (60 s): f=0.006641 t=54.0s label=partial-band/converging
+  T2 k1 s0 short W0  f=0.009142 t=4.51s label=partial-band/converging plan=['starts', 'auto'] left=0.61s gap=91.42% lam_min=-9.24e-02
+  T2 k1 s0 short W0b f=0.009246 t=4.50s label=partial-band/converging plan=['starts', 'auto'] left=0.82s
+  T2 k1 s0 long  W0b f=0.007069 t=18.01s label=partial-band/converging plan=['relax_spec'] left=10.92s
+  T2 k1 s0 long  W0  f=0.007069 t=18.01s label=partial-band/converging plan=['relax_spec'] left=11.01s gap=70.69% lam_min=-8.69e-02
+  T2 k1 s1 short W0  f=0.009511 t=4.50s label=partial-band/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=95.11% lam_min=-7.62e-02
+  T2 k1 s1 short W0b f=0.009511 t=4.50s label=partial-band/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T2 k1 s1 long  W0b f=0.007565 t=17.88s label=partial-band/converging plan=['relax_spec'] left=9.44s
+  T2 k1 s1 long  W0  f=0.007565 t=18.01s label=partial-band/converging plan=['relax_spec'] left=9.46s gap=75.65% lam_min=-8.00e-02
+--- T3 (spot) k=0: N=2048 K=4128 (built in 3.2 s)
+  T3 k0 reference (60 s): f=0.000558 t=54.0s label=spot/iteration-limited
+  T3 k0 s0 short W0  f=0.001101 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=10.27% lam_min=-7.44e-03
+  T3 k0 s0 short W0b f=0.001093 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k0 s0 long  W0b f=0.000840 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k0 s0 long  W0  f=0.000836 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=7.62% lam_min=-3.30e-03
+  T3 k0 s1 short W0  f=0.001076 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=10.02% lam_min=-5.03e-03
+  T3 k0 s1 short W0b f=0.001077 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k0 s1 long  W0b f=0.000818 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k0 s1 long  W0  f=0.000825 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=7.51% lam_min=-3.39e-03
+--- T3 (spot) k=1: N=2048 K=4128 (built in 3.1 s)
+  T3 k1 reference (60 s): f=0.000587 t=54.0s label=spot/iteration-limited
+  T3 k1 s0 short W0  f=0.001062 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=10.02% lam_min=-5.99e-03
+  T3 k1 s0 short W0b f=0.001060 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k1 s0 long  W0b f=0.000758 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k1 s0 long  W0  f=0.000765 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=7.05% lam_min=-4.07e-03
+  T3 k1 s1 short W0  f=0.001054 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=9.94% lam_min=-5.18e-03
+  T3 k1 s1 short W0b f=0.001049 t=4.50s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k1 s1 long  W0b f=0.000792 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T3 k1 s1 long  W0  f=0.000793 t=18.00s label=spot/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=7.33% lam_min=-3.02e-03
+--- T4 (pulsed) k=0: N=2048 K=4096 (built in 4.7 s)
+  T4 k0 reference (60 s): f=0.025769 t=54.0s label=pulsed/converging
+  T4 k0 s0 short W0  f=0.027719 t=4.50s label=pulsed/converging plan=['starts', 'auto'] left=1.48s gap=84.93% lam_min=-1.46e-01
+  T4 k0 s0 short W0b f=0.027730 t=4.50s label=pulsed/converging plan=['starts', 'auto'] left=1.47s
+  T4 k0 s0 long  W0b f=0.025982 t=18.01s label=pulsed/converging plan=['relax_spec'] left=11.10s
+  T4 k0 s0 long  W0  f=0.025982 t=17.80s label=pulsed/converging plan=['relax_spec'] left=11.20s gap=83.92% lam_min=-1.08e-01
+  T4 k0 s1 short W0  f=0.028156 t=4.51s label=pulsed/converging plan=['starts', 'auto'] left=1.10s gap=85.16% lam_min=-1.30e-01
+  T4 k0 s1 short W0b f=0.028156 t=4.50s label=pulsed/converging plan=['starts', 'auto'] left=0.90s
+  T4 k0 s1 long  W0b f=0.026080 t=18.00s label=pulsed/converging plan=['relax_spec'] left=8.91s
+  T4 k0 s1 long  W0  f=0.025849 t=17.80s label=pulsed/converging plan=['relax_spec'] left=11.23s gap=83.84% lam_min=-1.26e-01
+--- T4 (pulsed) k=1: N=2048 K=4096 (built in 4.7 s)
+  T4 k1 reference (60 s): f=0.024182 t=54.0s label=pulsed/converging
+  T4 k1 s0 short W0  f=0.026655 t=4.50s label=pulsed/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=86.71% lam_min=-9.92e-02
+  T4 k1 s0 short W0b f=0.026655 t=4.50s label=pulsed/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T4 k1 s0 long  W0b f=0.025219 t=17.95s label=pulsed/converging plan=['relax_spec'] left=9.89s
+  T4 k1 s0 long  W0  f=0.025219 t=17.83s label=pulsed/converging plan=['relax_spec'] left=9.88s gap=85.95% lam_min=-9.17e-02
+  T4 k1 s1 short W0  f=0.025082 t=4.50s label=pulsed/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=85.87% lam_min=-1.05e-01
+  T4 k1 s1 short W0b f=0.025082 t=4.50s label=pulsed/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T4 k1 s1 long  W0b f=0.025529 t=18.01s label=pulsed/converging plan=['relax_spec'] left=9.13s
+  T4 k1 s1 long  W0  f=0.025529 t=17.73s label=pulsed/converging plan=['relax_spec'] left=9.05s gap=86.12% lam_min=-9.68e-02
+--- T5 (swept) k=0: N=2048 K=4096 (built in 3.1 s)
+  T5 k0 reference (60 s): f=0.030678 t=53.8s label=swept/converging
+  T5 k0 s0 short W0  f=0.032018 t=4.50s label=swept/converging plan=['starts', 'auto'] left=0.53s gap=69.98% lam_min=-8.71e-02
+  T5 k0 s0 short W0b f=0.031634 t=4.51s label=swept/converging plan=['starts', 'auto'] left=1.03s
+  T5 k0 s0 long  W0b f=0.031041 t=18.01s label=swept/converging plan=['relax_spec'] left=11.03s
+  T5 k0 s0 long  W0  f=0.031424 t=18.01s label=swept/converging plan=['relax_spec'] left=9.50s gap=69.41% lam_min=-8.44e-02
+  T5 k0 s1 short W0  f=0.031418 t=4.50s label=swept/converging plan=['starts', 'auto'] left=1.03s gap=69.40% lam_min=-8.31e-02
+  T5 k0 s1 short W0b f=0.032040 t=4.50s label=swept/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T5 k0 s1 long  W0b f=0.030823 t=18.01s label=swept/converging plan=['relax_spec'] left=10.58s
+  T5 k0 s1 long  W0  f=0.030823 t=18.01s label=swept/converging plan=['relax_spec'] left=10.63s gap=68.81% lam_min=-8.34e-02
+--- T5 (swept) k=1: N=2048 K=4096 (built in 3.2 s)
+  T5 k1 reference (60 s): f=0.031454 t=54.0s label=swept/converging
+  T5 k1 s0 short W0  f=0.033170 t=4.50s label=swept/converging plan=['starts', 'auto'] left=0.80s gap=69.78% lam_min=-8.48e-02
+  T5 k1 s0 short W0b f=0.033170 t=4.50s label=swept/converging plan=['starts', 'auto'] left=0.81s
+  T5 k1 s0 long  W0b f=0.032540 t=18.01s label=swept/converging plan=['relax_spec'] left=10.92s
+  T5 k1 s0 long  W0  f=0.032540 t=17.99s label=swept/converging plan=['relax_spec'] left=10.97s gap=69.19% lam_min=-9.03e-02
+  T5 k1 s1 short W0  f=0.032047 t=4.50s label=swept/converging plan=['starts', 'auto'] left=0.57s gap=68.72% lam_min=-8.91e-02
+  T5 k1 s1 short W0b f=0.032887 t=4.50s label=swept/converging plan=['starts', 'auto'] left=1.59s
+  T5 k1 s1 long  W0b f=0.031848 t=18.01s label=swept/converging plan=['relax_spec'] left=10.96s
+  T5 k1 s1 long  W0  f=0.031848 t=17.84s label=swept/converging plan=['relax_spec'] left=10.94s gap=68.52% lam_min=-8.44e-02
+--- T6 (dominant) k=0: N=2048 K=4101 (built in 3.1 s)
+  T6 k0 reference (60 s): f=0.007021 t=54.0s label=dominant/converging
+  T6 k0 s0 short W0  f=0.013349 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=89.53% lam_min=-5.60e-02
+  T6 k0 s0 short W0b f=0.013390 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k0 s0 long  W0b f=0.012200 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k0 s0 long  W0  f=0.012209 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=88.55% lam_min=-3.80e-02
+  T6 k0 s1 short W0  f=0.012988 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=89.24% lam_min=-4.75e-02
+  T6 k0 s1 short W0b f=0.012986 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k0 s1 long  W0b f=0.012104 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k0 s1 long  W0  f=0.012103 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=88.45% lam_min=-3.83e-02
+--- T6 (dominant) k=1: N=2048 K=4101 (built in 3.1 s)
+  T6 k1 reference (60 s): f=0.007579 t=54.0s label=dominant/converging
+  T6 k1 s0 short W0  f=0.013246 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=91.46% lam_min=-4.08e-02
+  T6 k1 s0 short W0b f=0.013255 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k1 s0 long  W0b f=0.012219 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k1 s0 long  W0  f=0.012221 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=90.74% lam_min=-3.79e-02
+  T6 k1 s1 short W0  f=0.012550 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=90.98% lam_min=-3.92e-02
+  T6 k1 s1 short W0b f=0.012542 t=4.50s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k1 s1 long  W0b f=0.012484 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T6 k1 s1 long  W0  f=0.012489 t=18.00s label=dominant/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=90.94% lam_min=-3.75e-02
+--- T7 (mixed) k=0: N=2048 K=4096 (built in 3.8 s)
+  T7 k0 reference (60 s): f=0.018197 t=53.8s label=mixed/converging
+  T7 k0 s0 short W0  f=0.020690 t=4.26s label=mixed/iteration-limited plan=['starts', 'auto'] left=0.24s gap=100.00% lam_min=-7.58e-02
+  T7 k0 s0 short W0b f=0.019960 t=4.50s label=mixed/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T7 k0 s0 long  W0b f=0.018407 t=18.01s label=mixed/converging plan=['relax_spec'] left=9.53s
+  T7 k0 s0 long  W0  f=0.018420 t=18.01s label=mixed/converging plan=['relax_spec'] left=9.54s gap=100.00% lam_min=-7.90e-02
+  T7 k0 s1 short W0  f=0.020920 t=4.50s label=mixed/converging plan=['starts', 'auto'] left=0.88s gap=100.00% lam_min=-9.77e-02
+  T7 k0 s1 short W0b f=0.020650 t=4.50s label=mixed/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T7 k0 s1 long  W0b f=0.018846 t=18.01s label=mixed/converging plan=['relax_spec'] left=9.89s
+  T7 k0 s1 long  W0  f=0.018180 t=18.00s label=mixed/converging plan=['relax_spec'] left=7.88s gap=100.00% lam_min=-7.27e-02
+--- T7 (mixed) k=1: N=2048 K=4096 (built in 3.8 s)
+  T7 k1 reference (60 s): f=0.021246 t=54.0s label=mixed/converging
+  T7 k1 s0 short W0  f=0.023415 t=4.50s label=mixed/converging plan=['starts', 'auto'] left=0.72s gap=100.00% lam_min=-8.13e-02
+  T7 k1 s0 short W0b f=0.023357 t=4.50s label=mixed/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T7 k1 s0 long  W0b f=0.021504 t=18.01s label=mixed/converging plan=['relax_spec'] left=10.28s
+  T7 k1 s0 long  W0  f=0.021495 t=18.01s label=mixed/converging plan=['relax_spec'] left=10.37s gap=100.00% lam_min=-8.50e-02
+  T7 k1 s1 short W0  f=0.023255 t=4.50s label=mixed/iteration-limited plan=['starts', 'auto'] left=-0.00s gap=100.00% lam_min=-8.09e-02
+  T7 k1 s1 short W0b f=0.022534 t=4.50s label=mixed/iteration-limited plan=['starts', 'auto'] left=-0.00s
+  T7 k1 s1 long  W0b f=0.021451 t=18.01s label=mixed/converging plan=['relax_spec'] left=10.25s
+  T7 k1 s1 long  W0  f=0.021451 t=18.01s label=mixed/converging plan=['relax_spec'] left=10.23s gap=100.00% lam_min=-8.10e-02

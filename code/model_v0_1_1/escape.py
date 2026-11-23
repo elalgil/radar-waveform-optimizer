@@ -32,7 +32,8 @@ Methods here (all start from x*; the caller runs L-BFGS afterwards):
 Relax and round (E11b, E12; after.py strategies relax_lift / relax_rand):
   solve_rank_lbfgs      L-BFGS on the rank-r relaxation (Y = rownorm(Z)), timed, complex64 (+ optional complex128)
   lift_rank             rank-r lift of x along u_1..u_{r-1}
-  round_candidates      randomized rounding phase(Y w), best f first, candidates near x* dropped
+  round_candidates      randomized rounding phase(Y w), best f first, candidates near x* dropped; or (E20,
+                        rounding="sweep") the 32 fixed directions of sweep_weights with a diversity filter
 """
 import time
 
@@ -260,17 +261,66 @@ def lift_rank(x, U, r, A64):
     return Y(t), t
 
 
-def round_candidates(A64, Y, x_ref, rng, n_gauss=64, max_overlap=0.95):
+SWEEP_ALPHA = tuple((2 * i + 1) * np.pi / 16 for i in range(4))    # pi/16, 3pi/16, 5pi/16, 7pi/16
+SWEEP_PHI = tuple(k * np.pi / 4 for k in range(8))                  # 0, pi/4, ..., 7pi/4
+DIVERSE = 0.95      # sweep: a candidate whose overlap with a better kept candidate is >= this is dropped (see below)
+
+
+def sweep_weights():
+    """The 32 deterministic rounding directions of the E20 "sweep" (review Direction 4.1), as a 2 x 32 matrix:
+    g(alpha, phi) = [cos alpha, e^{i phi} sin alpha], alpha in SWEEP_ALPHA, phi in SWEEP_PHI.
+
+    Why this grid: multiplying g by a unit complex number only rotates x = phase(Y g) by a global phase, which does
+    not change f. So the directions that matter form the sphere of (alpha, phi) (the Bloch sphere: polar angle
+    2 alpha, azimuth phi), and fixing the first entry real loses nothing. alpha at the 4 midpoints of [0, pi/2] mixes
+    the two relaxed columns from "mostly column 1" to "mostly column 2" in even steps (pi/8); phi gives 8 relative
+    phases. A fixed grid covers that sphere evenly, where 32 Gaussian draws leave random gaps and clumps.
+    """
+    return np.array([[np.cos(a), np.exp(1j * p) * np.sin(a)] for a in SWEEP_ALPHA for p in SWEEP_PHI]).T
+
+
+def round_candidates(A64, Y, x_ref, rng, n_gauss=64, max_overlap=0.95, rounding="gauss", diverse=DIVERSE):
     """Unimodular candidates x = phase(Y w) from a relaxed point Y, best f first, without those near x_ref.
 
-    w: the rank-2 grid of `rounding_weights` (r = 2 only) plus n_gauss complex Gaussian directions (the classical
-    randomized rounding: x = phase(Y g), g ~ CN(0, I), has the relaxation's covariance Y Y^H). All are scored with
-    one block product. n_gauss = 64 keeps that product at ~0.4 s on N = 4096 (it is ~140 columns with the grid).
-    Candidates with overlap |x^H x_ref| / N >= max_overlap are dropped: E11b showed they lead back to x_ref's basin.
+    rounding="gauss" (default; E12, E16, D21 unchanged, same rng draws):
+      w = the rank-2 grid of `rounding_weights` (r = 2 only, 65 directions) plus n_gauss complex Gaussian directions
+      (the classical randomized rounding: x = phase(Y g), g ~ CN(0, I), has the relaxation's covariance Y Y^H). All
+      are scored with one block product. n_gauss = 64 keeps that product at ~0.4 s on N = 4096 (~130 columns).
+    rounding="sweep" (E20; rank 2 only, any other rank falls back to "gauss"):
+      w = the 32 directions of `sweep_weights`, scored with one N x 32 block product (complex64 A), no rng draw.
+      * Note: these 32 directions are a subset of the gauss path's 65-direction grid (alpha = (2i+1) pi/16 is in
+        linspace(0, pi/2, 9), and phi = k pi/4 are its 8 phases). So at equal Y the sweep's best rounding is never
+        better *in rounded f* than the gauss path's. What the sweep changes is the cost (32 instead of ~130 scored
+        columns: about 1/4 of the scoring product, i.e. ~0.3 s of the ~0.4 s noted above saved per round at
+        N = 4096, time that goes to the polish), the rng stream (later noisy warm starts differ), and the diversity filter below.
+      * Diversity filter: going down the f order, a candidate is dropped when its overlap |x^H x_k| / N with an
+        already kept (better) candidate x_k is >= `diverse` (0.95). Why 0.95: it is the far-from-x* threshold
+        (max_overlap), from E11b: starts that close to a point lead L-BFGS back to that point's basin, so a second
+        polish of a near-duplicate is wasted time. Neighbouring grid directions often round to almost the same x
+        (most samples keep their phase), so without the filter the 2nd..k-th candidates are mostly duplicates.
+        With per_relax = 1 (D21) the best candidate is always kept, so the filter does not change what is polished;
+        it matters for per_relax > 1 and for the fit_polish fallback in after._relax (which polishes the next
+        unpolished candidate when no new relaxation + polish fits).
+    Candidates with overlap |x^H x_ref| / N >= max_overlap are dropped (both modes): E11b showed they lead back to
+    x_ref's basin. The overlap is |x^H x'| / N, invariant to a global phase, as f is.
 
     Returns a list of (f_round, overlap, x), sorted by f (complex64 values: for ordering only).
     """
     N, r = Y.shape
+    if rounding == "sweep" and r == 2:
+        X = phase((Y @ sweep_weights()).astype(np.complex64))
+        f = column_objectives(A64, X)
+        ov = np.abs(np.conj(np.asarray(x_ref, dtype=np.complex64)) @ X) / N
+        kept = []
+        for j in np.argsort(f):
+            if ov[j] >= max_overlap:
+                continue
+            if kept and np.max(np.abs(np.conj(X[:, kept]).T @ X[:, j])) / N >= diverse:
+                continue
+            kept.append(int(j))
+        return [(float(f[j]), float(ov[j]), X[:, j].astype(complex)) for j in kept]
+    if rounding not in ("gauss", "sweep"):
+        raise ValueError(f"rounding must be 'gauss' or 'sweep', not {rounding!r}")
     G = random_complex(rng, (r, n_gauss))
     W = G / np.linalg.norm(G, axis=0, keepdims=True)
     if r == 2:

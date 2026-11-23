@@ -536,6 +536,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E18b | D21 re-check, noise-aware: d19 vs d19 again (A/A control) vs d21, decided only on the points where D21's plan differs from D19's; 11 instances where D21 acted in E18 (B/C, H1–H3, H6, H7; new seeds 3–5) + 2 fresh (K2, K3); cut from 14 + 6 during the run to save time; rule fixed in advance | **passes → D21 adopted**: long +4.74% where D21 acts (11/2/0 instances, fresh +14.1%); short (e) only; after re-running one standby-hit point (team OK) | WIN-I5-120U | `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`, `e18b_report.md` |
 | E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default (D21); def / def again (A/A) / def+ws, decided on affected points; 12 J > 0 instances incl. 2 fresh (F2, F6), 3 seeds, both runs; rule revised before the run | **closed, negative**: no gain (affected points +0.13% short / +0.23% long ≈ A/A; 6/0 and 10/2 tied/better instances, none worse); wanted_starts stays off | WIN-I5-120U | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
 | E20 | Track B: relax_spec upgrades (phase-sweep rounding, polish-fit cap) vs relax_spec, with an A/A arm, decided on each arm's affected points; after-stage duel from frozen points, R = 3/6 s; public B/C/D + H1–H8 (seen) + fresh G1, G2 (N = 4096); rule revised before the run | **closed, negative**: no arm qualifies (fit +0.21% / +0.29%, sweep +0.01% / +0.14%, sweep+fit +0.22% / +0.21% at R = 3 / 6 s; all below +0.5%); relax_spec (D21) unchanged | WIN-I5-120U | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
+| E21a | Baseline profile of the v0.1.1 default per input type (barrage = public B_1/B_2, partial-band, spot, pulsed, swept, dominant, mixed; generated, N = 2048): regret vs best known (60 s reference), seed spread, A/A, dual-bound gap, path taken; selects the types with room for E21b; rule fixed in advance | done: all 7 types show room (rule did not prune: the 60 s reference has 3× the time); per type: **T6 dominant 50–58% regret and T3 spot are iteration-limited at N = 2048 (λ_max 583–702 vs 14)**; T2 partial-band most multi-basin (spread up to 6.9%) | WIN-I5-120U | `code/experiments/e21a_baseline_profile.py`, `code/experiments/regime_instances.py`, `code/results/e21a_baseline_profile.json`, `e21a_run.log`, `e21a_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -2051,6 +2052,79 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **Conclusion:** Track B's E20 upgrades are closed, negative. Both stay available as options of
     `model_v0_2.after._relax` (`rounding="sweep"`, `fit_polish=True`), off by default; nothing is ported.
 
+### E21a. Baseline profile of the default per input type (planned 2026-11-23, elalgil; rule fixed before the run)
+* **Question:** on each input type (`NOTES.md` → "Input types"), how far is the current default (D21 on D19) from
+  the best known f, how much do its results vary, and which path does it take? The comparison point for any special
+  path (plan: `docs/E21_regime_detection_plan.md` §5a). Types where the default is already as good as we can find and
+  stable get no special path.
+* **Stage 0 (done, code only, 2026-11-23):**
+  * `model_v0_1_1/after.py`, `escape.py`: E20's `rounding` / `fit_polish` options ported (renames only; default off;
+    checked: identical default rounding on a fixed point).
+  * `model_v0_1_1/regime.py`: `input_features` (energy shares of tones / bursts / chirps, spectral spread, free-band
+    share, effective sources, wanted strength; from `param`'s source parameters, 0.1–0.3 ms), `input_label`,
+    `time_label`; the solver writes `input`, `input_label`, `time_label`, `regime_label` into `best.info` (log only:
+    no decision reads them). Thresholds fixed from the class definitions, not tuned.
+  * Labels checked on all public instances: A_1–3 → solved-wanted, all nine B/C/D → barrage (the default path, so
+    any future special path leaves them unchanged). The H sets: H1–H6, H8 → swept (72–81% chirped energy), H7 →
+    solved-wanted.
+  * `experiments/regime_instances.py`: one generator per type (T2–T7 built from source classes with target energy
+    shares; seeds 300+); `check` passes: all 14 instances get their intended label, f(x0) ≈ 1.
+* **Setup:** arms W0 (default) and W0b (default again, A/A), same seed, order alternated; T = 5 s and 20 s; 7 types ×
+  2 instances × seeds 0, 1 = 56 points, 112 runs; T1 = public B_1, B_2; A_1 sanity. Per instance one **60 s
+  reference** run (seed 99). After each W0 run (not timed): LB = max(dual certificate bound at x, λ_min(A)).
+  About 40 min on WIN-I5-120U, plugged in, kept awake.
+* **Measures:** regret = (f − best known) / max(|best|, 1e-2), best known = lowest f of the reference and all runs of
+  the instance; seed spread per instance = (max − min f over seeds and arms) / max(|median f|, 1e-2); A/A; the
+  dual-bound gap (an upper bound on the true gap: loose where the SDP is not tight or x is not converged) and
+  "certified" (λ_min(A − Diag(y)) ≥ −1e-9); the regime label, plan, time left after the main L-BFGS.
+* **Rule (descriptive, changes no default):** a type has room to improve if its median regret ≥ 1% or its median
+  seed spread ≥ 2%, in either run length; types with room (and T1, the control) go on to E21b; the others are
+  "handled".
+* **Smoke (not a result, scratch files):** T3 spot is iteration-limited at N = 2048 (L-BFGS not converged at 18 s);
+  T4 pulsed: regret 3.6–4.6%, spread 2.3–2.7%, A/A ±2.5%; the dual gap was 26% even on T1, which is why it does
+  not select.
+* **Result (WIN-I5-120U, 2026-11-23, one thread, plugged in, kept awake; 112 runs + 14 references + 2 sanity,
+  0 late, 0 errors; `code/results/e21a_report.md`):**
+
+  Medians over each type's 4 points; regret = (f − best known) / max(|best|, 1e-2), best known = the 60 s reference
+  or any run; spread = (max − min f over seeds and arms) / median; λ_max and the share of eigenvalues < 1e-3 from a
+  full `eigh` of instance k = 0 (offline).
+
+| type | label | short: regret / spread / A/A | long: regret / spread / A/A | default's path (long), time left | λ_max (k = 0) | eig < 1e-3 |
+|---|---|---|---|---|---|---|
+| T1 barrage (public B_1, B_2) | barrage | 8.4% / 1.8% / +0.8% | 3.9% / 3.7% / −0.4% | relax_spec, 8.5 s | 14 | 0% |
+| T2 partial-band | partial-band | **23.4%** / 3.6% / −0.5% | **6.8% / 6.9%** / +1.4% | relax_spec, 9.5 s | 8.4 | 13% |
+| T3 spot | spot | 5.0% / 0.2% / +0.0% | 2.4% / 0.3% / +0.0% | **iteration-limited**, 0 s | **583** | 16% |
+| T4 pulsed | pulsed | 8.4% / 3.8% / −0.0% | 2.6% / 1.1% / −0.2% | relax_spec, 10.5 s | – | – |
+| T5 swept | swept | 3.4% / 2.7% / −0.9% | 1.8% / 2.1% / +0.3% | relax_spec, 10.8 s | – | – |
+| T6 dominant | dominant | **58.2%** / 4.3% / −0.1% | **50.0%** / 1.5% / +0.0% | **iteration-limited**, 0 s | **702** | 0% |
+| T7 mixed | mixed | 12.0% / 4.2% / +2.0% | 1.1% / 1.9% / −0.9% | relax_spec, 9.9 s | – | – |
+
+  * **Decision by the rule: all 7 types have "room" and go on to E21b.** The rule did not prune: the 60 s
+    reference has 3× the long run's time, so even the public B (T1) shows 3.9–8.4% regret. "Room" mostly measured
+    that more time helps. The dual-bound gap was not certified anywhere (54–100%; it is an upper bound, loose where
+    the SDP is not tight).
+  * **What the profile shows (post hoc, the per-type view):**
+    * **Strong-source types are badly handled: T6 dominant (regret 50–58%) and T3 spot.** A few strong sources make
+      A ill-conditioned (λ_max 583–702 vs 14 for B), so L-BFGS converges slowly and both types are
+      **iteration-limited at N = 2048** in both runs (no after stage ever runs). With 60 s, T6 converges to an f
+      ~40% lower. This is a *type-driven* iteration limit, unlike D's size-driven one, and it is the mechanism the
+      θ-Hessian-diagonal preconditioner (queue item 6) targets: the strong sources sit on A's diagonal.
+    * **T2 partial-band: the most multi-basin type** (spread 3.6–6.9%, regret 23% short / 6.8% long). Its gaps give
+      an exact null space (13% of the eigenvalues < 1e-3; λ_min ≈ 0), so many unimodular points come close to it:
+      exploration paths (SDR multistart, time-frequency starts, more relax rounds) are the candidates.
+    * T4 pulsed, T5 swept and T7 mixed behave like the public B in the long run (regret 1.1–2.6%, relax_spec with
+      ~10 s left); T7 and T4 are worse in the short run (8–12%), as is T1 (8.4%).
+    * The labels matched the generator on every run (the time part of the label switches between converging and
+      iteration-limited in the short run, as expected).
+  * **Caveats:** 2 instances × 2 seeds per type; one machine; the reference is one 60 s run (best known, not the
+    optimum); regret mixes "more time helps" with "a better path exists".
+  * **Next (E21b design, team choice):** prioritize by mechanism instead of the non-pruning rule: (1) T6/T3, a
+    conditioning lever (preconditioned L-BFGS; and, with existing code, a smaller start share to leave more
+    descent time); (2) T2, exploration arms; T1 stays as the control.
+* **Files:** `code/experiments/e21a_baseline_profile.py`, `code/experiments/regime_instances.py`,
+  `code/results/e21a_baseline_profile.json`, `e21a_run.log`, `e21a_report.md`.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -2095,6 +2169,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **E18b** (noise-aware re-check, A/A arm, decided on points where D21 acts): **passed → D21 is the default**
     (+4.74% where it acts in the long run, 11/2/0 instances; one standby-hit point re-run with the team's OK).
   * **E19** (wanted-signal starts, Track A2): **negative**, `wanted_starts` stays off.
+  * **E21a** (baseline profile per input type): the default is far from the best known on strong-source types
+    (T6 dominant 50–58%, T3 spot), which are ill-conditioned (λ_max 583–702 vs 14) and iteration-limited at
+    N = 2048; T2 partial-band is the most multi-basin. E21b is to be designed around these.
   * **E20** (Track B: relax_spec sweep rounding and polish-fit cap): **negative**, no arm qualifies; relax_spec
     unchanged. Its A/A noise (sd 0.13%) shows the frozen-point protocol is ~50× quieter than full-solver duels.
   * E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).

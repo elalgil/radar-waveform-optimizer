@@ -712,6 +712,25 @@ Reading (hypotheses for a later pre-registered test, queue item 3b):
 * On this machine relax_spec runs only where ≥ 3 s are left, i.e. N ≤ 3072 (B/C-like); D never has leftover time
   (E18/E18b), so a D-only gain would not reach the score here.
 
+## Results: E21a baseline profile of the default per input type (2026-11-23, WIN-I5-120U)
+The default (D21 on D19) on each generated input type (`experiments/regime_instances.py`; T1 = public B_1, B_2),
+N = 2048, 2 instances × 2 seeds, A/A arm, 60 s reference per instance (`work_process.md` E21a). Medians:
+
+| type | label | short: regret / spread / A/A | long: regret / spread / A/A | default's path (long), time left | λ_max (k = 0) | eig < 1e-3 |
+|---|---|---|---|---|---|---|
+| T1 barrage (public B_1, B_2) | barrage | 8.4% / 1.8% / +0.8% | 3.9% / 3.7% / −0.4% | relax_spec, 8.5 s | 14 | 0% |
+| T2 partial-band | partial-band | **23.4%** / 3.6% / −0.5% | **6.8% / 6.9%** / +1.4% | relax_spec, 9.5 s | 8.4 | 13% |
+| T3 spot | spot | 5.0% / 0.2% / +0.0% | 2.4% / 0.3% / +0.0% | **iteration-limited**, 0 s | **583** | 16% |
+| T4 pulsed | pulsed | 8.4% / 3.8% / −0.0% | 2.6% / 1.1% / −0.2% | relax_spec, 10.5 s | – | – |
+| T5 swept | swept | 3.4% / 2.7% / −0.9% | 1.8% / 2.1% / +0.3% | relax_spec, 10.8 s | – | – |
+| T6 dominant | dominant | **58.2%** / 4.3% / −0.1% | **50.0%** / 1.5% / +0.0% | **iteration-limited**, 0 s | **702** | 0% |
+| T7 mixed | mixed | 12.0% / 4.2% / +2.0% | 1.1% / 1.9% / −0.9% | relax_spec, 9.9 s | – | – |
+
+* **Strong-source types (T6 dominant, T3 spot) are ill-conditioned** (λ_max 40–50× B's) and iteration-limited at
+  N = 2048: the default is up to 58% above the best known on T6. A conditioning lever (queue item 6) fits them.
+* **T2 partial-band is the most multi-basin type** (spread up to 6.9%), with an exact null space from its gaps.
+* T4, T5, T7 behave like B in the long run.
+
 ## Ideas queue
 Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
 `work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),
@@ -741,7 +760,10 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
 5. **Rank-1 continuation of the relaxation** (Track B, review Direction 4.2; survey idea 4). CCCP / difference of
    convex (Lecture 6): a growing rank-1-promoting penalty inside the rank-2 solve, or gradual rank reduction,
    instead of one-shot rounding (E11b: rounding a converged rank-2 point gives f 6–10× f*). More work.
-6. **Second-order / preconditioned local solver** (Track C, review Direction 5). Exact θ-Hessian diagonal
+6. **Second-order / preconditioned local solver** (Track C, review Direction 5). **Raised by E21a:** the
+   strong-source types (T6 dominant, T3 spot) are ill-conditioned (λ_max 583–702 vs 14) and iteration-limited at
+   N = 2048, the default up to 58% above the best known there; the strong sources sit on A's diagonal, which the
+   diagonal preconditioner uses. Exact θ-Hessian diagonal
    H_nn = (2/N)(A_nn − Re(conj(x_n)(Ax)_n)), free once Ax is known, as a fixed rescaling of θ for L-BFGS; or
    Hessian-free trust-ncg with the E9b Hv product. Target: D short, which never converges (E17 showed the memory
    does not matter for the final basin, but D short is iteration-limited).

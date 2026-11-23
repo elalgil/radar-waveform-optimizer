@@ -31,6 +31,7 @@ Everything is decided by time and measured cost, never by max_time or the instan
 import time
 
 import numpy as np
+from scipy.special import ndtr   # module level: an import inside the timed call once cost 0.9 s (AGENTS.md)
 
 from core import Best, Clock, phase
 from improved_baseline.init_sdr import solve_burer_monteiro
@@ -41,6 +42,100 @@ from .local_lbfgs import run_lbfgs
 from .utils import as_c64, merge_best
 
 N_BP_COLS = 8          # columns of the timing block product (the spectral start uses blocks of 4-13 columns)
+
+# ---- input type (E21 plan, docs/E21_regime_detection_plan.md §3; NOTES.md "Input types") --------------------------
+# Thresholds fixed from the definitions of the interference classes, before any E21 run (not tuned on results).
+# They only produce a label for the log; no solver decision reads it yet.
+N_BINS = 64            # frequency / time bins of the energy histograms
+TONE_FRAC = 0.25       # a source is a long tone if L >= TONE_FRAC * N
+BURST_L = 16.0         # a source is a short burst if L <= BURST_L samples
+CHIRP_SWEEP = 0.05     # a source is chirped if it sweeps > 0.05 cycles/sample during its burst (|beta| * min(L, N))
+FREE_BIN = 0.2         # a frequency bin is free if it holds < 20% of the mean bin energy
+W_SOLVED = 0.5         # N * max b^2 from which every method reaches the same f (E13: 4.0; E19: 0.5 on F2/F6)
+SPREAD_SPOT = 0.6      # spectral spread below this: spot-like (A: 0.38; every B/C/D: >= 0.88)
+N_EFF_DOMINANT = 50    # fewer effective sources than this: dominant emitters (public B/C/D: ~650)
+MAJOR, MINOR = 0.5, 0.25   # energy share for a primary trait, and for a trait that counts towards "mixed"
+
+
+def _entropy(h):
+    h = h[h > 0] / h.sum()
+    return float(-(h * np.log(h)).sum() / np.log(N_BINS))
+
+
+def input_features(param, time_spread=False):
+    """What the interference is made of, from the source parameters (O(K) numpy, ~1 ms at K = 8192).
+
+    Why from the parameters and not from A: they are part of the documented grading interface (radar_project.md),
+    cost nothing, and say directly what A's eigen-analysis would only show indirectly (or at O(N^3)). It is a
+    measurement of the input, like the spectrum of A; param.kind (a label) is never read.
+
+    Energy of source i: e_i = a_i^2 * min(L_i, N) (its window's energy, up to a constant). Returns a dict:
+    phi_tone, phi_burst   energy share of long tones (L >= N/4) and short bursts (L <= 16)
+    phi_chirp             energy share of chirped sources (sweep |beta| * min(L, N) > 0.05 cycles/sample)
+    spread_f, q_free      entropy of the energy over 64 frequency bins (1 = whole band), share of free bins
+    spread_t              the same over 64 time bins (Gaussian windows integrated per bin); only with
+                          time_spread=True (5-19 ms at K = 4096-8192; the label does not use it, so the solver
+                          skips it and the analysis computes it offline)
+    n_eff                 participation ratio (sum e)^2 / sum e^2: how many sources effectively hold the energy
+    w_wanted              N * max b_j^2 (0 if J = 0)
+    """
+    N = param.N
+    a = np.asarray(getattr(param, "amp", []), dtype=float)
+    out = {"w_wanted": 0.0}
+    b = np.asarray(getattr(param, "s_amp", np.zeros(0)), dtype=float)
+    if b.size:
+        out["w_wanted"] = float(N * np.max(b ** 2))
+    if a.size == 0:
+        return dict(out, phi_tone=0.0, phi_burst=0.0, phi_chirp=0.0, spread_f=0.0, q_free=1.0, n_eff=0.0)
+    L = np.asarray(param.width, dtype=float)
+    Lc = np.minimum(L, N)
+    e = a ** 2 * Lc
+    tot = e.sum()
+    f = np.mod(np.asarray(param.freq, dtype=float), 1.0)
+    hf = np.bincount(np.minimum((f * N_BINS).astype(int), N_BINS - 1), weights=e, minlength=N_BINS)
+    # time: |c_i[n]|^2 ~ exp(-((n - tau)/L)^2), a Gaussian with sigma = L / sqrt(2); integrate it over each time bin
+    if time_spread:
+        edges = np.linspace(0.0, N, N_BINS + 1)
+        sig = np.maximum(L, 1e-9) / np.sqrt(2.0)
+        tau = np.asarray(param.tau, dtype=float)
+        cdf = ndtr((edges[None, :] - tau[:, None]) / sig[:, None])
+        out["spread_t"] = _entropy((np.diff(cdf, axis=1) * e[:, None]).sum(axis=0))
+    out.update(phi_tone=float(e[L >= TONE_FRAC * N].sum() / tot), phi_burst=float(e[L <= BURST_L].sum() / tot),
+               phi_chirp=float(e[np.abs(np.asarray(param.chirp, dtype=float)) * Lc > CHIRP_SWEEP].sum() / tot),
+               spread_f=_entropy(hf), q_free=float(np.mean(hf < FREE_BIN * hf.mean())),
+               n_eff=float(tot ** 2 / (e ** 2).sum()))
+    return out
+
+
+def input_label(ft):
+    """The input type, from input_features (priority order; docs/E21_regime_detection_plan.md §2-3):
+    solved-wanted, spot, dominant, pulsed, swept, mixed (>= 2 minor traits), partial-band, barrage (everything else,
+    which is every public B/C/D instance)."""
+    if ft["w_wanted"] >= W_SOLVED:
+        return "solved-wanted"
+    if ft["spread_f"] < SPREAD_SPOT:
+        return "spot"
+    if ft["n_eff"] < N_EFF_DOMINANT:
+        return "dominant"
+    if ft["phi_burst"] >= MAJOR:
+        return "pulsed"
+    if ft["phi_chirp"] >= MAJOR:
+        return "swept"
+    if (ft["phi_burst"] >= MINOR) + (ft["phi_chirp"] >= MINOR) + (ft["q_free"] >= FREE_BIN) >= 2:
+        return "mixed"
+    if ft["q_free"] >= FREE_BIN:
+        return "partial-band"
+    return "barrage"
+
+
+def time_label(t_main, left):
+    """The time regime after the main L-BFGS (the quantity D19/D21 already switch on): many-solves (>= MANY_SOLVES
+    more solves fit), iteration-limited (<= 0.3 s left: the main descent used the budget), else converging."""
+    if left <= 0.3:
+        return "iteration-limited"
+    if t_main is not None and t_main > 0 and left / t_main >= MANY_SOLVES:
+        return "many-solves"
+    return "converging"
 
 
 def features(param, A64, rng):
@@ -175,6 +270,12 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
         A64 = as_c64(param.A)
         feats = features(param, A64, rng)
         info["features"] = feats
+        # E21 stage 0: the input type, for the log only (no decision reads it). No rng draw, ~1 ms.
+        try:
+            info["input"] = input_features(param)
+            info["input_label"] = input_label(info["input"])
+        except Exception as e:                  # a label must never break a solve
+            info["input"], info["input_label"] = {}, f"unknown ({type(e).__name__})"
 
         # 1. spectral start, budget capped by the measured cost
         budget = init_frac * clock.left()
@@ -209,6 +310,8 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
             assert after == "d21", after
             after = choose_after(t_main, clock.left())
         info["after_plan"] = list(after)
+        info["time_label"] = time_label(t_main, clock.left())
+        info["regime_label"] = f"{info.get('input_label', 'unknown')}/{info['time_label']}"
 
         # 3. after convergence, in order, while time is left. "auto" picks the exploration move from the measured
         #    cost of one local solve in the previous stage (see choose_explore).
