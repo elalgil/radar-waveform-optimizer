@@ -20,6 +20,18 @@ at a measured weakness:
     measured time of the last polish in this run (round 0: half the time left), so a polish fits after it
     (after._relax(fit_polish=True); its docstring says what happens when no polish fits).
 
+REVISED BEFORE THE RUN (2026-11-23, team; work_process E20 "Revision"), after the E18 lesson (same-code points and
+unmeasured noise made a sound method fail its rule) and the team's instance choice:
+  * A/A arm "relax_spec_b" = relax_spec again with the same seed: measures the timing noise at every point. It
+    replaces the "starts" context arm (E16 measured starts; same run time).
+  * Each arm decides only on its affected points: sweep on points with at least one round (it changes every
+    rounding); fit where the fit rule bound (a relaxation stopped by the fit budget below rho * left with fewer than
+    max_evals products, a floor round, or a leftover polish); sweep+fit either. At other points fit runs
+    relax_spec's code.
+  * Floor 1e-2 (H5 and H8 have f near 0); R = 2 s dropped (it was reported, not decided).
+  * Points: public B/C/D seeds 1-3, H1-H8 seeds 0-2 (seen), and fresh G1, G2 seeds 0-2 (N = 4096, never used).
+    H10, H11 dropped: E18 used them, so they are not fresh any more. 57 points x 2 budgets x 5 arms = 570 runs.
+
 Design (E16's protocol, so the numbers are comparable):
   * Paired, from frozen 20 s stuck points (the E11/E12 main stage: spectral 0.35 + L-BFGS c64 -> c128 -> stop); the
     after stage alone; every arm gets a fresh clock of exactly R = 2, 3, 6 s.
@@ -44,18 +56,19 @@ Design (E16's protocol, so the numbers are comparable):
   * The results JSON stores machine_info(); a duel on another machine than the JSON's is refused (like with like).
   * About 63 points x 3 budgets x 5 arms = 945 runs: ~60 min of runs + instance loading, ~70 min in all.
 
-Decision rule (fixed before the experiment; work_process E20). Per R, each arm against relax_spec:
-  g = (f_ref - f_arm) / max(|f_ref|, 1e-3) per point; per-instance mean over the seeds; an instance is tied when
-  |its mean| < 0.1%, better when >= +0.1%, worse when <= -0.1%.
-    (a) mean g over all points >= +0.5%;
+Decision rule (revised before the run; work_process E20). g = (f_ref - f_arm) / max(|f_ref|, 1e-2) and the A/A
+gain a = (f_ref - f_relax_spec_b) / max(|f_ref|, 1e-2) per point. Validity first: over all points and both R,
+|mean a| <= max(0.5%, 2 SE); else E20 decides nothing. Per R, each arm on its affected points (instance means over
+its affected seeds; tied when |mean| < 0.1%); an arm with fewer than 6 affected points at an R cannot qualify there:
+    (a) mean g >= +0.5% and mean g >= 2 SE (sd(g) / sqrt(n));
     (b) better on >= 2/3 of the non-tied instances (fails if every instance is tied);
-    (c) worst instance mean >= -1%;
-    (d) mean g over the 12 fresh points > 0;
+    (c) worst instance mean >= min(-1%, worst A/A instance mean on the same affected points);
+    (d) fresh G1/G2: >= 3 affected points and their mean g > 0;
     (e) no run of the arm returned after R + 0.1 s, and no errors.
   An arm qualifies if it passes (a)-(e) at R = 3 s and at R = 6 s.
   Pick among the qualifiers: the highest mean g over R = 3 and 6 s, except that a single change (sweep or fit)
   within 0.3% of sweep+fit wins (fewer moving parts). No qualifier: relax_spec stays (D21).
-  Reported, not decided: R = 2 s, the N = 4096 points alone (fit's target), and starts vs relax_spec.
+  Reported, not decided: the N = 4096 points alone (fit's target).
   If an arm qualifies, it is ported to model_v0_1_1 (regime.RELAX_SPEC) and confirmed by a full-solver re-check
   like E18 (E21) before any default changes.
 --data public|synthetic|all (default all = the pre-registered design) restricts the points, as in E12/E18. A
@@ -91,7 +104,7 @@ SMOKE_OUT = os.path.join(RES, "e20_smoke.json")
 SMOKE_REPORT = os.path.join(RES, "e20_smoke_report.md")
 LEGACY_MACHINE = "WIN-I5-120U"           # where results/e11_stalls and results/e12_stalls were frozen (E11, E12)
 
-BUDGETS = [2.0, 3.0, 6.0]
+BUDGETS = [3.0, 6.0]                     # R = 2 s dropped before the run (it was not decided)
 DECIDE = [3.0, 6.0]
 REF_KW = {"rank": 2, "double": False, "rho": 0.9, "max_evals": 200, "per_relax": 1}     # D21 (regime.RELAX_SPEC)
 ARMS = {
@@ -99,20 +112,21 @@ ARMS = {
     "sweep": ("relax_spec", {**REF_KW, "rounding": "sweep"}),
     "fit": ("relax_spec", {**REF_KW, "fit_polish": True}),
     "sweep+fit": ("relax_spec", {**REF_KW, "rounding": "sweep", "fit_polish": True}),
-    "starts": ("starts", None),
+    "relax_spec_b": ("relax_spec", REF_KW),     # A/A control: relax_spec again, same seed (replaces "starts")
 }
 REF = "relax_spec"
 NEW = ["sweep", "fit", "sweep+fit"]
 SINGLE = ["sweep", "fit"]
-CONTEXT = "starts"
+AA = "relax_spec_b"
+MIN_ACT = 6                              # fewer affected points than this at an R: the arm cannot qualify there
 
 PUBLIC = [f"{t}_{i}" for t in "BCD" for i in (1, 2, 3)]
 E12_SET = [f"H{i}" for i in range(1, 9)]
 G_SET = {"G1": dict(N=4096, src="D_1", seed=200),                                     # D-like, new draw
          "G2": dict(N=4096, src="D_3", wanted="weak", wanted_src="C_2", seed=201)}    # C + D, new draw
-FRESH = ["H10", "H11", "G1", "G2"]
+FRESH = ["G1", "G2"]                     # H10, H11 dropped before the run (seen in E18)
 SMOKE_POINT, SMOKE_R = ("B_1", 0), 3.0
-FLOOR, TIE = 1e-3, 1e-3
+FLOOR, TIE = 1e-2, 1e-3                  # floor 1e-2: revision before the run
 DATA = ("public", "synthetic", "all")
 
 
@@ -195,6 +209,8 @@ def run_arm(p, st, arm, R, seed, name):
             "t_solve": [r.get("t_solve") for r in rr[:3]], "n_cands": [r.get("n_cands") for r in rr[:3]],
             "fit": [r["fit"]["mode"] for r in rr if "fit" in r], "t_polish": [t for r in rr[:3] for t in r.get("t_polish", [])],
             "n_leftover": sum(r.get("n_leftover", 0) for r in rr), "group": group(name), "source": source(name),
+            "fit_rounds": [{"mode": r["fit"]["mode"], "budget": r["fit"]["budget"], "left": r["fit"]["left"],
+                            "evals": r.get("evals")} for r in rr if "fit" in r],
             "stall": st["path"]}
 
 
@@ -279,28 +295,66 @@ def _gain(fr, fa):
     return (fr - fa) / max(abs(fr), FLOOR)
 
 
+def _fit_bound(row):
+    """True if the fit rule changed what this run did (so the fit arm is not running relax_spec's code): a round's
+    relaxation was stopped by the fit budget (budget below relax_spec's rho * left and fewer than max_evals block
+    products done), a round ran at the floor, or a leftover rounding was polished instead of a new round."""
+    if row.get("n_leftover", 0) > 0:
+        return True
+    for fr in row.get("fit_rounds") or []:
+        if fr["mode"] == "floor":
+            return True
+        if fr["budget"] < REF_KW["rho"] * fr["left"] - 1e-9 and (fr["evals"] or 0) < REF_KW["max_evals"]:
+            return True
+    return False
+
+
+def _affected(arm, row):
+    """Affected point for an arm (decided from what the run did, before its f is compared): sweep changes every
+    rounding, so any round counts; fit only where the fit rule bound; sweep+fit either."""
+    if arm == "sweep":
+        return row["n_rounds"] > 0
+    if arm == "fit":
+        return _fit_bound(row)
+    return row["n_rounds"] > 0 or _fit_bound(row)
+
+
 def _evaluate(rows, arm, R, check_d):
-    """The rule for one arm at one budget. rows: {(name, seed): {arm: row}} complete for REF and arm."""
-    per = {}
-    for (n, s), v in rows.items():
-        per.setdefault(n, []).append(_gain(v[REF]["f"], v[arm]["f"]))
-    im = {n: float(np.mean(g)) for n, g in per.items()}
-    allg = [g for v in per.values() for g in v]
-    grp = {k: [g for n, v in per.items() if group(n) == k for g in v] for k in ("public", "e12", "fresh")}
-    big = [_gain(v[REF]["f"], v[arm]["f"]) for v in rows.values() if v[REF]["N"] == 4096]
+    """The rule for one arm at one budget, on its affected points. rows: {(name, seed): {arm: row}} complete."""
+    act = {k: v for k, v in rows.items() if _affected(arm, v[arm])}
+    out = {"n_act": len(act), "n": len(rows)}
+    late = sum(v[arm]["time"] > R + 0.1 for v in rows.values())
+    errs = sum(bool(v[arm]["error"]) for v in rows.values())
+    out.update(late=late, errs=errs)
+    if len(act) < MIN_ACT:
+        out.update(ok={"a": False, "b": False, "c": False, "d": False, "e": late == 0 and errs == 0}, pass_=False,
+                   mean=None, note=f"only {len(act)} affected points (< {MIN_ACT}): cannot qualify at this R")
+        return out
+    ig, ia = {}, {}
+    for (n, s), v in act.items():
+        ig.setdefault(n, []).append(_gain(v[REF]["f"], v[arm]["f"]))
+        ia.setdefault(n, []).append(_gain(v[REF]["f"], v[AA]["f"]))
+    im = {n: float(np.mean(g)) for n, g in ig.items()}
+    iam = {n: float(np.mean(g)) for n, g in ia.items()}
+    allg = [g for v in ig.values() for g in v]
+    se = float(np.std(allg, ddof=1) / np.sqrt(len(allg)))
+    fresh = [g for n, v in ig.items() if group(n) == "fresh" for g in v]
     better = sum(x >= TIE for x in im.values())
     worse = sum(x <= -TIE for x in im.values())
     worst = min(im, key=im.get)
-    late = sum(v[arm]["time"] > R + 0.1 for v in rows.values())
-    errs = sum(bool(v[arm]["error"]) for v in rows.values())
-    ok = {"a": float(np.mean(allg)) >= 0.005,
+    bound = min(-0.01, min(iam.values()))
+    ok = {"a": float(np.mean(allg)) >= 0.005 and float(np.mean(allg)) >= 2 * se,
           "b": (better + worse) > 0 and better >= 2 / 3 * (better + worse),
-          "c": im[worst] >= -0.01,
-          "d": (bool(grp["fresh"]) and float(np.mean(grp["fresh"])) > 0) if check_d else None,
+          "c": im[worst] >= bound,
+          "d": (len(fresh) >= 3 and float(np.mean(fresh)) > 0) if check_d else None,
           "e": late == 0 and errs == 0}
-    return {"mean": float(np.mean(allg)), "im": im, "grp": grp, "big": big, "better": better, "worse": worse,
-            "tied": len(im) - better - worse, "worst": worst, "late": late, "errs": errs, "ok": ok,
-            "pass": all(x is not False for x in ok.values())}
+    grp = {k: [g for n, v in ig.items() if group(n) == k for g in v] for k in ("public", "e12", "fresh")}
+    big = [g for (n, s), v in act.items() if v[REF]["N"] == 4096 for g in [_gain(v[REF]["f"], v[arm]["f"])]]
+    out.update(mean=float(np.mean(allg)), se=se, im=im, iam=iam, grp=grp, big=big, better=better, worse=worse,
+               tied=len(im) - better - worse, worst=worst, bound=bound, ok=ok, n_fresh=len(fresh),
+               aa_mean=float(np.mean([g for v in ia.values() for g in v])),
+               pass_=all(x is not False for x in ok.values()))
+    return out
 
 
 def cmd_report(a):
@@ -314,56 +368,66 @@ def cmd_report(a):
     L = [f"# E20 report (generated by `experiments/e20_relax_upgrades.py report --data {a.data}"
          f"{' --smoke' if a.smoke else ''}`)\n",
          f"Machine: `{res['machine']['id']}` ({res['machine']['platform']}). Data: **{a.data}**. Reference: relax_spec "
-         f"`{res['ref_kw']}` (D21). Paired gain of an arm over relax_spec: g = (f_ref - f_arm) / max(|f_ref|, {FLOOR:g}); "
-         f"instance tied when |mean g| < {100 * TIE:g}%. starts is context only.\n"]
+         f"`{res['ref_kw']}` (D21); A/A control: relax_spec again with the same seed. g = (f_ref - f_arm) / "
+         f"max(|f_ref|, {FLOOR:g}); a = (f_ref - f_A/A) / max(|f_ref|, {FLOOR:g}); decided on each arm's affected "
+         f"points; instance tied when |mean g| < {100 * TIE:g}%.\n"]
     if a.smoke:
-        L.append("**Smoke run (B_1 seed 0, a pilot point, R = 3 s, one run per arm): a correctness check of the "
-                 "script, not a result.**\n")
-    ev = {arm: {} for arm in NEW + [CONTEXT]}
+        L.append("**Smoke run (B_1 seed 0, R = 3 s, one run per arm): a correctness check, not a result.**\n")
+    allrows = {}
     for R in budgets(a.smoke):
         rows = {(n, s): res["rows"].get(n, {}).get(str(s), {}).get(str(R), {}) for n, s in pts}
-        rows = {k: v for k, v in rows.items() if all(arm in v for arm in ARMS)}
+        allrows[R] = {k: v for k, v in rows.items() if all(arm in v for arm in ARMS)}
+    aa_all = [_gain(v[REF]["f"], v[AA]["f"]) for R in allrows for v in allrows[R].values()]
+    se_aa = float(np.std(aa_all, ddof=1) / np.sqrt(len(aa_all))) if len(aa_all) > 1 else 0.0
+    valid = bool(aa_all) and abs(float(np.mean(aa_all))) <= max(0.005, 2 * se_aa)
+    L.append(f"Validity: A/A mean over {len(aa_all)} points {fmt(aa_all)} (sd {100 * np.std(aa_all):.2f}%, bound "
+             f"max(0.5%, 2 SE) = {100 * max(0.005, 2 * se_aa):.2f}%) -> "
+             + ("valid" if valid else "**INVALID: E20 decides nothing**") + "\n")
+    ev = {arm: {} for arm in NEW}
+    for R, rows in allrows.items():
         if not rows:
             continue
-        occ = sum(v[REF]["idle"] >= R for v in rows.values())
-        n_inst = len({n for n, _ in rows})
-        tag = "decided" if R in DECIDE else "reported, not decided"
-        L.append(f"\n## R = {R:g} s ({tag}; {len(rows)} points, {n_inst} instances; {occ} points had >= {R:g} s idle "
-                 f"in their own 20 s run)\n")
-        L.append("| arm | gain over f* | mean g vs relax_spec | better/tied/worse inst. | worst instance | public | "
-                 "e12 (H1-H8) | fresh (12) | N = 4096 only | late / errors | rule (a,b,c,d,e) |")
-        L.append("|---|---|---|---|---|---|---|---|---|---|---|")
-        g_ref = [v[REF]["gain_star"] for v in rows.values()]
-        L.append(f"| relax_spec | {fmt(g_ref)} | (reference) | | | | | | | "
-                 f"{sum(v[REF]['time'] > R + 0.1 for v in rows.values())} / {sum(bool(v[REF]['error']) for v in rows.values())} | |")
-        for arm in NEW + [CONTEXT]:
+        L.append(f"\n## R = {R:g} s ({len(rows)} points, {len({n for n, _ in rows})} instances)\n")
+        L.append("| arm | affected | mean g (2 SE) | A/A on same points | better/tied/worse inst. | worst instance (bound) "
+                 "| public | e12 (H1-H8) | fresh G1/G2 | N = 4096 | late / errors | rule (a,b,c,d,e) |")
+        L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+        for arm in NEW:
             e = _evaluate(rows, arm, R, check_d)
             ev[arm][R] = e
-            L.append(f"| {arm} | {fmt([v[arm]['gain_star'] for v in rows.values()])} | {100 * e['mean']:+.2f}% | "
-                     f"{e['better']}/{e['tied']}/{e['worse']} | {e['worst']} {100 * e['im'][e['worst']]:+.2f}% | "
-                     f"{fmt(e['grp']['public'])} | {fmt(e['grp']['e12'])} | {fmt(e['grp']['fresh'])} | {fmt(e['big'])} | "
-                     f"{e['late']} / {e['errs']} | " + " ".join(mark[x] for x in e["ok"].values())
-                     + (" (context)" if arm == CONTEXT else "") + " |")
-        L.append("\nPer instance, mean g over relax_spec (seeds); fit rounds / leftover polishes of the fit arm:\n")
-        L.append("| instance | group | N | " + " | ".join(NEW + [CONTEXT]) + " | fit: floor rounds, leftover polishes |")
-        L.append("|---|---|---|" + "---|" * (len(NEW) + 2))
+            if e["mean"] is None:
+                L.append(f"| {arm} | {e['n_act']}/{e['n']} | {e['note']} | | | | | | | | {e['late']} / {e['errs']} | "
+                         + " ".join(mark[x] for x in e["ok"].values()) + " |")
+                continue
+            L.append(f"| {arm} | {e['n_act']}/{e['n']} | {100 * e['mean']:+.2f}% ({100 * 2 * e['se']:.2f}%) | "
+                     f"{100 * e['aa_mean']:+.2f}% | {e['better']}/{e['tied']}/{e['worse']} | {e['worst']} "
+                     f"{100 * e['im'][e['worst']]:+.2f}% ({100 * e['bound']:+.2f}%) | {fmt(e['grp']['public'])} | "
+                     f"{fmt(e['grp']['e12'])} | {fmt(e['grp']['fresh'])} ({e['n_fresh']}) | {fmt(e['big'])} | "
+                     f"{e['late']} / {e['errs']} | " + " ".join(mark[x] for x in e["ok"].values()) + " |")
+        L.append("\nPer instance, mean g over relax_spec on that arm's affected points (affected seeds); A/A on all "
+                 "seeds:\n")
+        L.append("| instance | group | N | " + " | ".join(NEW) + " | A/A |")
+        L.append("|---|---|---|" + "---|" * (len(NEW) + 1))
         for n in sorted({n for n, _ in rows}, key=[n for n, _ in pts].index):
-            vv = [v for (nn, _), v in rows.items() if nn == n]
-            floor = sum(m == "floor" for v in vv for m in v["fit"]["fit"])
-            left = sum(v["fit"]["n_leftover"] for v in vv)
-            L.append(f"| {n} | {group(n)} | {vv[0][REF]['N']} | "
-                     + " | ".join(f"{100 * ev[arm][R]['im'][n]:+.2f}%" for arm in NEW + [CONTEXT])
-                     + f" | {floor}, {left} |")
-    L.append("\n## Decision (rule fixed before the experiment)\n")
-    qual = [arm for arm in NEW if all(R in ev[arm] and ev[arm][R]["pass"] for R in DECIDE)]
-    m = {arm: float(np.mean([ev[arm][R]["mean"] for R in DECIDE if R in ev[arm]])) for arm in NEW
-         if all(R in ev[arm] for R in DECIDE)}
+            vv = {s: v for (nn, s), v in rows.items() if nn == n}
+            cells = []
+            for arm in NEW:
+                gs = [_gain(v[REF]["f"], v[arm]["f"]) for v in vv.values() if _affected(arm, v[arm])]
+                cells.append(f"{100 * np.mean(gs):+.2f}% ({len(gs)})" if gs else "- (0)")
+            aa = [_gain(v[REF]["f"], v[AA]["f"]) for v in vv.values()]
+            L.append(f"| {n} | {group(n)} | {next(iter(vv.values()))[REF]['N']} | " + " | ".join(cells)
+                     + f" | {fmt(aa)} |")
+    L.append("\n## Decision (rule fixed before the run)\n")
+    qual = [arm for arm in NEW if valid and all(R in ev[arm] and ev[arm][R]["pass_"] for R in DECIDE)]
+    m = {arm: float(np.mean([ev[arm][R]["mean"] for R in DECIDE])) for arm in NEW
+         if all(R in ev[arm] and ev[arm][R]["mean"] is not None for R in DECIDE)}
     for arm in NEW:
         L.append(f"* {arm}: passes at " + (", ".join(f"{R:g} s" for R in budgets(a.smoke) if R in ev[arm]
-                                                     and ev[arm][R]["pass"]) or "no budget")
+                                                     and ev[arm][R]["pass_"]) or "no budget")
                  + (f"; mean g over R = 3 and 6 s: {100 * m[arm]:+.2f}%" if arm in m else ""))
     if a.smoke:
         verdict = "Smoke run: no decision."
+    elif not valid:
+        verdict = "E20 is invalid (A/A bias): it decides nothing."
     elif not qual:
         verdict = "No arm qualifies: relax_spec (D21) stays as it is."
     else:

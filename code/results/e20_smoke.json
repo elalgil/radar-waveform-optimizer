@@ -55,30 +55,36 @@
    "rounding": "sweep",
    "fit_polish": true
   },
-  "starts": null
+  "relax_spec_b": {
+   "rank": 2,
+   "double": false,
+   "rho": 0.9,
+   "max_evals": 200,
+   "per_relax": 1
+  }
  },
  "rows": {
   "B_1": {
    "0": {
     "3.0": {
      "sweep+fit": {
-      "f": 0.012877005548212982,
-      "gain_star": 0.03630096007340057,
-      "time": 3.005487499991432,
+      "f": 0.012854688935620402,
+      "gain_star": 0.014263585584823357,
+      "time": 3.00540479994379,
       "R": 3.0,
       "N": 2048,
-      "f_star": 0.013362061198269706,
-      "idle": 2.23613179998938,
+      "f_star": 0.013040696019378472,
+      "idle": 3.489693099982105,
       "n_attempts": 1,
       "n_improved": 1,
-      "t_first": 3.003976200008765,
+      "t_first": 3.0035965000279248,
       "error": null,
       "n_rounds": 1,
       "evals": [
        200
       ],
       "t_solve": [
-       1.0541030999738723
+       0.9420480000553653
       ],
       "n_cands": [
        23
@@ -87,54 +93,69 @@
        "fit"
       ],
       "t_polish": [
-       1.9097119000507519
+       2.0335158000234514
       ],
       "n_leftover": 0,
       "group": "public",
       "source": "public",
+      "fit_rounds": [
+       {
+        "mode": "fit",
+        "budget": 1.4938052999787033,
+        "left": 2.9876105999574065,
+        "evals": 200
+       }
+      ],
       "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
      },
-     "starts": {
-      "f": 0.013320283736811265,
-      "gain_star": 0.0031265731265959613,
-      "time": 3.0102813999401405,
+     "relax_spec_b": {
+      "f": 0.012942128727090857,
+      "gain_star": 0.007558437996035186,
+      "time": 3.0042099999263883,
       "R": 3.0,
       "N": 2048,
-      "f_star": 0.013362061198269706,
-      "idle": 2.23613179998938,
+      "f_star": 0.013040696019378472,
+      "idle": 3.489693099982105,
       "n_attempts": 1,
       "n_improved": 1,
-      "t_first": 3.0086880000308156,
+      "t_first": 3.0026870999718085,
       "error": null,
-      "n_rounds": 0,
-      "evals": [],
-      "t_solve": [],
-      "n_cands": [],
+      "n_rounds": 1,
+      "evals": [
+       200
+      ],
+      "t_solve": [
+       0.9800496000098065
+      ],
+      "n_cands": [
+       129
+      ],
       "fit": [],
       "t_polish": [],
       "n_leftover": 0,
       "group": "public",
       "source": "public",
+      "fit_rounds": [],
       "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
      },
      "relax_spec": {
-      "f": 0.012851100578669356,
-      "gain_star": 0.03823965569522429,
-      "time": 3.006542899995111,
+      "f": 0.01291663853607449,
+      "gain_star": 0.009513102914110784,
+      "time": 3.0060521999839693,
       "R": 3.0,
       "N": 2048,
-      "f_star": 0.013362061198269706,
-      "idle": 2.23613179998938,
+      "f_star": 0.013040696019378472,
+      "idle": 3.489693099982105,
       "n_attempts": 1,
       "n_improved": 1,
-      "t_first": 3.0049846000038087,
+      "t_first": 3.0047374999849126,
       "error": null,
       "n_rounds": 1,
       "evals": [
        200
       ],
       "t_solve": [
-       0.9361882000230253
+       0.9306743000634015
       ],
       "n_cands": [
        129
@@ -144,26 +165,27 @@
       "n_leftover": 0,
       "group": "public",
       "source": "public",
+      "fit_rounds": [],
       "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
      },
      "sweep": {
-      "f": 0.012877424449099197,
-      "gain_star": 0.036269610053370045,
-      "time": 3.021200399962254,
+      "f": 0.012854579653726925,
+      "gain_star": 0.014271965650834773,
+      "time": 3.0055529000237584,
       "R": 3.0,
       "N": 2048,
-      "f_star": 0.013362061198269706,
-      "idle": 2.23613179998938,
+      "f_star": 0.013040696019378472,
+      "idle": 3.489693099982105,
       "n_attempts": 1,
       "n_improved": 1,
-      "t_first": 3.019147999933921,
+      "t_first": 3.0044705999316648,
       "error": null,
       "n_rounds": 1,
       "evals": [
        200
       ],
       "t_solve": [
-       1.4618045999668539
+       0.9628183000022545
       ],
       "n_cands": [
        23
@@ -173,26 +195,27 @@
       "n_leftover": 0,
       "group": "public",
       "source": "public",
+      "fit_rounds": [],
       "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
      },
      "fit": {
-      "f": 0.01286405409069215,
-      "gain_star": 0.037270231006129854,
-      "time": 3.005626800004393,
+      "f": 0.012942217907645529,
+      "gain_star": 0.007551599361460821,
+      "time": 3.007795000099577,
       "R": 3.0,
       "N": 2048,
-      "f_star": 0.013362061198269706,
-      "idle": 2.23613179998938,
+      "f_star": 0.013040696019378472,
+      "idle": 3.489693099982105,
       "n_attempts": 1,
       "n_improved": 1,
-      "t_first": 3.003439399995841,
+      "t_first": 3.005756300059147,
       "error": null,
       "n_rounds": 1,
       "evals": [
        200
       ],
       "t_solve": [
-       1.161472300067544
+       0.9495171000016853
       ],
       "n_cands": [
        129
@@ -201,11 +224,19 @@
        "fit"
       ],
       "t_polish": [
-       1.7622878999682143
+       1.9933920999756083
       ],
       "n_leftover": 0,
       "group": "public",
       "source": "public",
+      "fit_rounds": [
+       {
+        "mode": "fit",
+        "budget": 1.4937576000229456,
+        "left": 2.987515200045891,
+        "evals": 200
+       }
+      ],
       "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
      }
     }

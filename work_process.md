@@ -535,7 +535,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E18 | D21 re-check: full v0.1.1 solver, D21 (relax_spec when ≥ 3 s left and < 100 solves fit) vs D19; 9 public B/C/D + H1–H8 + E14's held-out H01–H12, 3 seeds, both runs; rule fixed in advance | **failed the rule** (short: c; long: a, c); default back to D19. Where D21 acted: +2.05% long (26/2 points). Failures are same-code noise | WIN-I5-120U | `code/experiments/e18_d21_check.py`, `code/results/e18_d21_check.json`, `e18_run.log`, `e18_report{,_public,_synthetic}.md` |
 | E18b | D21 re-check, noise-aware: d19 vs d19 again (A/A control) vs d21, decided only on the points where D21's plan differs from D19's; 11 instances where D21 acted in E18 (B/C, H1–H3, H6, H7; new seeds 3–5) + 2 fresh (K2, K3); cut from 14 + 6 during the run to save time; rule fixed in advance | **passes → D21 adopted**: long +4.74% where D21 acts (11/2/0 instances, fresh +14.1%); short (e) only; after re-running one standby-hit point (team OK) | WIN-I5-120U | `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`, `e18b_report.md` |
 | E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default (D21); def / def again (A/A) / def+ws, decided on affected points; 12 J > 0 instances incl. 2 fresh (F2, F6), 3 seeds, both runs; rule revised before the run | **closed, negative**: no gain (affected points +0.13% short / +0.23% long ≈ A/A; 6/0 and 10/2 tied/better instances, none worse); wanted_starts stays off | WIN-I5-120U | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
-| E20 | Track B: relax_spec upgrades, deterministic phase-sweep rounding and a polish-fit cap on the relaxation, vs relax_spec (E16 protocol, frozen stuck points, R = 2/3/6 s); E16's 51 points + 12 fresh; rule fixed in advance | planned (code: session "track-b-relax-upgrades") | WIN-I5-120U (planned) | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
+| E20 | Track B: relax_spec upgrades (phase-sweep rounding, polish-fit cap) vs relax_spec, with an A/A arm, decided on each arm's affected points; after-stage duel from frozen points, R = 3/6 s; public B/C/D + H1–H8 (seen) + fresh G1, G2 (N = 4096); rule revised before the run | **closed, negative**: no arm qualifies (fit +0.21% / +0.29%, sweep +0.01% / +0.14%, sweep+fit +0.22% / +0.21% at R = 3 / 6 s; all below +0.5%); relax_spec (D21) unchanged | WIN-I5-120U | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1986,10 +1986,61 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   wins. Reported, not decided: the N = 4096 points alone (fit's target), and R = 2 s.
 * **If an arm qualifies:** port it to `model_v0_1_1` (`regime.RELAX_SPEC`) and confirm it with a full-solver
   re-check like E18 (E21) before the default changes.
-* **Schedule:** never at the same time as another experiment. **Instance set to be confirmed with the team
-  before the run** (team rule 2026-11-23: ask before each experiment whether to add fresh instances and whether
-  to test the H sets); the 12 fresh points above are the current plan, not a decision.
-* **Result:** planned.
+* **Revision before the run (2026-11-23, team; replaces the setup and rule above; no E20 data existed).**
+  A review against E18's failure found:
+  * `fit` runs relax_spec's code wherever its cap does not bind (it binds mainly at N = 4096 and late in the budget),
+    so those points are same-code;
+  * no A/A control, while rule (c) "worst instance ≥ −1%" is failed by two identical runs (E18b, E19);
+  * floor 1e-3 with H8 (f = 0) and H5 (f ≈ −0.0008) in the set;
+  * `sweep` cannot round better than the reference at equal Y (relax_spec's Gaussian path already scores a 65-
+    direction grid containing sweep's 32, plus 64 draws); it can only win by saved time (~0.3 s per round at
+    N = 4096) and its diversity filter, so a small effect is expected. Kept by team choice.
+  Changes (`code/experiments/e20_relax_upgrades.py`, docstring):
+  * **A/A arm** `relax_spec_b` (relax_spec again, same seed) replaces the `starts` context arm (same run time).
+  * **Affected points only decide:** sweep: any round; fit: the fit rule bound (a relaxation stopped by the fit
+    budget below rho·left with < 200 products, a floor round, or a leftover polish); sweep+fit: either. An arm with
+    < 6 affected points at an R cannot qualify there.
+  * **Floor 1e-2**; **R = 2 s dropped** (it was reported only).
+  * **Points (team choice):** public B/C/D seeds 1–3 and H1–H8 seeds 0–2 (seen; stuck points from E11/E12 on this
+    machine), and **fresh G1, G2** (N = 4096, D-like and C + D, seeds 0–2, frozen here). H10, H11 dropped: E18 used
+    them. 57 points × 2 budgets × 5 arms = 570 runs, about 50 min with freezing.
+  * **Rule:** validity first (|mean A/A| ≤ max(0.5%, 2 SE)); per R, on affected points: (a) mean g ≥ +0.5% and
+    ≥ 2 SE; (b) better on ≥ 2/3 of non-tied instances; (c) worst instance ≥ min(−1%, worst A/A instance on the same
+    points); (d) G1/G2: ≥ 3 affected points and mean g > 0; (e) no run after R + 0.1 s, no errors. Qualify at
+    R = 3 and 6 s; pick as before; a qualifier is ported to v0.1.1 and confirmed by a full-solver check (E21).
+  * Smoke (B_1 seed 0, R = 3 s; not a result): all arms on time; fit's cap did not bind there (200 products done
+    within its 1.49 s budget), so fit counted as not affected and matched the A/A copy, as designed.
+* **Schedule:** never at the same time as another experiment; plugged in, kept awake.
+* **Result (WIN-I5-120U, 2026-11-23, one thread, plugged in, kept awake; 570 runs, 0 late, 0 errors;
+  `code/results/e20_report.md`):**
+  * Validity: A/A mean +0.01% over 114 points, **sd 0.13%** (bound 0.50%): valid. The frozen-point protocol has
+    ~50× less noise than full-solver duels (E18b/E19: sd 2–3%).
+
+    | R | arm | affected | mean g (2 SE) | better / tied / worse | worst instance | fresh G1/G2 | rule (a,b,c,d,e) |
+    |---|---|---|---|---|---|---|---|
+    | 3 s | sweep | 57/57 | +0.01% (0.34%) | 5 / 11 / 3 | H1 −0.94% | +0.00% | ✗ ✗ ✓ ✗ ✓ |
+    | 3 s | fit | 27/57 | +0.21% (0.21%) | 2 / 7 / 0 | G1 +0.00% | +0.00% | ✗ ✓ ✓ ✗ ✓ |
+    | 3 s | sweep+fit | 57/57 | +0.22% (0.45%) | 6 / 10 / 3 | H1 −0.94% | +0.00% | ✗ ✓ ✓ ✗ ✓ |
+    | 6 s | sweep | 57/57 | +0.14% (0.33%) | 9 / 5 / 5 | H1 −1.33% | +0.07% | ✗ ✗ ✗ ✓ ✓ |
+    | 6 s | fit | 43/57 | +0.29% (0.27%) | 6 / 8 / 2 | D_3 −0.35% | −0.07% | ✗ ✓ ✓ ✗ ✓ |
+    | 6 s | sweep+fit | 57/57 | +0.21% (0.34%) | 11 / 4 / 4 | H1 −1.15% | −0.00% | ✗ ✓ ✗ ✗ ✓ |
+
+  * **Decision by the rule: no arm qualifies; relax_spec (D21) stays as it is.**
+  * **What it shows:**
+    * **sweep** changes outcomes per instance (−1.3% to +1.1%, far above the 0.13% A/A noise) but not on average:
+      as expected from its design (it scores a subset of the reference's directions), it only reshuffles which
+      basin the one polish reaches.
+    * **fit** is a small, consistent gain where it binds (+0.21% / +0.29%, about 2 SE; never worse than −0.35%),
+      but below the +0.5% bar.
+    * **fit's target case does not occur in practice on this machine.** At N = 4096 only one round fits either way
+      (fit cuts the relaxation from ~150–200 to ~85–175 block products), the polish rarely beats x*, and every
+      N = 4096 point had **0 s idle** in its own 20 s run: the main L-BFGS uses the whole budget, so D21 never
+      acts there (E18/E18b). The fresh G1/G2 are 0.00% for every arm for the same reason (their "stuck points"
+      stalled at 18.0 s, i.e. not converged).
+  * **Caveats:** after-stage only (frozen points, fixed R), so it shows the mechanism, not the full solver; one
+    machine; R = 3 and 6 s only.
+  * **Conclusion:** Track B's E20 upgrades are closed, negative. Both stay available as options of
+    `model_v0_2.after._relax` (`rounding="sweep"`, `fit_polish=True`), off by default; nothing is ported.
 
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
@@ -2016,8 +2067,8 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   m = 10 stays. **A2 done (E19, 2026-11-23): negative** (wanted-signal starts ≈ A/A noise; the spectral start
   already covers the wanted directions; `wanted_starts` stays off). **Track B's merge done (D21, E18b, 2026-11-23):
   relax_spec in the leftover time is the default.** Left in Track A: A3 (batched multi-start, go/no-go first);
-  Track B: E20 (relax_spec rounding/polish-fit upgrades); Track C: Direction 5. **The full list of untested leads
-  (9, ranked; item 4 is the instructor's regime-detection lead) is `NOTES.md` → "Ideas queue"; everything tested is in the "Tested directions" table below it.**
+  Track B: E20 done (negative); Track C: Direction 5. **The full list of untested leads
+  (8, ranked; item 3 is the instructor's regime-detection lead) is `NOTES.md` → "Ideas queue"; everything tested is in the "Tested directions" table below it.**
 * **Previous default:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
   variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
@@ -2031,8 +2082,8 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **E18b** (noise-aware re-check, A/A arm, decided on points where D21 acts): **passed → D21 is the default**
     (+4.74% where it acts in the long run, 11/2/0 instances; one standby-hit point re-run with the team's OK).
   * **E19** (wanted-signal starts, Track A2): **negative**, `wanted_starts` stays off.
-  * **Planned:** E20 (Track B: relax_spec rounding/polish-fit upgrades; code committed 5c8a16c). Its instance set
-    must be confirmed with the team before it runs (team rule 2026-11-23).
+  * **E20** (Track B: relax_spec sweep rounding and polish-fit cap): **negative**, no arm qualifies; relax_spec
+    unchanged. Its A/A noise (sd 0.13%) shows the frozen-point protocol is ~50× quieter than full-solver duels.
   * E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
 * **Next:**
   0. ~~O5, remaining part~~: closed 2026-11-23 as superseded (stage 1 is no longer a default; see O5).
