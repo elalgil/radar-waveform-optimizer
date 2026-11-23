@@ -412,7 +412,8 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   D15 on 12 new synthetic instances (N = 64–2048, mix types E13 never saw). It is worse on none; −6% against D17
   and −18% against D15 without the degenerate H05; seed-independent where SDR multistart runs. Gains are at
   N ≤ 512; at N ≥ 1024 D19 is D17 up to noise. Since D19 contains D17, adopting D19 also adopts D17's stages.
-* **Status:** proposed (team decision; the evidence is E10, E13 and E14).
+* **Status:** proposed (team decision; the evidence is E10, E13 and E14). **Update:** the default from 2026-11-21 (D20); as the
+  default, **superseded by D21 on 2026-11-23** (E18b). It stays D21's base: D21 runs D19 whenever it does not act.
   **Update 2026-11-21 (elalgil, team decision): adopted** as the base and default of model v0.1.1 (D20,
   `code/model_v0_1_1/solver_v011.py`). It supersedes D15 as the production default and includes D17's stages. The
   official grader check on all 12 public instances is `code/results/v011_grader_check.log` (see D20).
@@ -448,7 +449,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
     grader's "points 100" compares against `values.json` (the M4 baselines), so it is not an improvement claim either.
 * **Status:** active.
 
-### D21 (proposed). Cheap relax-and-round in the leftover time from R* = 3 s (2026-11-21, eytanezer)
+### D21 (adopted 2026-11-23 after E18b). Cheap relax-and-round in the leftover time from R* = 3 s (2026-11-21, eytanezer)
 * **Proposal:** in the after-convergence stage, when ≥ 3 s are left, use `relax_spec` instead of "starts", with
   `relax_kw = {"rank": 2, "rho": 0.9, "max_evals": 200, "per_relax": 1}`. Otherwise keep "starts".
   * Each round warm-starts the rank-2 relaxation from the next pair of spectral candidates (noise 0.3 from round 1).
@@ -488,6 +489,10 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   pre-registered rule, so the default is D19 again** (`run_regime(after="d21")` keeps it available). E18's split
   by plan shows D21 gaining where it acts (+2.05% long, 26/2 points) and the failures on same-code points (timing
   noise), so D21 stays **proposed**, pending a noise-aware re-check (E18b, see §4) and a team decision.
+  **E18b (2026-11-23): passes; D21 is adopted as the v0.1.1 default** (`solver_v011.py`, `run_regime(after="d21")`).
+  After the team-approved re-run of the standby-hit K2 point: long run +4.74% where D21 acts (2 SE 2.91%), 11/2/0
+  instances, fresh K2/K3 mean +14.1% (K3 +2.71%); 0 late. This supersedes D19 *as the default*; D19 stays the base
+  (D21 is D19 whenever it does not act). Official grader check: see E18b.
 
 ---
 
@@ -528,8 +533,8 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E16 | Cheaper relax-and-round: short warm-started rank-2 relaxation (spectral candidates, ~100 block products) + polish vs starts and E12's relax_rand at R = 2/3/6 s; E12's 51 points and rule | done (positive: qualifies at 3 s and 6 s, +1.6% / +2.5% over starts; D21 proposed) | M4 | `code/model_v0_2/after.py` (relax_spec), `escape.py` (max_evals), `code/experiments/e16_fast_relax.py`, `code/results/e16_{pilot,fast_relax}.json`, `e16_fast_relax.log`, `e16_fast_relax_report.md` |
 | E17 | L-BFGS memory m ∈ {10, 20, 40, 80} on the v0.1.1 default (D19): fresh full runs, 9 public B/C/D + H1–H8, 3 seeds, both runs; rule fixed in advance (Track A1) | **closed, negative**: no m qualifies; m = 10 stays | WIN-I5-120U | `code/experiments/e17_lbfgs_memory.py`, `code/results/e17_lbfgs_memory.json`, `e17_run.log`, `e17_report{,_public,_synthetic}.md` |
 | E18 | D21 re-check: full v0.1.1 solver, D21 (relax_spec when ≥ 3 s left and < 100 solves fit) vs D19; 9 public B/C/D + H1–H8 + E14's held-out H01–H12, 3 seeds, both runs; rule fixed in advance | **failed the rule** (short: c; long: a, c); default back to D19. Where D21 acted: +2.05% long (26/2 points). Failures are same-code noise | WIN-I5-120U | `code/experiments/e18_d21_check.py`, `code/results/e18_d21_check.json`, `e18_run.log`, `e18_report{,_public,_synthetic}.md` |
-| E18b | D21 re-check, noise-aware: d19 vs d19 again (A/A control) vs d21, decided only on the points where D21's plan differs from D19's; 14 instances where D21 acted in E18 (new seeds 3–5) + 6 fresh K1–K6 (N = 512–3072); rule fixed in advance | planned | WIN-I5-120U (planned) | `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`, `e18b_report.md` |
-| E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default; J > 0 instances incl. 6 fresh ones, 3 seeds, both runs; rule fixed in advance | planned (code: session "track-a-wanted-starts") | WIN-I5-120U (planned) | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
+| E18b | D21 re-check, noise-aware: d19 vs d19 again (A/A control) vs d21, decided only on the points where D21's plan differs from D19's; 11 instances where D21 acted in E18 (B/C, H1–H3, H6, H7; new seeds 3–5) + 2 fresh (K2, K3); cut from 14 + 6 during the run to save time; rule fixed in advance | **passes → D21 adopted**: long +4.74% where D21 acts (11/2/0 instances, fresh +14.1%); short (e) only; after re-running one standby-hit point (team OK) | WIN-I5-120U | `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`, `e18b_report.md` |
+| E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default; 14 J > 0 instances incl. 2 fresh (F2, F6), 3 seeds, both runs; rule fixed in advance | planned (code: session "track-a-wanted-starts") | WIN-I5-120U (planned) | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
 | E20 | Track B: relax_spec upgrades, deterministic phase-sweep rounding and a polish-fit cap on the relaxation, vs relax_spec (E16 protocol, frozen stuck points, R = 2/3/6 s); E16's 51 points + 12 fresh; rule fixed in advance | planned (code: session "track-b-relax-upgrades") | WIN-I5-120U (planned) | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
@@ -1809,9 +1814,59 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **Adoption:** the long run passes (a)–(e) and the short run passes its tests → D21 becomes the v0.1.1 default
     (new decision entry, D21 → adopted; `solver_v011.py` switches to `after="d21"`). Otherwise D19 stays and D21
     is closed for this machine.
+* **Change during the run (2026-11-23 ~15:50, team decision to save run time):** the run is stopped after H7, so
+  H09, H10 and H11 are not run, and only **two of the fresh instances, K2 and K3**, are run (K1, K4–K6 stay unused,
+  still unseen). Chosen by mechanism, before any K data: K2 (N = 1024, C + 16 weak wanted signals) is a size where
+  D21 acts in both runs (H10 did in E18), so it is the only remaining source of short-run acting points; K3
+  (N = 1536, D-like interference) is a size never tested and the closest to D that D21 still acts on. K4/K5
+  (N = 2048) repeat B/C's size, K6 (N = 3072) H6's, and K1 (N = 512) would act only in the short run.
+  * The rule is unchanged. Rule (d) now rests on K2 and K3 (≥ 3 acting points needed; 6 are possible in the long
+    run). Without H09/H10 the short run will probably have < 6 acting points, so it is judged on (e) only.
+  * Disclosure: interim summaries of the seen instances (B, C, H1–H3) were looked at during the run, on request.
+    They did not change the rule; the stop and the K choice were made for run time and by size, not by results.
 * **What it cannot show:** whether D21 acts on the grader's CPU, which is unknown (a slower CPU leaves less time,
   so D21 acts less; when it does not act it is D19, so the downside is bounded by same-code noise).
-* **Result:** planned.
+* **Result (WIN-I5-120U, 2026-11-23, one thread, kept awake; 238 runs incl. sanity; stopped after H7, then K2, K3;
+  report `code/results/e18b_report.md`):**
+  * **Validity:** mean A/A gain over all 78 points −0.29% (sd 2.71%), within max(0.5%, 2 SE) = 0.62%: valid.
+    A_1 stays at −3.650098.
+  * **Long run, 35 acting points of 39:** D21 **+3.60%** (sd 8.6%; 2 SE = 2.93%), instances better/tied/worse
+    **11/2/0**, worst H7 −0.00% (bound −4.76%), fresh K2/K3 6 acting points, mean **+7.51%** (K3 +2.71%,
+    K2 +12.30%). A/A on the same points −0.59% (sd 1.95%). Rule (a) ✓ (b) ✓ (c) ✓ (d) ✓.
+
+    | instance | N | acting seeds | D21 gain | A/A |
+    |---|---|---|---|---|
+    | B_1 / B_2 / B_3 | 2048 | 3 / 3 / 3 | +1.16% / +1.44% / +1.45% | −0.23% / −0.44% / +0.00% |
+    | C_1 / C_2 / C_3 | 2048 | 3 / 3 / 2 | +8.16% / +4.25% / +0.97% | +1.64% / +0.00% / −1.14% |
+    | H1 / H2 / H3 | 2048 | 2 / 3 / 3 | +2.10% / +1.38% / +7.16% | −0.08% / −0.52% / −1.76% |
+    | H6 / H7 | 3072 / 2048 | 1 / 3 | +0.00% / −0.00% | +0.00% / +0.00% |
+    | K2 (fresh) / K3 (fresh) | 1024 / 1536 | 3 / 3 | +12.30% / +2.71% | −4.76% / −0.05% |
+
+  * **Short run, 2 acting points of 39** (K2 seeds 3 and 5; B/C/K3 leave < 3 s): fewer than 6, so by the rule only
+    (e) applies. For the record: K2 −22% and +11% (mean −5.67%), both inflated by the floor (K2's f ≈ −0.0005, so
+    a 2e-4 difference is 20%).
+  * **(e) fails: one late row, K2 seed 4, 5 s run, d21 arm, 155.5 s** (it ran D19's code: plan starts+auto).
+    **Cause: the laptop went into Windows Modern Standby** (System log, Kernel-Power 506 at 15:50:54, 507 at
+    15:53:27: 153 s, the run's whole excess), after a power-source change at 15:50:08 (on battery until 15:53:51).
+    `time.perf_counter` counts standby time (AGENTS.md pitfall), so this is a machine event, not the solver; the
+    other 237 runs returned on time.
+  * **First report: D21 failed on (e) only, because of that row** (the late check is global, over both runs).
+  * **Re-run (team OK, 2026-11-23):** the 9 affected rows (K2 seed 4 both runs, K2 seed 3 long, which ran on
+    battery) were moved to `"replaced"` in the JSON (kept, with the reason) and re-run plugged in and kept awake;
+    the rule is unchanged. Final report (`code/results/e18b_report.md`):
+    * validity: A/A mean −0.11% over 78 points (bound 0.56%), 0 late, 0 errors;
+    * **long run: 35 acting points, D21 +4.74% (2 SE 2.91%), instances 11/2/0, worst H7 −0.00% (bound −1.76%),
+      fresh K2/K3 mean +14.11% (K2 +25.5%, inflated by its f ≈ −0.0005; K3 +2.71%): (a)–(e) ✓**;
+    * short run: 3 acting points (all K2), so only (e) applies: ✓. For the record, D21 was worse on K2 in 2 of 3
+      short seeds (mean −11.97%; f ≈ −0.0005, so inflated): see "what it does not show".
+  * **Decision by the rule: D21 passes and becomes the v0.1.1 default** (D21 → adopted; `solver_v011.py` and
+    `run_regime`'s default are `after="d21"`; E19's reference arm follows the default, as its plan says).
+  * **What it shows:** where D21 acts it gains clearly beyond same-code noise (11 of 13 instances better, none
+    worse; A/A ≈ 0), on new seeds and on two fresh instances. **What it does not show:** the short run (D21
+    hardly acts there on this machine, and where it did, on K2 with ~3.4 s left, it was worse on 2 of 3 seeds:
+    a possible weakness near the 3 s threshold, the same budget where E16 was weakest; worth a look, not tuned
+    here); K2 is a near-zero-f instance (inflated gains both ways); the grader's CPU (a faster CPU leaves more
+    time, so D21 acts more; a slower one less, and then it is D19's code).
 * **Files:** `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`,
   `e18b_report.md`.
 
@@ -1835,13 +1890,17 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     and **6 fresh instances F1–F6** (`make_instance`, seeds ≥ 100, never used in development): N ∈ {256, 1024,
     2048, 3072, 4096, 2048} with wanted strength weak (0.035), intermediate (0.5) and strong (4.0), spread over
     the N values. Development and smoke tests use only C_1, H7 and AC.
+  * **Change before the run (2026-11-23, team):** to save run time the fresh set is cut to **F2 and F6**, the
+    intermediate-strength pair (N b² = 0.5: F2 N = 1024 with 16 C-like chirps, F6 N = 2048 with one A-like
+    chirp). That strength is where wanted-signal starts should matter most, and no seen set covers it (weak: C,
+    H3/H5/H6, CD; strong: AC, BA). 14 instances, 168 runs, about 38 min. Rule (d) applies to F2 and F6.
   * Sanity: A_1 stays −3.650098; B_1 (J = 0) gives the same f in both arms (seed 0, both runs).
   * 18 instances × 3 seeds × 2 runs × 2 arms = 216 runs, about 50 min on WIN-I5-120U.
 * **Rule:** g = (f_def − f_ws) / max(|f_def|, 1e-3), per-instance means, tie |mean| < 0.1%. Per run:
   (a) mean g ≥ +0.5%; (b) better on ≥ 2/3 of the non-tied instances; (c) worst instance ≥ −1%; (d) fresh F-set
   mean > 0 and public mean ≥ −0.1%; (e) no return after 0.9 T + 0.1 s, no errors, sanity holds.
   **Adoption:** both runs pass → `wanted_starts=True` becomes the default (new decision). Otherwise it stays off.
-* **Schedule:** after E18, never at the same time as E18 or E20; same machine for both arms.
+* **Schedule:** after E18b, never at the same time as another experiment; same machine for both arms.
 * **Result:** planned.
 
 ### E20. relax_spec upgrades: phase-sweep rounding and a polish-fit cap (Track B; planned 2026-11-23, elalgil; rule fixed before the code)
@@ -1870,7 +1929,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   wins. Reported, not decided: the N = 4096 points alone (fit's target), and R = 2 s.
 * **If an arm qualifies:** port it to `model_v0_1_1` (`regime.RELAX_SPEC`) and confirm it with a full-solver
   re-check like E18 (E21) before the default changes.
-* **Schedule:** after E18, never at the same time as E18 or E19.
+* **Schedule:** never at the same time as another experiment. **Instance set to be confirmed with the team
+  before the run** (team rule 2026-11-23: ask before each experiment whether to add fresh instances and whether
+  to test the H sets); the 12 fresh points above are the current plan, not a decision.
 * **Result:** planned.
 
 ## 4. Current state (update this section when it changes)
@@ -1887,7 +1948,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     synthetic instances generated with `problem.Instance(arrays, meta)`, including mixed types (H1–H8, the E13
     mixes, H01–H12, F1–F6, G1–G2). Why we generate them, which set serves which experiment, the rules we follow
     and the evidence that they changed decisions: `NOTES.md` → "Synthetic instances: why we generate them".
-* **Default since 2026-11-21: model v0.1.1, D19** (`code/model_v0_1_1/solver_v011.py`; D20). It is D17
+* **Default since 2026-11-23: model v0.1.1, D21 on D19** (`code/model_v0_1_1/solver_v011.py`, `run_regime(after=
+  "d21")`; E18b). After the main L-BFGS: relax_spec when ≥ 3 s are left and < 100 solves fit, else D19. Before
+  that, **from 2026-11-21: D19** (D20): D17
   (spectral + L-BFGS complex64 → complex128, then "starts"), plus SDR multistart when ≥ 100 more solves fit.
   Track A of `docs/research_status_review_21_11_2026.md` builds on it (plan: A1 L-BFGS memory, A2 wanted-signal
   starts, A3 batched multi-start behind a go/no-go test; the review's Direction 1 is already rejected by E13).
@@ -1902,7 +1965,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   `code/improved_baseline/solver_spectral_gd.py`).
 * **Baselines are v2 (D11):** complex64 and a fair λ_max. The v2 reference values are in
   `code/results/values.json` (Apple M4). This also changes the GD phase of the stage 1 solver (D11, consequence 2).
-* **Being run:** nothing. E18 finished 2026-11-23: D21 failed its rule, default back to D19 (see E18). **Planned:**
+* **Being run:** nothing. E18 finished 2026-11-23: D21 failed its rule, default back to D19 (see E18). **E18b done:
+  long run passes (a)–(d) (+3.60%, 11/2/0 instances, fresh +7.51%); (e) fails only on one standby-caused late row;
+  after the team-approved re-run of that point, D21 passes and is the default.** **Planned:**
   E19 (Track A2; its `def` arm is now D19) and E20 (Track B), code committed (6b1870b, 5c8a16c); run them one at a
   time on the same machine. **Proposed:** E18b, a noise-aware re-check of D21: decide only on points where D21's
   plan differs from D19's (the plan is fixed before the after stage, from time alone), with an A/A arm (D19 twice)

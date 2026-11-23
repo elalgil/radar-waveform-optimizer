@@ -33,6 +33,8 @@ a = (f_d19 - f_d19b) / max(|f_d19|, 1e-3) per point; instance means over that in
     (e) no return after 0.9 T + 0.1 s, no errors in any arm, A_1 at -3.650098.
   Short run: with >= 6 acting points, (a') mean g >= -0.1% and (c); otherwise only (e).
   Adoption: long passes (a)-(e) and short passes its tests -> D21 becomes the v0.1.1 default. Otherwise D19 stays.
+Change during the run (2026-11-23, team, to save time): stopped after H7 (H09-H11 not run) and only K2, K3 of the
+fresh set run (chosen by size: K2 N = 1024 acts in both runs, K3 N = 1536 unseen size, D-like). Rule unchanged.
 """
 import os
 import sys

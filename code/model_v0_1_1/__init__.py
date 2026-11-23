@@ -1,4 +1,4 @@
-"""Model v0.1.1: the production line (Track A of docs/research_status_review_21_11_2026.md). Default: D19 (D21 reverted after E18).
+"""Model v0.1.1: the production line (Track A of docs/research_status_review_21_11_2026.md). Default: D21 on D19 (adopted after E18b).
 
 Versioning (D20): v0.1.1 started as an exact copy of code/model_v0_2 at commit a075300, with the package name and
 the configuration prefix renamed (model_v0_2 -> model_v0_1_1, v02_* -> v011_*). Why a copy of v0.2 and not of v0.1:
@@ -6,7 +6,7 @@ the chosen base, D19 (`regime.run_regime`), is built on v0.2's after-convergence
 evidence for it (E13, E14) was measured on exactly this code. Shipping the same code keeps that evidence valid.
 model_v0_1 and model_v0_2 stay as they are; v0.2 remains the rank-2 research line (Track B, v0.2.1).
 
-Default (grading wrapper `solver_v011.py`): D19 = `regime.run_regime(start_cap=None)`. The D21 variant, `after="d21"`, is
+Default (grading wrapper `solver_v011.py`): `regime.run_regime(start_cap=None, after="d21")`, i.e.
   spectral start (0.35 of the budget, LOBPCG) -> L-BFGS complex64 -> complex128 on stall -> stop, then
   regime.choose_after decides from the time left and the measured time of that main solve:
   * >= 100 more local solves fit (small N): D19 = L-BFGS from the spectral runners-up, tone and path ("starts",
@@ -14,14 +14,14 @@ Default (grading wrapper `solver_v011.py`): D19 = `regime.run_regime(start_cap=N
   * else >= 3 s left: relax_spec until the deadline (D21, E16: rank-2 relaxation warm-started from the spectral
     candidates, 200 block products, rounding, one polish per round);
   * else: D19 (starts, then perturbation).
-**Reverted 2026-11-23:** E18 failed its pre-registered rule, so the default is D19 again; the plan above is
-run_regime(after="d21").
+History: default on 2026-11-23, reverted when E18 failed (same-code noise), adopted again after the noise-aware
+E18b passed (same day). solver_v011_regime.py keeps D19 alone.
 
 Changes made only in v0.1.1 (each one listed in README.md):
   regime.sdr_multistart  O7: accepts a polished rounding on its exact objective, not on L-BFGS's possibly
                          complex64 value (the same fix as after._Tracker)
   regime.choose_after    D21: the after-convergence plan (relax_spec in the leftover time), used by
-                         run_regime(after="d21"); not the default (E18)
+                         run_regime(after="d21"), the default since E18b
   after, escape, lns     brought up to model_v0_2 after E15/E16 (relax_spec, the max_evals cap, window LNS);
                          names changed only, old strategies unchanged
 

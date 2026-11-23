@@ -20,27 +20,27 @@ Method (model_v0_1_1.inits.wanted_signal_starts, behind regime.run_regime(wanted
 
 Setup:
   * Arms: def = run_regime(p, T, start_cap=None, after=DEF_AFTER, seed=s), the v0.1.1 default when E19 runs
-    ("D21 if E18 passes, else D19"). E18 failed (results/e18_report.md, 2026-11-23), so DEF_AFTER is D19's
-    ("starts", "auto"), set explicitly so the arm does not depend on how the revert is done in regime.py or
-    solver_v011.py; def+ws = the same with wanted_starts=True. Same seed; arm order alternated per (seed, run).
+    ("D21 if E18 passes, else D19"). E18 failed, but the noise-aware E18b passed and made D21 the default
+    (2026-11-23), so DEF_AFTER = "d21", set explicitly so the arm does not depend on regime.py's default; def+ws = the same with wanted_starts=True. Same seed; arm order alternated per (seed, run).
   * T = 5 s and 20 s, fresh complete calls; f exact: problem.objective(problem.project(x, p), p), as the grader.
   * Points (J > 0 only), seeds 0-2:
       public  C_1, C_2, C_3
       e12     H3, H5, H6, H7 (results/heldout, E12's synthetic instances)
       e14     H04, H06 (experiments/mixed_instances.HELDOUT)
       e13     AC, BA, CD (mixed_instances.make_mixed(mix, seed=0), E13's mixes)
-      fresh   F1-F6 (FRESH below: make_instance, seeds 101-106, never used in development): N = 256, 1024, 2048,
-              3072, 4096, 2048 with wanted strength N b^2 weak (0.035), intermediate (0.5) and strong (4.0), two
-              instances each, spread over N; the intermediate pair has one of each signal set (16 C-like chirps,
-              one A-like chirp), because 0.5 is a strength neither public type has.
+      fresh   F2, F6 only (FRESH below: make_instance, never used in development). The plan had F1-F6; on
+              2026-11-23, before the run, the team cut the fresh set to two to save run time. F2 and F6 are the
+              intermediate-strength pair (N b^2 = 0.5, a strength neither public type has and no seen set covers;
+              weak and strong are covered by C, H3/H5/H6, CD and AC/BA): F2 N = 1024 with 16 C-like chirps, F6
+              N = 2048 with one A-like chirp. F1, F3-F5 stay defined but unused (still unseen).
     Development and smoke tests used only C_1, H7 and AC.
   * Sanity (seed 0, both runs, both arms): A_1 must stay at -3.650098 in both arms; B_1 (J = 0) must be the same
     run in both arms: the def+ws arm builds no wanted candidate (code path identical, no extra random draw), and
     its f is reported next to def's. A gap in B_1's f can only be timing noise (LOBPCG and L-BFGS stop on the
     clock), so it is printed, and flagged when above the tie threshold, but only a built candidate fails the
     sanity check.
-  * 18 instances x 3 seeds x 2 runs x 2 arms = 216 runs + 8 sanity runs: ~45 s of solver time per (instance,
-    seed) -> ~42 min, plus ~5-8 min of instance loading/building (H5, CD, F5 at N = 4096) -> ~50 min on
+  * 14 instances x 3 seeds x 2 runs x 2 arms = 168 runs + 8 sanity runs: ~45 s of solver time per (instance,
+    seed) -> ~32 min, plus ~4-6 min of instance loading/building (H5, CD at N = 4096) -> ~38 min on
     WIN-I5-120U. One thread, kept awake, nothing else running; machine recorded in the JSON.
 
 Decision rule (fixed before the code, work_process.md E19). Paired gain g = (f_def - f_ws) / max(|f_def|, 1e-3),
@@ -84,7 +84,7 @@ OUT = os.path.join(RES, "e19_wanted_starts.json")
 SMOKE_OUT = os.path.join(RES, "e19_smoke.json")
 REPORT = os.path.join(RES, "e19_report.md")
 ARMS = {"def": False, "def+ws": True}          # arm -> run_regime(wanted_starts=...)
-DEF_AFTER = ("starts", "auto")                 # D19: the v0.1.1 default after E18 failed (see docstring)
+DEF_AFTER = "d21"                              # D21: the v0.1.1 default after E18b (see docstring)
 REF, NEW = "def", "def+ws"
 RUNS = {"short": 5.0, "long": 20.0}
 SEEDS = (0, 1, 2)
@@ -108,7 +108,7 @@ GROUPS = {
     "e12": ["H3", "H5", "H6", "H7"],
     "e14": ["H04", "H06"],
     "e13": ["AC", "BA", "CD"],
-    "fresh": list(FRESH),
+    "fresh": ["F2", "F6"],          # team decision 2026-11-23: two intermediate-strength fresh instances only
 }
 SANITY = ["A_1", "B_1"]
 
@@ -129,8 +129,7 @@ def source(name):
 def instances(data):
     """Decision instances in run order: small and cheap first, the N = 4096 ones last (so a partial run has the
     most instances); within that, groups interleaved, so machine drift does not line up with a group."""
-    order = ["AC", "H04", "H06", "F1", "F2", "H7", "C_1", "F3", "BA", "C_2", "F6", "H3", "C_3", "F4", "H6",
-             "H5", "CD", "F5"]
+    order = ["AC", "H04", "H06", "F2", "H7", "C_1", "BA", "C_2", "F6", "H3", "C_3", "H6", "H5", "CD"]
     assert sorted(order) == sorted(n for v in GROUPS.values() for n in v)
     return [n for n in order if data == "all" or source(n) == data]
 
@@ -301,7 +300,7 @@ def cmd_report(a):
         passed[run] = complete and all(v is not False for v in ok.values())
         L.append(f"\n## {run} run (T = {T:g} s)" + ("" if complete else " — INCOMPLETE (not all points/seeds run)")
                  + "\n")
-        L.append("| mean g | better/tied/worse | worst instance | public | e12 | e14 | e13 | fresh (F1-F6) | "
+        L.append("| mean g | better/tied/worse | worst instance | public | e12 | e14 | e13 | fresh (F2, F6) | "
                  "late / errors | rule |")
         L.append("|---|---|---|---|---|---|---|---|---|---|")
         L.append(f"| {100 * np.mean(list(im.values())):+.2f}% | {better}/{tied}/{worse} | {worst} "

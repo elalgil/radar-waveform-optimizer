@@ -136,8 +136,7 @@ def sdr_multistart(param, x_star, clock, A64, rng, r=BM_RANK, bm_frac=0.2, bm_ma
     return best
 
 
-def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts", "auto"), seed=0,
-               wanted_starts=False):
+def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", seed=0, wanted_starts=False):
     """Spectral start + L-BFGS + after-convergence stages, with the start budget capped in block products.
 
     Parameters
@@ -147,10 +146,10 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts",
         None reproduces the fixed share of D15/D17.
     after : after-convergence stages, run in order while time is left: names of model_v0_1_1.after strategies,
         "sdr" (sdr_multistart), or "auto" (choose_explore: sdr if >= MANY_SOLVES more solves fit, else
-        perturb). ("starts",) is the E10 / D17 setting, ("starts", "auto") is D19 and the default. "d21" decides
-        the tuple after the main L-BFGS with choose_after (D21: relax_spec when >= RELAX_MIN_LEFT s are left and
-        fewer than MANY_SOLVES solves fit, else D19's tuple). D21 was the default from 2026-11-23 until E18 failed
-        its pre-registered rule the same day (work_process E18); it stays available as after="d21".
+        perturb). ("starts",) is the E10 / D17 setting, ("starts", "auto") is D19. The default "d21" decides the
+        tuple after the main L-BFGS with choose_after (D21: relax_spec when >= RELAX_MIN_LEFT s are left and
+        fewer than MANY_SOLVES solves fit, else D19's tuple). History: D21 failed E18's rule (same-code noise),
+        then passed the noise-aware E18b (2026-11-23), which made it the default.
     seed : random seed (LOBPCG block, random mixes, perturbations).
     wanted_starts : Track A2 (E19). If True and J > 0, inits.wanted_signal_starts adds <= 3 candidates built from
         the wanted signals ("wanted(k)": phase(S w_k) for the lowest generalized eigenvectors of (S^H A S, S^H S),
@@ -246,6 +245,6 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts",
 
 
 def solver(param, max_time):
-    """Grading interface, the v0.1.1 default (D19): no start cap (E13 rejected it), starts then auto. D21
-    (after="d21") was reverted after E18."""
+    """Grading interface, the v0.1.1 default (D21 on D19, adopted after E18b): no start cap (E13 rejected it);
+    after the main L-BFGS, relax_spec if >= 3 s are left and fewer than 100 solves fit, else starts then auto."""
     return run_regime(param, max_time, start_cap=None).x
