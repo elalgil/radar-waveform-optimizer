@@ -634,20 +634,31 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
    relaxation's share of a small budget) with a noise-aware rule.
 3. **relax_spec diversity** (Track B). On H6 (N = 3072) relax_rand beat relax_spec (+6.5% vs +0.0% at 6 s, E16):
    mixing a random round in after the first spectral pairs may recover it. One instance, so test before trusting.
-4. **Batched multi-start with BLAS-3** (Track A3, review Direction 2). A @ X with 8 columns costs ~3× one matvec
+4. **Regime detection → a different algorithm per regime** (instructor's suggestion, 2026-11-23). Identify the
+   instance's type from measured features and adapt the algorithm (A is different from B/C/D). **Partly done:**
+   E13 found the separating features without `param.kind` (time per local solve / N, wanted strength
+   w = N·max b², rank ratio) on 10 public + 5 synthetic mixes, and E14 confirmed the result on 12 held-out
+   synthetic instances; D19 (SDR multistart when ≥ 100 solves fit) and D21 (relax_spec when ≥ 3 s are left) are
+   that adaptation, by measured time. **Open:** (a) the iteration-limited regime (D, N = 4096: L-BFGS never
+   converges in 5 s) has no lever of its own yet: E13 found none, and items 5 and 7 are candidates there;
+   (b) per-regime parameters that are still global (init_frac 0.35, the 3 s threshold, relax_spec's 200
+   products) were never chosen per regime; (c) an explicit regime label (strong-wanted / small-N crowded /
+   converging / iteration-limited) logged in every run would show which branch each hidden-like instance takes.
+   Keep it continuous and measured (4 of the 24 hidden instances mix types), never `param.kind`.
+5. **Batched multi-start with BLAS-3** (Track A3, review Direction 2). A @ X with 8 columns costs ~3× one matvec
    (S0), so 4–8 trajectories can descend at once: batched SQUAREM-MM (Sun, Babu & Palomar 2017), batched BB or CG,
    with the best basins finished by complex128 L-BFGS. Starts with a go/no-go micro-benchmark: batching divides the
    iterations per trajectory, so it may help B/C long and small N more than D short.
-5. **Rank-1 continuation of the relaxation** (Track B, review Direction 4.2; survey idea 4). CCCP / difference of
+6. **Rank-1 continuation of the relaxation** (Track B, review Direction 4.2; survey idea 4). CCCP / difference of
    convex (Lecture 6): a growing rank-1-promoting penalty inside the rank-2 solve, or gradual rank reduction,
    instead of one-shot rounding (E11b: rounding a converged rank-2 point gives f 6–10× f*). More work.
-6. **Second-order / preconditioned local solver** (Track C, review Direction 5). Exact θ-Hessian diagonal
+7. **Second-order / preconditioned local solver** (Track C, review Direction 5). Exact θ-Hessian diagonal
    H_nn = (2/N)(A_nn − Re(conj(x_n)(Ax)_n)), free once Ax is known, as a fixed rescaling of θ for L-BFGS; or
    Hessian-free trust-ncg with the E9b Hv product. Target: D short, which never converges (E17 showed the memory
    does not matter for the final basin, but D short is iteration-limited).
-7. **The relaxation as a main-stage start** (`docs/local_minima_research.md` §6 follow-up). A rounded relax_spec
+8. **The relaxation as a main-stage start** (`docs/local_minima_research.md` §6 follow-up). A rounded relax_spec
    point as a portfolio member of the main start, not only in the leftover time. Low priority.
-8. **LOBPCG stopped on Ritz-residual convergence** (review Direction 1 variant). E13 rejected the f-plateau cap
+9. **LOBPCG stopped on Ritz-residual convergence** (review Direction 1 variant). E13 rejected the f-plateau cap
    (f_start is a poor proxy); a subspace-convergence test is untested. Ranked last.
 
 Not for the solver, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D
@@ -668,6 +679,7 @@ Not for the solver, for the slides: the dual lower bound Σy/N + λ_min(A − Di
 | Window large-neighbourhood search (survey idea 1); splicing minima in time (survey idea 2, a window move) | E15 | negative: x* is window-optimal up to N/4 (idea 2 not run, ruled out by the same certificate) |
 | L-BFGS memory (maxcor m ∈ {20, 40, 80}; Track A1, review Direction 3b) | E17 | negative: noise only, m = 10 stays |
 | Low-rank SDP + randomized rounding in the leftover time: E12's relax_rand, then the cheap warm-started relax_spec (survey idea 3; Track B integration) | E12, E16, E18, **E18b** | **positive: D21 is the v0.1.1 default** (+4.74% where it acts, long run, 11/2/0 instances); relax_rand superseded |
+| Regime-aware adaptation from measured features (instructor's suggestion: identify the type, adapt the algorithm) | E13 (10 public + 5 synthetic mixes), E14 (12 held-out synthetic) → D19; E16/E18b → D21 | positive: the solver switches by time per solve and time left (SDR multistart at small N, relax_spec with ≥ 3 s left); no lever found for the iteration-limited regime (D). Open parts: queue item 4 |
 | Starting points from the wanted signals, phase(S w_k) and phase(s_j*) (Track A2, review Direction 3a) | E19 | negative: ≈ A/A noise; the spectral start already covers the wanted directions |
 
 ## What didn't work

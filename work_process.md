@@ -2017,7 +2017,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   already covers the wanted directions; `wanted_starts` stays off). **Track B's merge done (D21, E18b, 2026-11-23):
   relax_spec in the leftover time is the default.** Left in Track A: A3 (batched multi-start, go/no-go first);
   Track B: E20 (relax_spec rounding/polish-fit upgrades); Track C: Direction 5. **The full list of untested leads
-  (8, ranked) is `NOTES.md` → "Ideas queue"; everything tested is in the "Tested directions" table below it.**
+  (9, ranked; item 4 is the instructor's regime-detection lead) is `NOTES.md` → "Ideas queue"; everything tested is in the "Tested directions" table below it.**
 * **Previous default:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
   variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
