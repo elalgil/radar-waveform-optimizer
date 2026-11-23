@@ -624,11 +624,6 @@ table is in `work_process.md` E17; the per-instance tables are in `code/results/
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
 - complex64 iterations (matvec about 2× faster), float64 polish.
 - Time-frequency starting point built from the interference parameters (DP/Viterbi path through free TF cells).
-- Low-rank SDP (Burer–Monteiro, r≈4–8, batched matvec) + randomized rounding; full SDP for N=64.
-- Type C/A: starting points from the phase of the wanted signals s_j. (Planned as Track A2 in model v0.1.1:
-  phase(s_j) and phase(S w), w the lowest eigenvector of S^H A S, whenever J > 0.) Since D21, add them to the
-  spectral candidate pool: then both "starts" and relax_spec's warm start use them.
-- ~~L-BFGS memory (maxcor)~~: done in E17, no effect beyond noise (see "What didn't work").
 - Deterministic phase-sweep rounding for the rank-2 relaxation (review Direction 4.1): Y @ G over a 2-angle grid
   instead of Gaussian draws. With D21's per_relax = 1 only the best rounding is polished, so a better rounding
   feeds straight into the result. Track B (model_v0_2), against relax_spec.
@@ -637,7 +632,22 @@ table is in `work_process.md` E17; the per-instance tables are in `code/results/
 - Second-order / preconditioned local solvers (Direction 5): exact theta-Hessian diagonal preconditioning H_nn = (2/N)(A_nn - Re(conj(x_n)*(Ax)_n)) for CG/L-BFGS, and Hessian-free trust-ncg using the E9b Hv product (for D short or complex128 polish).
   Queued behind Tracks A and B (`docs/research_status_review_21_11_2026.md` §5, Track C).
 
+### Tested directions (removed from the queue; details in `work_process.md` §3)
+| direction | experiment | outcome |
+|---|---|---|
+| L-BFGS memory (maxcor m ∈ {20, 40, 80}; Track A1, review Direction 3b) | E17 (2026-11-21) | negative: noise only, m = 10 stays |
+| Starting points from the wanted signals, phase(S w_k) and phase(s_j*) in the spectral pool (Track A2, review Direction 3a) | E19 (2026-11-23) | negative: +0.13% / +0.23% ≈ A/A; the spectral start already covers the wanted directions |
+| Low-rank SDP + randomized rounding, in the leftover time: cheap warm-started rank-2 relax-and-round `relax_spec` (survey idea 3; Track B integration) | E16 (M4), E18 (failed on same-code noise), **E18b** (2026-11-23) | **positive: D21 adopted as the v0.1.1 default** (+4.74% where it acts, long run, 11/2/0 instances) |
+| Low-rank SDP as a *starting point* for GD | E1–E3 | negative (see below) |
+| SDR multistart when many solves fit (small N) | E13, E14 | positive: part of D19 |
+| Window large-neighbourhood search (survey idea 1) | E15 | negative (see below) |
+| Capping the spectral start at its plateau (review Direction 1) | E13 | negative (see below) |
+
 ## What didn't work
+- **Wanted-signal starts** (Track A2, E19, 2026-11-23, WIN-I5-120U): phase(S w_k) and phase(s_j*) added to the spectral
+  pool give +0.13% / +0.23% on affected points, the same as two identical runs (A/A). The wanted term is part of A,
+  so the spectral start already points along it, and better (C_1: wanted f 0.79 vs spectral 0.20); where wanted
+  signals are strong or intermediate, every arm reaches the same f anyway.
 - **Window large-neighbourhood search** (E15, 2026-11-21, M4): x* is the certified optimum of every window of up
   to N/4 samples on all 9 B/C/D, so no window move can improve it; 0 windows accepted. This also argues against
   splicing minima in time windows (survey idea 2).

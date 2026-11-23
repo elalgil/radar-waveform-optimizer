@@ -29,9 +29,15 @@
 >    **E18 (2026-11-23) failed its pre-registered rule, so the default is D19 again.** Where D21 actually ran
 >    relax_spec it gained +2.05% in the long run (26 of 28 changed points better); the failures were on points
 >    where both arms ran the same code (timing noise). D21 stays proposed, pending a noise-aware re-check (E18b).
+>    **E18b (2026-11-23) passed, so D21 is the v0.1.1 default** (+4.74% where it acts in the long run, 11/2/0
+>    instances, with a same-code A/A control).
 >    Track B's remaining items (phase-sweep rounding, CCCP, the threshold re-test) now compare against
 >    `relax_spec`, not `relax_rand`.
 > 8. **Survey idea 1 (window LNS) was closed by E15:** x* is window-optimal up to N/4, so escaping needs global moves.
+> 9. **Direction 3a (`param.S` candidate starts when J > 0) was tested in E19: negative** (2026-11-23). The wanted
+>    term is part of A, so the spectral start already points along the wanted signals, and better (C_1: wanted
+>    candidate f 0.79 vs spectral 0.20); the gain on affected points (+0.13% / +0.23%) equals two identical runs.
+>    With E17, Direction 3 is closed. Track A's remaining item is A3 (batched multi-start).
 
 **Scope:** Review of progress through `E12` / `D18`, best-so-far solver configurations ($5\text{ s}$ & $20\text{ s}$), theoretical analysis of MM and simplex mirror descent (Lecture 6 / Recitation 6), and the roadmap for `model v0.1.1`, `model v0.2.1`, `NOTES.md`, and the interview slides.
 

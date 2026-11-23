@@ -534,7 +534,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E17 | L-BFGS memory m ∈ {10, 20, 40, 80} on the v0.1.1 default (D19): fresh full runs, 9 public B/C/D + H1–H8, 3 seeds, both runs; rule fixed in advance (Track A1) | **closed, negative**: no m qualifies; m = 10 stays | WIN-I5-120U | `code/experiments/e17_lbfgs_memory.py`, `code/results/e17_lbfgs_memory.json`, `e17_run.log`, `e17_report{,_public,_synthetic}.md` |
 | E18 | D21 re-check: full v0.1.1 solver, D21 (relax_spec when ≥ 3 s left and < 100 solves fit) vs D19; 9 public B/C/D + H1–H8 + E14's held-out H01–H12, 3 seeds, both runs; rule fixed in advance | **failed the rule** (short: c; long: a, c); default back to D19. Where D21 acted: +2.05% long (26/2 points). Failures are same-code noise | WIN-I5-120U | `code/experiments/e18_d21_check.py`, `code/results/e18_d21_check.json`, `e18_run.log`, `e18_report{,_public,_synthetic}.md` |
 | E18b | D21 re-check, noise-aware: d19 vs d19 again (A/A control) vs d21, decided only on the points where D21's plan differs from D19's; 11 instances where D21 acted in E18 (B/C, H1–H3, H6, H7; new seeds 3–5) + 2 fresh (K2, K3); cut from 14 + 6 during the run to save time; rule fixed in advance | **passes → D21 adopted**: long +4.74% where D21 acts (11/2/0 instances, fresh +14.1%); short (e) only; after re-running one standby-hit point (team OK) | WIN-I5-120U | `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`, `e18b_report.md` |
-| E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default; 14 J > 0 instances incl. 2 fresh (F2, F6), 3 seeds, both runs; rule fixed in advance | planned (code: session "track-a-wanted-starts") | WIN-I5-120U (planned) | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
+| E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default (D21); def / def again (A/A) / def+ws, decided on affected points; 12 J > 0 instances incl. 2 fresh (F2, F6), 3 seeds, both runs; rule revised before the run | **closed, negative**: no gain (affected points +0.13% short / +0.23% long ≈ A/A; 6/0 and 10/2 tied/better instances, none worse); wanted_starts stays off | WIN-I5-120U | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
 | E20 | Track B: relax_spec upgrades, deterministic phase-sweep rounding and a polish-fit cap on the relaxation, vs relax_spec (E16 protocol, frozen stuck points, R = 2/3/6 s); E16's 51 points + 12 fresh; rule fixed in advance | planned (code: session "track-b-relax-upgrades") | WIN-I5-120U (planned) | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
@@ -1905,8 +1905,60 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   (a) mean g ≥ +0.5%; (b) better on ≥ 2/3 of the non-tied instances; (c) worst instance ≥ −1%; (d) fresh F-set
   mean > 0 and public mean ≥ −0.1%; (e) no return after 0.9 T + 0.1 s, no errors, sanity holds.
   **Adoption:** both runs pass → `wanted_starts=True` becomes the default (new decision). Otherwise it stays off.
-* **Schedule:** after E18b, never at the same time as another experiment; same machine for both arms.
-* **Result:** planned.
+* **Revision before the run (2026-11-23, team; replaces the rule above; no E19 data existed).** A review against
+  E18's failure found the same trap here:
+  * two identical solvers already fail "worst instance ≥ −1%": in E18b's A/A, 3-seed instance means went down to
+    −3.2% (short) and −1.8% (long), and 4 of 13 instances were beyond ±1% in both runs;
+  * many points would be same-code: with no after stage (short run at N ≥ 2048, H5 and CD at N = 4096) and a
+    spectral main start, both arms run identical code;
+  * H5 (f ≈ −0.0008) and CD have f near 0, so the 1e-3 floor turns timing noise into ±15–50% (E18: H5 −15.9%).
+  Changes (`code/experiments/e19_wanted_starts.py`, docstring):
+  * **A/A arm:** `def2` = `def` again; arm order rotated over the 3! orders. Validity first: |mean a| ≤ max(0.5%,
+    2 SE) over all points.
+  * **Affected points only decide:** the def+ws run built a wanted candidate and either started from it or ran an
+    after-stage attempt (the extra candidates re-order the f-sorted pool that "starts" and relax_spec read).
+  * **Floor 1e-2** (the usual f level of B/C/D) instead of 1e-3.
+  * **H5 and CD dropped** (team choice): 12 instances, 216 runs + 8 sanity, about 46 min.
+  * **Rule** on a run's affected points. Full test: (a) mean g ≥ +0.5% and ≥ 2 SE; (b) better on ≥ 2/3 of non-tied
+    instances; (c) worst instance ≥ min(−1%, worst A/A instance on the same points); (d) F2/F6 ≥ 3 affected points
+    with mean g > 0, public mean ≥ −0.1% if affected; (e) no late run, no error, sanity. No-harm test: (a') mean
+    g ≥ −0.1%, (c), (e). A run with < 6 affected points is judged on (e) only. **Adoption:** one run passes the full
+    test and the other the no-harm test → `wanted_starts=True` becomes the default (new decision); else it stays off.
+  * Smoke (WIN-I5-120U, AC and F2 seed 0 short, A_1; scratch file, not a result): all arms on time; the
+    affected/A-A split and the report work.
+* **Schedule:** after E18b, never at the same time as another experiment; same machine for all arms; plugged in.
+* **Result (WIN-I5-120U, 2026-11-23, one thread, plugged in, kept awake; 216 runs + 8 sanity, 0 late, 0 errors;
+  `code/results/e19_report.md`):**
+  * Validity: A/A mean −0.26% over 72 points (bound 0.54%): valid. Sanity holds (A_1 at −3.650098; B_1 built no
+    candidate and gave the same f).
+
+    | run | affected points | ws mean g (2 SE) | A/A mean on the same points | instances better / tied / worse | F2/F6 | full test | no-harm |
+    |---|---|---|---|---|---|---|---|
+    | short | 19 of 36 | +0.13% (0.26%) | +0.20% | 1 / 6 / 0 | +0.00% | a ✗ b ✓ c ✓ d ✓ e ✓ | pass |
+    | long | 34 of 36 | +0.23% (0.42%) | +0.17% | 2 / 10 / 0 | +0.00% | a ✗ b ✓ c ✓ d ✓ e ✓ | pass |
+
+  * **Decision by the rule: wanted_starts stays off** (no run passes the full test; both pass no-harm).
+  * **Why there is nothing to gain (mechanism, from the recorded candidates):**
+    * The wanted-signal term is part of A, so the bottom eigenvectors (the spectral start) already point along the
+      wanted signals, and do it better: the best wanted candidate's f is far above the best spectral one (C_1
+      0.792 vs 0.197, F2 +0.228 vs −0.123, H7 −0.661 vs −1.153, AC −3.118 vs −3.302). A wanted candidate became
+      the main start on 2 of 72 runs (H04), with the same final f.
+    * On the instances where wanted signals matter (strong or intermediate: AC, BA, H7, F2, F6; and N = 64), every
+      arm, including A/A, ends at the same f to 9 digits: they are effectively solved, and no start can help.
+    * On weak-signal C/H3/H6 the candidates sit at the end of the f-sorted pool and relax_spec rarely reaches them;
+      the differences there match the A/A noise (e.g. C_1 long +2.35% vs A/A +2.35%).
+  * **Caveats:**
+    * The "affected" definition (an after stage ran) does not check whether a wanted candidate was actually reached,
+      so some affected points were effectively same-code; that pulls the mean toward 0. It cannot create a false
+      failure (the A/A arm absorbs it), and the mechanism above shows the candidates were rarely used anyway. For
+      future experiments of this kind, record which candidates each run actually used.
+    * A report bug from the revision (the sanity check expected the A/A arm on A_1/B_1, which by design run only
+      the two compared arms) first marked the sanity as failed; fixed and regenerated. It did not change the
+      decision ((a) fails either way).
+  * **Conclusion:** Track A2 is closed, negative. Wanted-signal starts are redundant with the spectral start. This
+    also explains E13's "a strong wanted signal makes any N certified-optimal": the spectral start finds it.
+  * **Design lesson (worked):** with the A/A arm and the affected-point split, the E18 trap did not recur: same-code
+    points showed −0.79% ± 5.6% (short) and did not decide anything.
 
 ### E20. relax_spec upgrades: phase-sweep rounding and a polish-fit cap (Track B; planned 2026-11-23, elalgil; rule fixed before the code)
 * **Question:** two cheap upgrades of relax_spec (E16 / D21), each aimed at a measured weakness:
@@ -1961,7 +2013,11 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   starts, A3 batched multi-start behind a go/no-go test; the review's Direction 1 is already rejected by E13).
   **A1 done (E17, 2026-11-21): negative.** No memory m ∈ {20, 40, 80} beats m = 10 by the pre-registered rule; the
   differences are local-minimum noise (per-seed spread 6–13%) and a larger m costs up to ~18% of the evaluations.
-  m = 10 stays. Next: A2.
+  m = 10 stays. **A2 done (E19, 2026-11-23): negative** (wanted-signal starts ≈ A/A noise; the spectral start
+  already covers the wanted directions; `wanted_starts` stays off). **Track B's merge done (D21, E18b, 2026-11-23):
+  relax_spec in the leftover time is the default.** Left in Track A: A3 (batched multi-start, go/no-go first);
+  Track B: E20 (relax_spec rounding/polish-fit upgrades); Track C: Direction 5. Tested directions are listed in
+  `NOTES.md` → "Tested directions".
 * **Previous default:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
   variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
@@ -1970,14 +2026,14 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   `code/improved_baseline/solver_spectral_gd.py`).
 * **Baselines are v2 (D11):** complex64 and a fair λ_max. The v2 reference values are in
   `code/results/values.json` (Apple M4). This also changes the GD phase of the stage 1 solver (D11, consequence 2).
-* **Being run:** nothing. E18 finished 2026-11-23: D21 failed its rule, default back to D19 (see E18). **E18b done:
-  long run passes (a)–(d) (+3.60%, 11/2/0 instances, fresh +7.51%); (e) fails only on one standby-caused late row;
-  after the team-approved re-run of that point, D21 passes and is the default.** **Planned:**
-  E19 (Track A2; its `def` arm is now D19) and E20 (Track B), code committed (6b1870b, 5c8a16c); run them one at a
-  time on the same machine. **Proposed:** E18b, a noise-aware re-check of D21: decide only on points where D21's
-  plan differs from D19's (the plan is fixed before the after stage, from time alone), with an A/A arm (D19 twice)
-  to measure the same-code noise per instance, new seeds, and a rule fixed before the run. **Designed 2026-11-23:
-  see E18b in §3 (about 75 min; schedule it on its own, like E19 and E20).** E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
+* **Being run:** nothing. Done on 2026-11-23 (WIN-I5-120U):
+  * **E18** (D21 vs D19): failed its rule on same-code noise; the default went back to D19 for a few hours.
+  * **E18b** (noise-aware re-check, A/A arm, decided on points where D21 acts): **passed → D21 is the default**
+    (+4.74% where it acts in the long run, 11/2/0 instances; one standby-hit point re-run with the team's OK).
+  * **E19** (wanted-signal starts, Track A2): **negative**, `wanted_starts` stays off.
+  * **Planned:** E20 (Track B: relax_spec rounding/polish-fit upgrades; code committed 5c8a16c). Its instance set
+    must be confirmed with the team before it runs (team rule 2026-11-23).
+  * E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
 * **Next:**
   0. ~~O5, remaining part~~: closed 2026-11-23 as superseded (stage 1 is no longer a default; see O5).
   1. ~~Re-tune init_frac~~: done (E6, E6b → D12: 0.35).
@@ -2020,7 +2076,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
      when ≥ 3 s are left. This is Track B's merge into the production line. **2026-11-23:** ported to model_v0_1_1
      and wired in as the default (regime.choose_after, keeps D19's SDR path when ≥ 100 solves fit). **E18 failed the
      rule → default back to D19**; where D21 acted it gained +2.05% (long, 26/2), the failures are same-code noise.
-     D21 stays proposed pending E18b.
+     **E18b passed → D21 adopted as the default (2026-11-23).**
+  2g. **E19 (2026-11-23, elalgil): Track A2 closed, negative.** Wanted-signal starts give +0.13% / +0.23% on
+     affected points, the same as two identical runs; the spectral start already points along the wanted signals.
+     Removed from the ideas queue (`NOTES.md` → "Tested directions").
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -2106,7 +2165,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20); the machine registry rule (`code/machine.py`); E17 (L-BFGS memory, `experiments/e17_lbfgs_memory.py`); the D21 port into v0.1.1 (`regime.choose_after`) and its re-check E18 (`experiments/e18_d21_check.py`) and the noise-aware re-check E18b (`experiments/e18b_d21_noise.py`); the review of open research leads, the E19/E20 plans, the synthetic-data rationale in NOTES.md, and the coordination of two parallel Claude Code sessions that wrote the E19 (Track A2) and E20 (Track B) code (2026-11-23) |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20); the machine registry rule (`code/machine.py`); E17 (L-BFGS memory, `experiments/e17_lbfgs_memory.py`); the D21 port into v0.1.1 (`regime.choose_after`) and its re-check E18 (`experiments/e18_d21_check.py`) and the noise-aware re-check E18b (`experiments/e18b_d21_noise.py`); the review of open research leads, the E19/E20 plans, the synthetic-data rationale in NOTES.md, and the coordination of two parallel Claude Code sessions that wrote the E19 (Track A2) and E20 (Track B) code (2026-11-23); the E19 review and revision (A/A arm, affected points) and its run; the ideas-queue cleanup ("Tested directions" in NOTES.md) |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); cheap relax-and-round and E16 (`after.py` relax_spec, `experiments/e16_fast_relax.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |
