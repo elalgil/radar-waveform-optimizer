@@ -620,6 +620,31 @@ table is in `work_process.md` E17; the per-instance tables are in `code/results/
 * Median time per evaluation (this laptop): short 2.39 / 2.17 / 2.47 / 2.70 ms and long 2.33 / 2.50 / 2.54 /
   3.09 ms for m = 10 / 20 / 40 / 80; m = 80 makes ~16–18% fewer evaluations.
 
+## Results: E20 per input type (exploratory view, 2026-11-23, WIN-I5-120U)
+Mean gain over relax_spec on each arm's affected points, SE in brackets, points better / worse (> ±0.1%). The type
+is the instance's construction (B_1–3, H1, H2 = B; C_1–3, H3 = C; D_1–3, H4, G1 = D; H5, G2 = C + D; H6 = mid N
+3072, J = 8; H7 = A + B, strong chirp; H8 = B with few strong interferers). **Analysis only: the solver never sees the
+type** (decisions stay by mechanism and measured features). 42 cells, so ~2 can pass 2 SE by chance: hypotheses,
+not results. A/A noise per type: ≤ 0.17% in every cell.
+
+| type | points | sweep 3 s | fit 3 s | sweep+fit 3 s | sweep 6 s | fit 6 s | sweep+fit 6 s |
+|---|---|---|---|---|---|---|---|
+| B (5 inst.) | 15 | −0.46% (0.33) 3/7 | not affected | −0.44% (0.33) 4/6 | −0.03% (0.46) 7/4 | **+0.64% (0.40) 4/1** (8 pts) | +0.00% (0.48) 8/4 |
+| C (4 inst.) | 12 | +0.42% (0.66) 6/4 | not affected | +0.43% (0.66) 6/4 | +0.56% (0.47) 6/4 | **+0.77% (0.38) 4/0** (11 pts) | +0.60% (0.47) 6/4 |
+| D (5 inst.) | 15 | +0.00% 0/0 | +0.00% 0/0 | +0.00% 0/0 | −0.02% (0.10) 2/2 | −0.04% (0.09) 1/2 | **+0.23% (0.11) 5/1** |
+| C + D (H5, G2) | 6 | +0.00% 0/0 | +0.24% (0.24) 1/0 | +1.26% (1.26) 1/0 | −0.09% (0.16) 1/2 | −0.09% (0.14) 1/2 | −0.20% (0.32) 2/2 |
+| mid N 3072 (H6) | 3 | +0.84% (0.97) 1/1 | **+1.42% (0.41) 3/0** | **+2.16% (1.02) 3/0** | +0.91% (0.85) 2/0 | not affected | +0.88% (0.86) 1/0 |
+| A + B (H7) | 3 | tie | tie | tie | tie | tie | tie |
+| B, few strong (H8) | 3 | tie | not affected | tie | tie | not affected | tie |
+
+Reading (hypotheses for a later pre-registered test, queue item 3b):
+* **fit helps B- and C-like instances at 6 s** (+0.64%, +0.77%; 8 of 9 changed points better) and H6 at 3 s, but
+  **not D**, the type it was designed for: at N = 4096 one round fits either way and the polish rarely beats x*.
+* **sweep is type-dependent:** it hurts B at 3 s (3 better / 7 worse) and leans positive on C and H6, all within ~1 SE.
+* **Solved types tie:** A + B (strong wanted chirp) and H8.
+* On this machine relax_spec runs only where ≥ 3 s are left, i.e. N ≤ 3072 (B/C-like); D never has leftover time
+  (E18/E18b), so a D-only gain would not reach the score here.
+
 ## Ideas queue
 Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
 `work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),
@@ -638,7 +663,8 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
    that adaptation, by measured time. **Open:** (a) the iteration-limited regime (D, N = 4096: L-BFGS never
    converges in 5 s) has no lever of its own yet: E13 found none, and items 4 and 6 are candidates there;
    (b) per-regime parameters that are still global (init_frac 0.35, the 3 s threshold, relax_spec's 200
-   products) were never chosen per regime; (c) an explicit regime label (strong-wanted / small-N crowded /
+   products, relax_spec's fit/sweep options) were never chosen per regime; E20's per-type view suggests `fit`
+   for B/C-like instances at 6 s (+0.64% / +0.77%) and not for D (see "Results: E20 per input type"); (c) an explicit regime label (strong-wanted / small-N crowded /
    converging / iteration-limited) logged in every run would show which branch each hidden-like instance takes.
    Keep it continuous and measured (4 of the 24 hidden instances mix types), never `param.kind`.
 4. **Batched multi-start with BLAS-3** (Track A3, review Direction 2). A @ X with 8 columns costs ~3× one matvec

@@ -44,6 +44,8 @@ so the human can check that you read the history.
 * **After an experiment:**
   * save the raw output to `code/results/<name>.{json,log}`;
   * add an entry to `work_process.md` §3 (question, setup, result, conclusion, files);
+  * also break the result down **per input type** (B-, C-, D-like, mixed, solved), as an analysis view only: the
+    decision stays pooled and by mechanism, and the solver never branches on `param.kind`;
   * put large tables in `NOTES.md`;
   * update `work_process.md` §4 (Current state).
 * **Decisions:** add a numbered entry to `work_process.md` §2 (what, why, evidence, status). Never silently change

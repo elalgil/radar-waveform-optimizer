@@ -2037,6 +2037,15 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
       N = 4096 point had **0 s idle** in its own 20 s run: the main L-BFGS uses the whole budget, so D21 never
       acts there (E18/E18b). The fresh G1/G2 are 0.00% for every arm for the same reason (their "stuck points"
       stalled at 18.0 s, i.e. not converged).
+  * **Per input type (exploratory, after the run; table in `NOTES.md` → "Results: E20 per input type").** The
+    averages hide type-dependent effects:
+    * `fit` helps B-like (+0.64%, 4/1 points) and C-like (+0.77%, 4/0) at 6 s, and H6 (N = 3072) at 3 s (+1.42%,
+      3/0); it does nothing on D (−0.04%), its intended target.
+    * `sweep` hurts B at 3 s (−0.46%, 3/7) and leans positive on C and H6 (within ~1 SE).
+    * `sweep+fit` on D at 6 s +0.23% (5/1, ~2 SE), but D never has leftover time on this machine.
+    * Solved types (A + B, H8) tie.
+    These are 42 cells, so they are hypotheses for a pre-registered per-regime test (queue item 3b), not results.
+    Any per-regime use must switch on measured features, never on `param.kind`.
   * **Caveats:** after-stage only (frozen points, fixed R), so it shows the mechanism, not the full solver; one
     machine; R = 3 and 6 s only.
   * **Conclusion:** Track B's E20 upgrades are closed, negative. Both stay available as options of
@@ -2050,6 +2059,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * Prefer simple, robust defaults judged by mean *and* worst-case regret across instances.
   * Do not specialize to one type when the win is within noise.
   * Fix the decision rule before an experiment.
+  * **Report every experiment per input type as well (team, 2026-11-23).** Besides the pooled decision, show the
+    result per type of instance (B-, C-, D-like, mixed, solved), because a pooled "no effect" can hide a method
+    that helps one type and hurts another (E20). This is an analysis view: decisions and defaults stay pooled and
+    by mechanism, and any per-type use must go through measured features and its own pre-registered test.
   * Report what a result does **not** show. For example, E11's advantage of "starts" over "perturb" comes from the 3
     C instances, so it is not a general result.
   * Before a default is final, confirm it on held-out instances that were never used for tuning. **Done since E12:**
