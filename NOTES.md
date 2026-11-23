@@ -621,27 +621,54 @@ table is in `work_process.md` E17; the per-instance tables are in `code/results/
   3.09 ms for m = 10 / 20 / 40 / 80; m = 80 makes ~16–18% fewer evaluations.
 
 ## Ideas queue
-- Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
-- complex64 iterations (matvec about 2× faster), float64 polish.
-- Time-frequency starting point built from the interference parameters (DP/Viterbi path through free TF cells).
-- Deterministic phase-sweep rounding for the rank-2 relaxation (review Direction 4.1): Y @ G over a 2-angle grid
-  instead of Gaussian draws. With D21's per_relax = 1 only the best rounding is polished, so a better rounding
-  feeds straight into the result. Track B (model_v0_2), against relax_spec.
-- relax_spec on H6 (E16): relax_rand was clearly better there (+6.5% vs +0.0% at 6 s). Mixing a random round into
-  relax_spec after the first spectral pairs may recover it. Track B.
-- Second-order / preconditioned local solvers (Direction 5): exact theta-Hessian diagonal preconditioning H_nn = (2/N)(A_nn - Re(conj(x_n)*(Ax)_n)) for CG/L-BFGS, and Hessian-free trust-ncg using the E9b Hv product (for D short or complex128 polish).
-  Queued behind Tracks A and B (`docs/research_status_review_21_11_2026.md` §5, Track C).
+Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
+`work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),
+Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
+
+1. **relax_spec rounding and polish-fit cap** (Track B; E20 planned, code committed 5c8a16c). Deterministic
+   phase-sweep rounding (Y @ G over a 2-angle grid instead of Gaussian draws; review Direction 4.1), and a cap on
+   the relaxation so that one polish always fits (at N = 4096 the 200 block products take most of 3–6 s, so D
+   ties with "starts", E16). Instance set to be confirmed with the team before the run.
+2. **D21 near its 3 s threshold** (Track B, review Track B item 3). E16 failed rule (b) at R = 2 s on ties, and in
+   E18b relax_spec was worse on K2 in 2 of 3 short-run seeds with ~3.4 s left. Re-test the threshold (or the
+   relaxation's share of a small budget) with a noise-aware rule.
+3. **relax_spec diversity** (Track B). On H6 (N = 3072) relax_rand beat relax_spec (+6.5% vs +0.0% at 6 s, E16):
+   mixing a random round in after the first spectral pairs may recover it. One instance, so test before trusting.
+4. **Batched multi-start with BLAS-3** (Track A3, review Direction 2). A @ X with 8 columns costs ~3× one matvec
+   (S0), so 4–8 trajectories can descend at once: batched SQUAREM-MM (Sun, Babu & Palomar 2017), batched BB or CG,
+   with the best basins finished by complex128 L-BFGS. Starts with a go/no-go micro-benchmark: batching divides the
+   iterations per trajectory, so it may help B/C long and small N more than D short.
+5. **Rank-1 continuation of the relaxation** (Track B, review Direction 4.2; survey idea 4). CCCP / difference of
+   convex (Lecture 6): a growing rank-1-promoting penalty inside the rank-2 solve, or gradual rank reduction,
+   instead of one-shot rounding (E11b: rounding a converged rank-2 point gives f 6–10× f*). More work.
+6. **Second-order / preconditioned local solver** (Track C, review Direction 5). Exact θ-Hessian diagonal
+   H_nn = (2/N)(A_nn − Re(conj(x_n)(Ax)_n)), free once Ax is known, as a fixed rescaling of θ for L-BFGS; or
+   Hessian-free trust-ncg with the E9b Hv product. Target: D short, which never converges (E17 showed the memory
+   does not matter for the final basin, but D short is iteration-limited).
+7. **The relaxation as a main-stage start** (`docs/local_minima_research.md` §6 follow-up). A rounded relax_spec
+   point as a portfolio member of the main start, not only in the leftover time. Low priority.
+8. **LOBPCG stopped on Ritz-residual convergence** (review Direction 1 variant). E13 rejected the f-plateau cap
+   (f_start is a poor proxy); a subspace-convergence test is untested. Ranked last.
+
+Not for the solver, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D
+(`work_process.md` §4, item 3), which shows how far from optimal we are.
 
 ### Tested directions (removed from the queue; details in `work_process.md` §3)
 | direction | experiment | outcome |
 |---|---|---|
-| L-BFGS memory (maxcor m ∈ {20, 40, 80}; Track A1, review Direction 3b) | E17 (2026-11-21) | negative: noise only, m = 10 stays |
-| Starting points from the wanted signals, phase(S w_k) and phase(s_j*) in the spectral pool (Track A2, review Direction 3a) | E19 (2026-11-23) | negative: +0.13% / +0.23% ≈ A/A; the spectral start already covers the wanted directions |
-| Low-rank SDP + randomized rounding, in the leftover time: cheap warm-started rank-2 relax-and-round `relax_spec` (survey idea 3; Track B integration) | E16 (M4), E18 (failed on same-code noise), **E18b** (2026-11-23) | **positive: D21 adopted as the v0.1.1 default** (+4.74% where it acts, long run, 11/2/0 instances) |
+| complex64 matvecs, complex128 only for the final polish | D11; E9, E10 → D17 | positive: in the solver (complex64 → complex128 on stall) |
+| L-BFGS on the phases (quasi-Newton on θ) | E7, E8 → D14, D15 | positive: the main local solver |
+| Coordinate descent (exact per-coordinate minimisation) | V3, E7, E8 | negative: Python sweep overhead (9–13 ms/sweep vs 2.9 ms/matvec); CD → L-BFGS is behind pure L-BFGS |
+| Gershgorin MM (diagonal majorizer) | V3, E7 | negative: ~5× slower than even the power baseline (D_n / λ_max ≈ 4.3–6.5) |
+| Time-frequency starts (quiet tone, quiet path / DP through free cells) and the start portfolio | E7, E8 → D15 | negative as starts: the spectral start alone is best (portfolio 4.0% vs spectral 2.4% regret short) |
 | Low-rank SDP as a *starting point* for GD | E1–E3 | negative (see below) |
 | SDR multistart when many solves fit (small N) | E13, E14 | positive: part of D19 |
-| Window large-neighbourhood search (survey idea 1) | E15 | negative (see below) |
 | Capping the spectral start at its plateau (review Direction 1) | E13 | negative (see below) |
+| Kicks from x*: random perturbation, certificate-guided and window kicks, rank-2 lift | E10, E11, E11b, E12 | negative: multi-start ("starts") wins |
+| Window large-neighbourhood search (survey idea 1); splicing minima in time (survey idea 2, a window move) | E15 | negative: x* is window-optimal up to N/4 (idea 2 not run, ruled out by the same certificate) |
+| L-BFGS memory (maxcor m ∈ {20, 40, 80}; Track A1, review Direction 3b) | E17 | negative: noise only, m = 10 stays |
+| Low-rank SDP + randomized rounding in the leftover time: E12's relax_rand, then the cheap warm-started relax_spec (survey idea 3; Track B integration) | E12, E16, E18, **E18b** | **positive: D21 is the v0.1.1 default** (+4.74% where it acts, long run, 11/2/0 instances); relax_rand superseded |
+| Starting points from the wanted signals, phase(S w_k) and phase(s_j*) (Track A2, review Direction 3a) | E19 | negative: ≈ A/A noise; the spectral start already covers the wanted directions |
 
 ## What didn't work
 - **Wanted-signal starts** (Track A2, E19, 2026-11-23, WIN-I5-120U): phase(S w_k) and phase(s_j*) added to the spectral
