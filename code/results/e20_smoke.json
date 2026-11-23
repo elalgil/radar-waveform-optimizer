@@ -1,0 +1,215 @@
+{
+ "machine": {
+  "id": "WIN-I5-120U",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "arch": "AMD64",
+  "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "cpu_count": 12,
+  "python": "3.12.3",
+  "threads": {
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1",
+   "MKL_NUM_THREADS": "1",
+   "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "numpy": "2.5.5",
+  "scipy": "1.18.1"
+ },
+ "ref_kw": {
+  "rank": 2,
+  "double": false,
+  "rho": 0.9,
+  "max_evals": 200,
+  "per_relax": 1
+ },
+ "arms": {
+  "relax_spec": {
+   "rank": 2,
+   "double": false,
+   "rho": 0.9,
+   "max_evals": 200,
+   "per_relax": 1
+  },
+  "sweep": {
+   "rank": 2,
+   "double": false,
+   "rho": 0.9,
+   "max_evals": 200,
+   "per_relax": 1,
+   "rounding": "sweep"
+  },
+  "fit": {
+   "rank": 2,
+   "double": false,
+   "rho": 0.9,
+   "max_evals": 200,
+   "per_relax": 1,
+   "fit_polish": true
+  },
+  "sweep+fit": {
+   "rank": 2,
+   "double": false,
+   "rho": 0.9,
+   "max_evals": 200,
+   "per_relax": 1,
+   "rounding": "sweep",
+   "fit_polish": true
+  },
+  "starts": null
+ },
+ "rows": {
+  "B_1": {
+   "0": {
+    "3.0": {
+     "sweep+fit": {
+      "f": 0.012877005548212982,
+      "gain_star": 0.03630096007340057,
+      "time": 3.005487499991432,
+      "R": 3.0,
+      "N": 2048,
+      "f_star": 0.013362061198269706,
+      "idle": 2.23613179998938,
+      "n_attempts": 1,
+      "n_improved": 1,
+      "t_first": 3.003976200008765,
+      "error": null,
+      "n_rounds": 1,
+      "evals": [
+       200
+      ],
+      "t_solve": [
+       1.0541030999738723
+      ],
+      "n_cands": [
+       23
+      ],
+      "fit": [
+       "fit"
+      ],
+      "t_polish": [
+       1.9097119000507519
+      ],
+      "n_leftover": 0,
+      "group": "public",
+      "source": "public",
+      "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
+     },
+     "starts": {
+      "f": 0.013320283736811265,
+      "gain_star": 0.0031265731265959613,
+      "time": 3.0102813999401405,
+      "R": 3.0,
+      "N": 2048,
+      "f_star": 0.013362061198269706,
+      "idle": 2.23613179998938,
+      "n_attempts": 1,
+      "n_improved": 1,
+      "t_first": 3.0086880000308156,
+      "error": null,
+      "n_rounds": 0,
+      "evals": [],
+      "t_solve": [],
+      "n_cands": [],
+      "fit": [],
+      "t_polish": [],
+      "n_leftover": 0,
+      "group": "public",
+      "source": "public",
+      "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
+     },
+     "relax_spec": {
+      "f": 0.012851100578669356,
+      "gain_star": 0.03823965569522429,
+      "time": 3.006542899995111,
+      "R": 3.0,
+      "N": 2048,
+      "f_star": 0.013362061198269706,
+      "idle": 2.23613179998938,
+      "n_attempts": 1,
+      "n_improved": 1,
+      "t_first": 3.0049846000038087,
+      "error": null,
+      "n_rounds": 1,
+      "evals": [
+       200
+      ],
+      "t_solve": [
+       0.9361882000230253
+      ],
+      "n_cands": [
+       129
+      ],
+      "fit": [],
+      "t_polish": [],
+      "n_leftover": 0,
+      "group": "public",
+      "source": "public",
+      "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
+     },
+     "sweep": {
+      "f": 0.012877424449099197,
+      "gain_star": 0.036269610053370045,
+      "time": 3.021200399962254,
+      "R": 3.0,
+      "N": 2048,
+      "f_star": 0.013362061198269706,
+      "idle": 2.23613179998938,
+      "n_attempts": 1,
+      "n_improved": 1,
+      "t_first": 3.019147999933921,
+      "error": null,
+      "n_rounds": 1,
+      "evals": [
+       200
+      ],
+      "t_solve": [
+       1.4618045999668539
+      ],
+      "n_cands": [
+       23
+      ],
+      "fit": [],
+      "t_polish": [],
+      "n_leftover": 0,
+      "group": "public",
+      "source": "public",
+      "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
+     },
+     "fit": {
+      "f": 0.01286405409069215,
+      "gain_star": 0.037270231006129854,
+      "time": 3.005626800004393,
+      "R": 3.0,
+      "N": 2048,
+      "f_star": 0.013362061198269706,
+      "idle": 2.23613179998938,
+      "n_attempts": 1,
+      "n_improved": 1,
+      "t_first": 3.003439399995841,
+      "error": null,
+      "n_rounds": 1,
+      "evals": [
+       200
+      ],
+      "t_solve": [
+       1.161472300067544
+      ],
+      "n_cands": [
+       129
+      ],
+      "fit": [
+       "fit"
+      ],
+      "t_polish": [
+       1.7622878999682143
+      ],
+      "n_leftover": 0,
+      "group": "public",
+      "source": "public",
+      "stall": "results\\e20_stalls\\smoke\\B_1_long_s0.npz"
+     }
+    }
+   }
+  }
+ }
+}

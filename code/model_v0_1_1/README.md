@@ -1,4 +1,4 @@
-# model_v0_1_1: the production line (Track A). Default: D21 on D19
+# model_v0_1_1: the production line (Track A). Default: D19 (D21 reverted after E18)
 
 **Versioning (D20).**
 * This package started as an exact copy of `code/model_v0_2` at commit `a075300`. Only the package name and the
@@ -11,7 +11,9 @@
 * Every Track A upgrade (`docs/research_status_review_21_11_2026.md` §5) goes here, and only after it passes a
   decision rule fixed before its experiment.
 
-**Default, `solver_v011.py`** (`regime.run_regime(start_cap=None)`, `after="d21"`; since 2026-11-23, conditional on E18):
+**Default, `solver_v011.py`: D19** (`run_regime(start_cap=None, after=("starts", "auto"))`). On 2026-11-23 D21 was the
+default for a few hours; E18 failed its pre-registered rule, so the wrapper went back to D19. The D21 plan below
+stays available as `run_regime(after="d21")`:
 
 1. spectral start (LOBPCG, 0.35 of the budget);
 2. L-BFGS in complex64, then complex128 when it stalls, then stop;
@@ -30,7 +32,7 @@ for comparisons.
 | where | what | why |
 |---|---|---|
 | `regime.sdr_multistart` | accept a polished rounding on its exact objective (`param.objective`), not on L-BFGS's value | O7: that value may be complex64 (error up to ~2e-6) when a run ends before its complex128 continuation, while the incumbent is exact. This is the same fix as `after._Tracker`, and it costs one complex128 matvec per solve, only where solves are cheap. |
-| `solver_v011.py` | the default wrapper | marks the default (D21 since 2026-11-23; D19 before) |
+| `solver_v011.py` | the default wrapper | marks the default (D19; D21 for a few hours on 2026-11-23, reverted after E18) |
 | `regime.choose_after`, `run_regime(after="d21")` | D21: relax_spec in the leftover time when ≥ 3 s are left and < 100 solves fit | E16 (+1.6% over starts at R = 3 s, +2.5% at 6 s, M4, N ≥ 2048). The first test keeps D19's SDR multistart on small N, which E16 never tested and E13/E14 showed wins there. |
 | `after.py`, `escape.py`, `lns.py` | brought up to `model_v0_2` after E15/E16 (renames only) | relax_spec and the `max_evals` cap are needed by D21; old strategies unchanged (new options default to None) |
 

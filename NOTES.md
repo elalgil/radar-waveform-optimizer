@@ -84,6 +84,52 @@ Observations:
   A@X with 8 columns costs about 3× a single matvec (N=2048/4096), so batching 8 vectors is about 2.7× cheaper per vector.
 - Loading D takes 26–45 s (not timed, but it makes experiments slow; reuse loaded instances).
 
+
+## Synthetic instances: why we generate them (slide material, 2026-11-23)
+**Purpose.** The grade comes from 24 *hidden* instances (5 per type A–D and 4 that mix types,
+`radar_project.md`), but we only have 12 public ones (3 per type) and **no mixed instance at all**. Any choice we
+tune on the 12 public instances can be overfitted to them. We therefore generate our own instances, with the
+package's own `problem.Instance(arrays, meta)` (the package is not modified), for three jobs:
+1. **Held-out test.** A decision must also hold on instances that were never used to develop or tune it. Every
+   decision rule since E12 has a part that must pass on the synthetic instances on their own (rule (d)).
+2. **Coverage of what the hidden set may contain.** Mixed types, sizes and numbers of wanted signals we have not
+   seen (N = 64–4096, J = 0–16, wanted signals weak, intermediate or strong).
+3. **Mechanism checks.** Instances built to exercise one switch of the solver: e.g. medium N (512–1024), where
+   D21's "≥ 100 solves fit" test changes plan, or N = 4096 with wanted signals, where no relax polish fits (E20).
+
+**The sets** (each built for one experiment, then reused only as "seen" data):
+
+| set | generator | what | built for | used in |
+|---|---|---|---|---|
+| H1–H8 | `experiments/make_heldout.py` (fresh draws of the `problem.py` form, ranges bracketing the public B/C/D) | B-, C-, D-like new draws; C + D (H5); unseen N = 3072 (H6); A + B (H7); few strong interferers (H8) | E12 | E12, E16, E17, E18, E20 (seen) |
+| AB, AC, BA, CD | `experiments/mixed_instances.make_mixed` (public ingredients resampled and rescaled to a new N) | mixed types at N = 64, 2048, 4096 | E13 | E13, E19 |
+| H01–H12 | `mixed_instances.HELDOUT` | 12 new mixes, N = 64–2048, other source instances | E14 | E14, **E18 (D21's held-out set)**, E20 (H10, H11) |
+| F1–F6 | `experiments/e19_wanted_starts.py` `FRESH` (seeds 101–106) | wanted signals weak / intermediate (N b² = 0.5) / strong, N = 256–4096 | E19 | E19 (held-out) |
+| G1, G2 | `experiments/e20_relax_upgrades.py` `G_SET` (seeds 200–201) | N = 4096, D-like and C + D | E20 | E20 (held-out) |
+
+**Rules we follow with them.**
+* The decision rule, including its synthetic part, is written in `work_process.md` before the run.
+* A fresh set is never used while developing the method it judges (development uses a few named instances only).
+* Once a set has served a decision it counts as *seen*; the next decision gets a new fresh set (H1–H8 → H01–H12 →
+  F1–F6, G1–G2).
+* Every experiment since E12 reports public and synthetic results separately (`--data public|synthetic|all`).
+
+**Evidence that it mattered** (examples for the slides):
+* **E12:** on public data alone relax-and-round qualified from 6 s of leftover time (+2.0%); with the synthetic
+  instances it needed 10 s. The team kept D17. The synthetic set changed the decision.
+* **E13/E14 → D19:** the biggest loss of the old default (13–20%) was on small-N crowded *mixed* instances, which
+  do not exist in the public set (its only N = 64 type, A, is solved to optimality). SDR multistart fixes it, and
+  E14's fresh H01–H12 confirmed it.
+* **E16:** H6 (N = 3072, unseen N) is the one instance where relax_rand clearly beat relax_spec, a limit of D21.
+* **E18:** H01–H12 test D21 at sizes E16 never ran (N = 64–1024).
+
+**Limits** (say them in the interview):
+* The parameter ranges come from the public instances, so "held out" means *not tuned on*, not *independent of*.
+  The hidden generator is unknown.
+* Instances with f ≈ 0 (H5, H05, H8) make relative gains meaningless, so gains use a floor: g = Δf / max(|f|, 1e-3).
+* They cost run time, but without them some experiments could not decide anything (E19 would have only C_1–C_3
+  with wanted signals).
+
 ## Baselines
 Both start from `param.x0` and keep the best point. **Since v2 (2026-11-20) both iterate in complex64**: `A.astype(complex64)`
 is made inside the timed call (~0.1 s at N=4096), the phases θ of GD stay in float64, and x and Ax are in complex64. The grader
@@ -566,17 +612,37 @@ Mean change -24.58%; better / tie / worse: 11 / 1 / 0; worst +0.00%.
 * d19 vs d17: R1 pass, R2 pass, R3 pass, R4 pass -> **adopt**
 * d19 vs d15: R1 pass, R2 pass, R3 pass -> **adopt**
 
+## Results: L-BFGS memory (E17, 2026-11-21, WIN-I5-120U, idle, kept awake)
+Full D19 runs, m ∈ {10, 20, 40, 80}, 9 public B/C/D + H1–H8, 3 seeds, both runs, 408 runs, 0 late. The summary
+table is in `work_process.md` E17; the per-instance tables are in `code/results/e17_report{,_public,_synthetic}.md`.
+* No m qualifies in either run; m = 10 stays. The signs flip between runs and per instance; the per-seed spread
+  of g is 6–13%, larger than any mean.
+* Median time per evaluation (this laptop): short 2.39 / 2.17 / 2.47 / 2.70 ms and long 2.33 / 2.50 / 2.54 /
+  3.09 ms for m = 10 / 20 / 40 / 80; m = 80 makes ~16–18% fewer evaluations.
+
 ## Ideas queue
 - Faster local engine: coordinate descent (exact per-coordinate minimisation), Riemannian CG/L-BFGS, accelerated MM.
 - complex64 iterations (matvec about 2× faster), float64 polish.
 - Time-frequency starting point built from the interference parameters (DP/Viterbi path through free TF cells).
 - Low-rank SDP (Burer–Monteiro, r≈4–8, batched matvec) + randomized rounding; full SDP for N=64.
 - Type C/A: starting points from the phase of the wanted signals s_j. (Planned as Track A2 in model v0.1.1:
-  phase(s_j) and phase(S w), w the lowest eigenvector of S^H A S, whenever J > 0.)
+  phase(s_j) and phase(S w), w the lowest eigenvector of S^H A S, whenever J > 0.) Since D21, add them to the
+  spectral candidate pool: then both "starts" and relax_spec's warm start use them.
+- ~~L-BFGS memory (maxcor)~~: done in E17, no effect beyond noise (see "What didn't work").
+- Deterministic phase-sweep rounding for the rank-2 relaxation (review Direction 4.1): Y @ G over a 2-angle grid
+  instead of Gaussian draws. With D21's per_relax = 1 only the best rounding is polished, so a better rounding
+  feeds straight into the result. Track B (model_v0_2), against relax_spec.
+- relax_spec on H6 (E16): relax_rand was clearly better there (+6.5% vs +0.0% at 6 s). Mixing a random round into
+  relax_spec after the first spectral pairs may recover it. Track B.
 - Second-order / preconditioned local solvers (Direction 5): exact theta-Hessian diagonal preconditioning H_nn = (2/N)(A_nn - Re(conj(x_n)*(Ax)_n)) for CG/L-BFGS, and Hessian-free trust-ncg using the E9b Hv product (for D short or complex128 polish).
   Queued behind Tracks A and B (`docs/research_status_review_21_11_2026.md` §5, Track C).
 
 ## What didn't work
+- **Window large-neighbourhood search** (E15, 2026-11-21, M4): x* is the certified optimum of every window of up
+  to N/4 samples on all 9 B/C/D, so no window move can improve it; 0 windows accepted. This also argues against
+  splicing minima in time windows (survey idea 2).
+- **Tuning the L-BFGS memory** (E17, 2026-11-21, WIN-I5-120U): m = 20/40/80 change which local minimum the
+  descent lands in, not how good it is, and cost up to ~18% of the evaluations. m = 10 stays.
 - `eigsh(A, which="SA")` and shift-invert `eigsh(sigma=-1)` for λmin at N=4096: both ran > 10 min (clustered small
   eigenvalues; shift-invert does a sparse LU of a dense matrix). For offline stats we use a full `eigvalsh` (~55 s).
   Inside a solver, λmin isn't affordable at N=4096. We'll need a cheap lower bound or none at all.

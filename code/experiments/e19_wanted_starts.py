@@ -19,9 +19,10 @@ Method (model_v0_1_1.inits.wanted_signal_starts, behind regime.run_regime(wanted
   each scored with exact f, label "wanted(k)", <= 3 candidates, nothing tuned.
 
 Setup:
-  * Arms: def = run_regime(p, T, start_cap=None, seed=s) (the v0.1.1 default when E19 runs: D21 if E18 passed,
-    else D19; this script calls run_regime's *current* default `after`, so it follows solver_v011.py) and
-    def+ws = the same with wanted_starts=True. Same seed; arm order alternated per (seed, run).
+  * Arms: def = run_regime(p, T, start_cap=None, after=DEF_AFTER, seed=s), the v0.1.1 default when E19 runs
+    ("D21 if E18 passes, else D19"). E18 failed (results/e18_report.md, 2026-11-23), so DEF_AFTER is D19's
+    ("starts", "auto"), set explicitly so the arm does not depend on how the revert is done in regime.py or
+    solver_v011.py; def+ws = the same with wanted_starts=True. Same seed; arm order alternated per (seed, run).
   * T = 5 s and 20 s, fresh complete calls; f exact: problem.objective(problem.project(x, p), p), as the grader.
   * Points (J > 0 only), seeds 0-2:
       public  C_1, C_2, C_3
@@ -83,6 +84,7 @@ OUT = os.path.join(RES, "e19_wanted_starts.json")
 SMOKE_OUT = os.path.join(RES, "e19_smoke.json")
 REPORT = os.path.join(RES, "e19_report.md")
 ARMS = {"def": False, "def+ws": True}          # arm -> run_regime(wanted_starts=...)
+DEF_AFTER = ("starts", "auto")                 # D19: the v0.1.1 default after E18 failed (see docstring)
 REF, NEW = "def", "def+ws"
 RUNS = {"short": 5.0, "long": 20.0}
 SEEDS = (0, 1, 2)
@@ -165,7 +167,7 @@ def keep_awake():
 def run_one(p, name, arm, T, seed):
     """One complete solver call. f is exact: problem.objective of the projected x, as the grader computes it."""
     t0 = time.perf_counter()
-    b = run_regime(p, T, start_cap=None, seed=seed, wanted_starts=ARMS[arm])
+    b = run_regime(p, T, start_cap=None, after=DEF_AFTER, seed=seed, wanted_starts=ARMS[arm])
     el = time.perf_counter() - t0
     f = float(problem.objective(problem.project(b.x, p), p))
     info = b.info
@@ -184,7 +186,8 @@ def run_one(p, name, arm, T, seed):
 
 
 def _load(path):
-    return json.load(open(path)) if os.path.exists(path) else {"machine": machine_info(), "runs": {}}
+    return json.load(open(path)) if os.path.exists(path) else {"machine": machine_info(), "after": list(DEF_AFTER),
+                                                                "runs": {}}
 
 
 def cmd_run(a):

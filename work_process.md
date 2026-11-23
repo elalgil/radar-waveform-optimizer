@@ -465,11 +465,29 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   * On D it needs ≥ 6 s (+0.25% to +0.92%).
   * It is one machine (M4) and one seed per point.
   * H6 (N = 3072) is the one case where relax_rand was clearly better (+6.5% vs +0.0% at 6 s).
+* **Track:** E16 is Track B work (rank-2 relax-and-round, `model_v0_2`). D21 is Track B's integration step into the
+  production line (review §5: merge the improved relax-and-round into v0.1.1's leftover stage if it beats `starts`
+  under a pre-registered rule), not a Track A upgrade.
 * **Before applying (D20's rule for changes):** `relax_spec` exists only in `model_v0_2` (E16 ran there). Port it
-  to `model_v0_1_1` (`after.py` relax_spec and the `escape.solve_rank_lbfgs` max_evals cap) as a Track A upgrade,
+  to `model_v0_1_1` (`after.py` relax_spec and the `escape.solve_rank_lbfgs` max_evals cap),
   wire it into `regime.run_regime`'s after stage behind the time-left test, re-check it on the second machine
   (`WIN-I5-120U`, where idle time is smaller), and run the official grader on all 12 public instances.
-* **Status:** proposed (team decision; evidence E12, E16).
+* **Implementation in v0.1.1 (2026-11-23, elalgil, asked by the team member):**
+  * `model_v0_1_1/after.py`, `escape.py` and `lns.py` are now copies of `model_v0_2`'s (E15 + E16 changes, names
+    changed only). No behaviour of the old strategies changes (E16's options default to None).
+  * `regime.choose_after(t_main, left)` decides the after-convergence plan after the main L-BFGS, from the measured
+    time t_main of that main solve: if ≥ 100 more solves fit, D19 unchanged (starts → auto, i.e. SDR multistart on
+    small N); else if ≥ 3 s are left, `relax_spec` with E16's settings (`regime.RELAX_SPEC`) until the deadline;
+    else D19 unchanged. **Why the first test:** E16 never ran N < 2048, and D19's SDR multistart is what wins on
+    small N (E13, E14), so D21 must not take that regime over. No branch on N or type.
+  * `run_regime(after="d21")` is the new default and `solver_v011.py` uses it. `solver_v011_regime.py` and E17's
+    script now pass `after=("starts", "auto")` explicitly, so they keep D19.
+  * Smoke (WIN-I5-120U, 5 s, seed 0; not a result): A_1 and H01 (N = 64) keep D19's plan and give the same f;
+    H09 (N = 512) and long-run B/C/D take relax_spec; all returned by 4.5 s.
+* **Status:** implemented in v0.1.1 and the default for a few hours on 2026-11-23; **E18 failed its
+  pre-registered rule, so the default is D19 again** (`run_regime(after="d21")` keeps it available). E18's split
+  by plan shows D21 gaining where it acts (+2.05% long, 26/2 points) and the failures on same-code points (timing
+  noise), so D21 stays **proposed**, pending a noise-aware re-check (E18b, see §4) and a team decision.
 
 ---
 
@@ -509,6 +527,10 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E15 | Window LNS: can re-solving a window of the pulse (rest fixed) escape x*? Window-certificate scan on 9 B/C/D + duel vs starts at R = 6 s | done (negative: x* is the certified optimum of every window up to m = N/4; 0 windows accepted anywhere) | M4 | `code/model_v0_2/lns.py`, `code/experiments/e15_window_lns.py`, `code/results/e15_window_lns.{json,log}`, `e15_window_lns_report.md` |
 | E16 | Cheaper relax-and-round: short warm-started rank-2 relaxation (spectral candidates, ~100 block products) + polish vs starts and E12's relax_rand at R = 2/3/6 s; E12's 51 points and rule | done (positive: qualifies at 3 s and 6 s, +1.6% / +2.5% over starts; D21 proposed) | M4 | `code/model_v0_2/after.py` (relax_spec), `escape.py` (max_evals), `code/experiments/e16_fast_relax.py`, `code/results/e16_{pilot,fast_relax}.json`, `e16_fast_relax.log`, `e16_fast_relax_report.md` |
 | E17 | L-BFGS memory m ∈ {10, 20, 40, 80} on the v0.1.1 default (D19): fresh full runs, 9 public B/C/D + H1–H8, 3 seeds, both runs; rule fixed in advance (Track A1) | **closed, negative**: no m qualifies; m = 10 stays | WIN-I5-120U | `code/experiments/e17_lbfgs_memory.py`, `code/results/e17_lbfgs_memory.json`, `e17_run.log`, `e17_report{,_public,_synthetic}.md` |
+| E18 | D21 re-check: full v0.1.1 solver, D21 (relax_spec when ≥ 3 s left and < 100 solves fit) vs D19; 9 public B/C/D + H1–H8 + E14's held-out H01–H12, 3 seeds, both runs; rule fixed in advance | **failed the rule** (short: c; long: a, c); default back to D19. Where D21 acted: +2.05% long (26/2 points). Failures are same-code noise | WIN-I5-120U | `code/experiments/e18_d21_check.py`, `code/results/e18_d21_check.json`, `e18_run.log`, `e18_report{,_public,_synthetic}.md` |
+| E18b | D21 re-check, noise-aware: d19 vs d19 again (A/A control) vs d21, decided only on the points where D21's plan differs from D19's; 14 instances where D21 acted in E18 (new seeds 3–5) + 6 fresh K1–K6 (N = 512–3072); rule fixed in advance | planned | WIN-I5-120U (planned) | `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`, `e18b_report.md` |
+| E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default; J > 0 instances incl. 6 fresh ones, 3 seeds, both runs; rule fixed in advance | planned (code: session "track-a-wanted-starts") | WIN-I5-120U (planned) | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
+| E20 | Track B: relax_spec upgrades, deterministic phase-sweep rounding and a polish-fit cap on the relaxation, vs relax_spec (E16 protocol, frozen stuck points, R = 2/3/6 s); E16's 51 points + 12 fresh; rule fixed in advance | planned (code: session "track-b-relax-upgrades") | WIN-I5-120U (planned) | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -1687,6 +1709,170 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **Files:** `code/experiments/e17_lbfgs_memory.py`, `code/results/e17_lbfgs_memory.json`, `e17_run.log`,
   `e17_report{,_public,_synthetic}.md`.
 
+### E18. D21 re-check on the full v0.1.1 solver (2026-11-23, elalgil; design and rule fixed before the run)
+* **Question:** does the full v0.1.1 solver with D21 beat D19 in complete grading-path runs on the slower machine?
+  E16 measured the after stage alone (frozen 20 s stuck points, R = 2/3/6 s), on M4, on N = 2048–4096 only. E18
+  checks what E16 could not: (1) the real time left after the main stage, (2) the second machine (AGENTS.md: a
+  default change is checked on the slower machine), (3) instances E16 never saw, including N = 64–1024, where D21's
+  switch meets D19's SDR multistart.
+* **Setup:**
+  * Arms: d19 = `run_regime(after=("starts", "auto"))` (previous default), d21 = `run_regime(after="d21")` (new
+    default, `solver_v011.py`). Both `start_cap=None`, same seed, so the spectral start and the main L-BFGS are the
+    same and the arms differ in the after stage. Order alternated per seed.
+  * T = 5 s and 20 s, fresh complete calls, f exact.
+  * Points, seeds 0–2: public B/C/D 1–3 (E16's instances, a machine re-check), H1–H8 (E16's synthetic instances),
+    and **E14's H01–H12** (N = 64–2048, mixed types; never used by E16, so D21's held-out set). A_1 is a sanity point.
+    348 runs, about 75 min.
+  * Machine `WIN-I5-120U` (in the JSON), one thread, kept awake, nothing else running.
+* **Rule** (in the script's docstring). g = (f_d19 − f_d21) / max(|f_d19|, 1e-3), per-instance means, tie
+  |mean| < 0.1%:
+  * Long run: (a) mean g ≥ +0.5%; (b) better on ≥ 2/3 of the non-tied instances; (c) worst instance ≥ −1%;
+    (d) public mean > 0 and held-out e14 mean ≥ −0.1%.
+  * Short run (D21 rarely triggers): (a') mean g ≥ −0.1%; (c); (d') e14 mean ≥ −0.1%.
+  * Both: (e) no return after 0.9 T + 0.1 s, no errors.
+  * **Adoption:** D21 stays the default only if both runs pass; otherwise `solver_v011.py` goes back to D19.
+* **Result (WIN-I5-120U, 2026-11-23, one thread, kept awake, idle; 348 runs + 4 sanity runs, 0 late, 0 errors):**
+
+  | run | mean g | better / tied / worse | worst instance | public | e12 (H1–H8) | e14 (H01–H12, held out) | rule |
+  |---|---|---|---|---|---|---|---|
+  | short | +0.68% | 11/11/7 | C_3 −4.65% | −0.62% | +2.79% | +0.24% | a' ✓ c ✗ d' ✓ e ✓ |
+  | long | +0.20% | 12/12/5 | H5 −15.92% | +1.43% | −1.25% | +0.24% | a ✗ b ✓ c ✗ d ✓ e ✓ |
+
+  * **Decision by the rule: D21 fails in both runs.** `solver_v011.py` and `run_regime`'s default are back to D19
+    (2026-11-23). D21 stays proposed and available as `run_regime(after="d21")`. A_1 stays at −3.650098.
+  * **Diagnosis: the failures come from points where D21 runs the same code as D19.** D21's plan (decided before
+    the after stage, from time only) was D19's own plan at most points: always at small N, and at N = 4096 and in
+    most short runs, where < 3 s are left. There the two arms differ only by timing noise, which moves the spectral
+    start (LOBPCG is chunked by time) and so the basin. Split of the paired runs (`code/results/e18_d21_check.json`):
+
+    | run | points | n | mean g | sd | min | better / worse (> 0.1%) |
+    |---|---|---|---|---|---|---|
+    | short | same code (plan = D19's) | 81 | +0.52% | 7.3% | −12.8% (C_3 s2) | 17 / 16 |
+    | short | D21 ran relax_spec | 6 | +2.88% | 2.1% | −1.2% | 5 / 1 |
+    | long | same code (plan = D19's) | 53 | −0.99% | 6.5% | −47.5% (H5 s0, f ≈ −0.0009) | 3 / 11 |
+    | long | D21 ran relax_spec | 34 | **+2.05%** | 2.2% | −1.4% | **26 / 2** |
+
+    * Every instance-level failure is a same-code instance: short C_3 −4.65% (relax never triggered, 0.24 s
+      left), H01 −3.19% (N = 64, D19's path); long H5 −15.92% (N = 4096, D19's path, f ≈ 0 so the 1e-3 floor
+      still inflates it), D_1–D_3 (D19's path).
+    * Where relax_spec ran, it gained: long B_1 +2.6%, B_2 +2.5%, C_1 +2.7%, C_2 +5.3%, H3 +3.0%, H10 +3.2% (held
+      out); short H09 +2.2%, H10 +3.6% (held out). This agrees with E16 on the other machine.
+  * **What this does and does not show.**
+    * It does not show that D21 hurts: on same-code points the mean is ±1% with 7% spread, an A/A comparison.
+    * The split by plan was not part of the pre-registered rule, so it cannot overturn the decision. It is a
+      hypothesis for a new test.
+    * **Lesson for the rule design (slides):** a full-solver duel has ~6–7% per-run noise (E17 saw 6–13%), so a
+      3-seed per-instance mean has ~4% noise, and "worst of 29 instances ≥ −1%" fails even for two identical
+      solvers. E16's rule passed because it compared the after stage alone from frozen points (same x*, same
+      time), which removes the start noise. Full-solver rules need an A/A noise control, or must decide on the
+      points where the arms actually differ.
+* **Files:** `code/experiments/e18_d21_check.py`, `code/results/e18_d21_check.json`, `e18_run.log`,
+  `e18_report{,_public,_synthetic}.md`.
+
+### E18b. D21 re-check with a same-code noise control (planned 2026-11-23, elalgil; design and rule fixed before the run)
+* **Why a new test:** E18 failed its rule on points where D21 runs the *same code* as D19. D21 chooses its plan after
+  the main L-BFGS from time alone, and at small N, at N = 4096 and in most short runs it chooses D19's plan. Those
+  points differ only by timing noise (6–7% per run; LOBPCG and L-BFGS stop on the clock, so the start and the
+  basin move). Where D21 ran relax_spec it gained +2.05% (long, 26/2 points), but that split was not in E18's rule.
+  E18b tests exactly that, with a rule fixed now, on new seeds and fresh instances.
+* **Question:** at the points where D21 actually acts, does it beat D19 by more than two identical solvers differ?
+* **Setup:**
+  * Arms, same seed, order rotated over the 3! orders: `d19` (`run_regime(after=("starts", "auto"))`),
+    `d19b` (the same call again: the **A/A control**, which measures same-code noise at every point), and `d21`
+    (`run_regime(after="d21")`). T = 5 s and 20 s, fresh complete calls, f exact.
+  * **Acting point** = (instance, seed, run) where the d21 run's recorded plan is `["relax_spec"]`. The plan is
+    fixed before the after stage from the time left and the measured main-solve time, so selecting on it does not
+    select on the after stage's result. Only acting points decide; the others are reported (same code).
+  * Instances: (i) the 14 where D21 acted in E18: B_1–3, C_1–3, H1, H2, H3, H6, H7 (E12 set), H09, H10, H11
+    (E14 set), with **new seeds 3–5** (E18 used 0–2); (ii) **6 fresh instances K1–K6** (`make_instance`, seeds
+    300–305, never used before): K1 N = 512 (B_2), K2 N = 1024 (C_1 + 16 weak wanted, C_3), K3 N = 1536 (D_1;
+    unseen N), K4 N = 2048 (B_3 + weak wanted, C_2), K5 N = 2048 (D_2), K6 N = 3072 (C_2 + weak wanted, C_1).
+    Their sizes are where D21 can act on this machine (E18: 512–3072). A_1 is a sanity point. No N = 4096 and no
+    N ≤ 256: D21 never acts there (E18), so they would only add same-code runs.
+  * 20 instances × 3 seeds × 2 runs × 3 arms = 360 runs, about 75 min. Machine `WIN-I5-120U`, one thread, kept
+    awake, nothing else running (not at the same time as E19/E20).
+* **Rule** (in the script's docstring). g = (f_d19 − f_d21) / max(|f_d19|, 1e-3) and the A/A gain
+  a = (f_d19 − f_d19b) / max(|f_d19|, 1e-3), per point; instance means over that instance's acting points; tie
+  |mean| < 0.1%.
+  * Validity (checked first): over all points, |mean a| ≤ max(0.5%, 2 standard errors of a) (no order or drift
+    bias beyond chance; with ~7% per-run noise and ~120 points the standard error alone is ~0.6%, so a fixed 0.5%
+    would fail by chance; changed in the smoke test, before any E18b data). If it fails, E18b decides nothing.
+  * **Long run** (acting points only):
+    (a) mean g ≥ +0.5% **and** mean g ≥ 2 standard errors of g (sd(g) / √n);
+    (b) better on ≥ 2/3 of the non-tied instances;
+    (c) worst instance mean g ≥ min(−1%, worst instance mean a over the same acting points): D21's worst instance
+        must be no worse than what two identical solvers produce;
+    (d) fresh K1–K6: ≥ 3 acting points and their mean g > 0;
+    (e) no return after 0.9 T + 0.1 s, no errors in any arm, A_1 at −3.650098.
+  * **Short run:** if it has ≥ 6 acting points, (a') mean g ≥ −0.1% and (c) as above; otherwise only (e)
+    (D21 hardly acts there, and on the other points it is D19's code).
+  * **Adoption:** the long run passes (a)–(e) and the short run passes its tests → D21 becomes the v0.1.1 default
+    (new decision entry, D21 → adopted; `solver_v011.py` switches to `after="d21"`). Otherwise D19 stays and D21
+    is closed for this machine.
+* **What it cannot show:** whether D21 acts on the grader's CPU, which is unknown (a slower CPU leaves less time,
+  so D21 acts less; when it does not act it is D19, so the downside is bounded by same-code noise).
+* **Result:** planned.
+* **Files:** `code/experiments/e18b_d21_noise.py`, `code/results/e18b_d21_noise.json`, `e18b_run.log`,
+  `e18b_report.md`.
+
+### E19. Wanted-signal starts on the v0.1.1 default (Track A2; planned 2026-11-23, elalgil; rule fixed before the code)
+* **Question:** when J > 0, do starting points built from the wanted signals, added to the spectral candidate pool,
+  make the default better? Mechanism: the wanted term lowers f by up to N b_j² along s_j, a direction the spectral
+  start (bottom eigenvectors of A) does not single out when it is weak relative to the interference. Since D21 the
+  same pool feeds the main start (best f), "starts" and relax_spec's warm start, so one change reaches all three.
+  E13 found C's wanted signals weak (N b² = 0.035; "C behaves like B"), so the expected gain is modest on C and
+  largest at intermediate strength, which the hidden mixed instances may have.
+* **Method** (`model_v0_1_1`, behind `run_regime(..., wanted_starts=False)`; default off until E19 decides):
+  * only when J > 0 (J = 0: no candidate, bit-identical run);
+  * (i) phase(S w_k), k = 1..min(J, 2), w_k the lowest generalized eigenvectors of (Sᴴ A S, Sᴴ S): the best
+    point inside span(S) before projection; cost one N × J block product and a J × J eigenproblem;
+  * (ii) phase(s_j*) for the wanted signal with the largest N b_j²;
+  * each is evaluated (exact f) and enters the pool with label `wanted(k)`, ≤ 3 candidates, no tuning.
+* **Setup:**
+  * Arms: `def` (the v0.1.1 default when E19 runs: D21 if E18 passes, else D19) vs `def+ws`; same seed, order
+    alternated. T = 5 s and 20 s, fresh complete calls, f exact.
+  * Points (J > 0 only), seeds 0–2: public C_1–3; E12's H3, H5, H6, H7; E14's H04, H06; E13's mixes AC, BA, CD;
+    and **6 fresh instances F1–F6** (`make_instance`, seeds ≥ 100, never used in development): N ∈ {256, 1024,
+    2048, 3072, 4096, 2048} with wanted strength weak (0.035), intermediate (0.5) and strong (4.0), spread over
+    the N values. Development and smoke tests use only C_1, H7 and AC.
+  * Sanity: A_1 stays −3.650098; B_1 (J = 0) gives the same f in both arms (seed 0, both runs).
+  * 18 instances × 3 seeds × 2 runs × 2 arms = 216 runs, about 50 min on WIN-I5-120U.
+* **Rule:** g = (f_def − f_ws) / max(|f_def|, 1e-3), per-instance means, tie |mean| < 0.1%. Per run:
+  (a) mean g ≥ +0.5%; (b) better on ≥ 2/3 of the non-tied instances; (c) worst instance ≥ −1%; (d) fresh F-set
+  mean > 0 and public mean ≥ −0.1%; (e) no return after 0.9 T + 0.1 s, no errors, sanity holds.
+  **Adoption:** both runs pass → `wanted_starts=True` becomes the default (new decision). Otherwise it stays off.
+* **Schedule:** after E18, never at the same time as E18 or E20; same machine for both arms.
+* **Result:** planned.
+
+### E20. relax_spec upgrades: phase-sweep rounding and a polish-fit cap (Track B; planned 2026-11-23, elalgil; rule fixed before the code)
+* **Question:** two cheap upgrades of relax_spec (E16 / D21), each aimed at a measured weakness:
+  * **sweep** (review Direction 4.1): replace the Gaussian draws of the rounding by a deterministic grid of
+    directions g(α, φ) = [cos α, e^{iφ} sin α] (α ∈ {π/16, 3π/16, 5π/16, 7π/16}, φ ∈ {kπ/4}: 32 directions, one
+    N × 2 by 2 × 32 product and one N × 32 block product to score them), then filter for diversity. Why: with
+    per_relax = 1 only the best rounding is polished, so the rounding's quality goes straight into f, and random
+    draws can miss the good directions of a rank-2 point.
+  * **fit** (D's weakness in E16): the relaxed solve gets min(max_evals products, time left − t̂_polish) with
+    t̂_polish the measured time of the last polish in this run (round 0: half the time left). Why: at N = 4096,
+    200 block products take most of 3–6 s, so no polish fits and D ties with "starts" (E16).
+* **Method** (`model_v0_2`, Track B): `relax_kw` options `rounding="gauss"|"sweep"` and `fit_polish=False|True` in
+  `after._relax` / `escape.round_candidates`. Defaults keep E16's behaviour exactly.
+* **Setup:** E16's protocol and arms, so the numbers are comparable:
+  * frozen 20 s stuck points, the after stage alone, R = 2, 3, 6 s;
+  * arms: `relax_spec` (reference, D21's settings), `sweep`, `fit`, `sweep+fit`, and `starts` (context only);
+  * points: E16's 51 (public seeds 1–3, H1–H8 seeds 0–2; seen) plus **12 fresh points**: E14's H10 (N = 1024),
+    H11 (2048), and two new N = 4096 instances (D-like and C+D, seeds ≥ 200), seeds 0–2, frozen on the machine
+    that runs E20 (stuck points are re-frozen there if the stored ones come from another machine);
+  * about 63 points × 3 budgets × 5 arms ≈ 945 runs, ~70 min with freezing and loading.
+* **Rule:** per R, against relax_spec: g = (f_ref − f_arm) / max(|f_ref|, 1e-3), tie |mean| < 0.1%:
+  (a) mean g ≥ +0.5%; (b) better on ≥ 2/3 of the non-tied instances; (c) worst instance ≥ −1%; (d) fresh-point
+  mean > 0; (e) no return after R + 0.1 s, no errors. An arm **qualifies** if it passes at R = 3 s and 6 s.
+  Among qualifiers: the highest mean over R = 3 and 6, except that a single change within 0.3% of `sweep+fit`
+  wins. Reported, not decided: the N = 4096 points alone (fit's target), and R = 2 s.
+* **If an arm qualifies:** port it to `model_v0_1_1` (`regime.RELAX_SPEC`) and confirm it with a full-solver
+  re-check like E18 (E21) before the default changes.
+* **Schedule:** after E18, never at the same time as E18 or E19.
+* **Result:** planned.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -1697,9 +1883,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * Fix the decision rule before an experiment.
   * Report what a result does **not** show. For example, E11's advantage of "starts" over "perturb" comes from the 3
     C instances, so it is not a general result.
-  * Before a default is final, confirm it on held-out instances that were never used for tuning. Proposal:
-    synthetic instances generated with `problem.Instance(arrays, meta)` from sampled source parameters, including
-    mixed types.
+  * Before a default is final, confirm it on held-out instances that were never used for tuning. **Done since E12:**
+    synthetic instances generated with `problem.Instance(arrays, meta)`, including mixed types (H1–H8, the E13
+    mixes, H01–H12, F1–F6, G1–G2). Why we generate them, which set serves which experiment, the rules we follow
+    and the evidence that they changed decisions: `NOTES.md` → "Synthetic instances: why we generate them".
 * **Default since 2026-11-21: model v0.1.1, D19** (`code/model_v0_1_1/solver_v011.py`; D20). It is D17
   (spectral + L-BFGS complex64 → complex128, then "starts"), plus SDR multistart when ≥ 100 more solves fit.
   Track A of `docs/research_status_review_21_11_2026.md` builds on it (plan: A1 L-BFGS memory, A2 wanted-signal
@@ -1715,10 +1902,14 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   `code/improved_baseline/solver_spectral_gd.py`).
 * **Baselines are v2 (D11):** complex64 and a fair λ_max. The v2 reference values are in
   `code/results/values.json` (Apple M4). This also changes the GD phase of the stage 1 solver (D11, consequence 2).
-* **Being run:** nothing on WIN-I5-120U (E17 finished 2026-11-21); E16 by eytanezer. E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
+* **Being run:** nothing. E18 finished 2026-11-23: D21 failed its rule, default back to D19 (see E18). **Planned:**
+  E19 (Track A2; its `def` arm is now D19) and E20 (Track B), code committed (6b1870b, 5c8a16c); run them one at a
+  time on the same machine. **Proposed:** E18b, a noise-aware re-check of D21: decide only on points where D21's
+  plan differs from D19's (the plan is fixed before the after stage, from time alone), with an A/A arm (D19 twice)
+  to measure the same-code noise per instance, new seeds, and a rule fixed before the run. **Designed 2026-11-23:
+  see E18b in §3 (about 75 min; schedule it on its own, like E19 and E20).** E1–E5, E2b, V1, V2, B1 and G1 are complete. O1 is fixed (D10, E5).
 * **Next:**
-  0. **O5, remaining part:** a clean back-to-back check of spectral + GD against GD from x0 on v2, long runs on
-     C_1 and D_1 (E6b covered B_1 and the short runs). Run it on an idle machine.
+  0. ~~O5, remaining part~~: closed 2026-11-23 as superseded (stage 1 is no longer a default; see O5).
   1. ~~Re-tune init_frac~~: done (E6, E6b → D12: 0.35).
   2. Start stage 2, a faster local solver: Barzilai–Borwein or nonlinear CG / L-BFGS on θ, and accelerated MM
      (PLAN.md). **Started as model v0.1 (D13):** L-BFGS, coordinate descent, Gershgorin MM, and the quiet
@@ -1756,8 +1947,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
      R = 6 s while starts gained +2.9% on average. Escaping x* needs > 25% of the samples to change at once.
   2f. **E16 (2026-11-21, eytanezer):** cheaper relax-and-round **qualifies** (E12's rule) at R = 3 s (+1.59% over
      starts, 12/1 instances) and 6 s (+2.45%, 14/1). It also beats E12's relax_rand. **D21 proposed:** relax_spec
-     when ≥ 3 s are left. Next: wire it into the solver and run the official grader, then decide D21 (port relax_spec to model_v0_1_1, the D20 production line; check on WIN-I5-120U)
-     together.
+     when ≥ 3 s are left. This is Track B's merge into the production line. **2026-11-23:** ported to model_v0_1_1
+     and wired in as the default (regime.choose_after, keeps D19's SDR path when ≥ 100 solves fit). **E18 failed the
+     rule → default back to D19**; where D21 acted it gained +2.05% (long, 26/2), the failures are same-code noise.
+     D21 stays proposed pending E18b.
   3. Optional, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D (see
      E4, "Certificate").
 
@@ -1782,7 +1975,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   2 solvers × 3 instances × 2 runs.
   (Corrected: an earlier version said E2 and E3 stopped early. They did not.)
   **Resolved by E2b (2026-11-20):** in a clean re-run, spectral + GD wins D_1 and D_2 in both runs.
-* **O5. The stage 1 solver changed under its evidence (2026-11-20, eytanezer).** D11 switched `baselines.run_gd` to
+* **O5. [Closed 2026-11-23, superseded] The stage 1 solver changed under its evidence (2026-11-20, eytanezer).** D11 switched `baselines.run_gd` to
   complex64, and the frozen stage 1 solver (D9) calls it. So E2, E2b and E5 measured a slightly different solver
   (complex128 GD). Both gd and spec_gd get faster per iteration, so the ranking is expected to hold, but that has
   not been measured.
@@ -1796,6 +1989,11 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     * D_1 short: +13%.
 
     The long runs on C_1 and D_1 were disturbed by machine load and are still open.
+  * **Closed 2026-11-23 (elalgil), superseded, not measured.** The issue concerns only the stage 1 solver (D9:
+    spectral + GD), which has not been a default since D14 (L-BFGS). No current solver calls `baselines.run_gd`
+    after a spectral start, so the remaining C_1/D_1 long-run check cannot change any decision. What stays true:
+    the E2/E2b/E5 numbers are for complex128 GD, and E6b's clean comparisons on v2 kept the ranking. Mention this
+    if the slides show stage 1 numbers.
 * **O6. L-BFGS stops early in the long run and leaves time unused (2026-11-20, elalgil; from E8).**
   * On B_1 and C_1 (N = 2048) every L-BFGS variant returns at 3.6–13.6 s of an 18 s budget. The default
     (spectral) returns at 8.7–12.1 s, and the official grader saw 11.7 s on B_1 long.
@@ -1838,7 +2036,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 ## 6. AI tools used (for the extra slide required by the handout)
 | who | tool / model | used for |
 |---|---|---|
-| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20) |
+| elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20); the machine registry rule (`code/machine.py`); E17 (L-BFGS memory, `experiments/e17_lbfgs_memory.py`); the D21 port into v0.1.1 (`regime.choose_after`) and its re-check E18 (`experiments/e18_d21_check.py`) and the noise-aware re-check E18b (`experiments/e18b_d21_noise.py`); the review of open research leads, the E19/E20 plans, the synthetic-data rationale in NOTES.md, and the coordination of two parallel Claude Code sessions that wrote the E19 (Track A2) and E20 (Track B) code (2026-11-23) |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); cheap relax-and-round and E16 (`after.py` relax_spec, `experiments/e16_fast_relax.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |

@@ -17,6 +17,21 @@
 > 5. **Direction 2, "priority target D 5 s":** D is limited by how many iterations fit. Batching B trajectories
 >    divides the iterations each one gets by about B/2.7 (S0), so batching should help B/C long and small N more
 >    than D short. Track A3 starts with a go/no-go micro-benchmark for that reason.
+>
+> **Later results (2026-11-23, elalgil):**
+> 6. **Direction 3b (maxcor) was tested in E17: negative.** No m ∈ {20, 40, 80} beats m = 10 by the pre-registered
+>    rule in either run; m changes which minimum L-BFGS lands in (per-seed spread 6–13%), and m = 80 costs ~18%
+>    of the evaluations. Track A1 is closed.
+> 7. **Track B's integration criterion was met by E16** (eytanezer, M4): a cheap `relax_spec` (rank-2 relaxation
+>    warm-started from the spectral candidates, 200 block products, one polish per round) beats `starts` from
+>    R = 3 s. It supersedes §2's `relax_rand` gate at R ≥ 10 s. D21 ports it into v0.1.1 as the default, behind
+>    `regime.choose_after` (D19's SDR path is kept when ≥ 100 solves fit), conditional on the E18 re-check.
+>    **E18 (2026-11-23) failed its pre-registered rule, so the default is D19 again.** Where D21 actually ran
+>    relax_spec it gained +2.05% in the long run (26 of 28 changed points better); the failures were on points
+>    where both arms ran the same code (timing noise). D21 stays proposed, pending a noise-aware re-check (E18b).
+>    Track B's remaining items (phase-sweep rounding, CCCP, the threshold re-test) now compare against
+>    `relax_spec`, not `relax_rand`.
+> 8. **Survey idea 1 (window LNS) was closed by E15:** x* is window-optimal up to N/4, so escaping needs global moves.
 
 **Scope:** Review of progress through `E12` / `D18`, best-so-far solver configurations ($5\text{ s}$ & $20\text{ s}$), theoretical analysis of MM and simplex mirror descent (Lecture 6 / Recitation 6), and the roadmap for `model v0.1.1`, `model v0.2.1`, `NOTES.md`, and the interview slides.
 
