@@ -130,6 +130,73 @@ package's own `problem.Instance(arrays, meta)` (the package is not modified), fo
 * They cost run time, but without them some experiments could not decide anything (E19 would have only C_1–C_3
   with wanted signals).
 
+
+## Input types: what the interference is made of (2026-11-23, elalgil; plan in `docs/E21_regime_detection_plan.md`)
+**Why it matters.** The solver already adapts by *time* (D19, D21). To adapt by the *input* we need to know what kinds
+of interference exist and which ones our instances cover. The solver may measure this: the source parameters
+`param.freq, tau, width, chirp, amp` (and `s_*`) are part of the documented grading interface (`radar_project.md`),
+like `param.A`. `param.kind` stays forbidden: it is a label, and the 4 mixed hidden instances have no meaningful one.
+
+**How it was measured** (from the `.npz` source parameters, no solver run; energy of source i ≈ a_i²·min(L_i, N)):
+* tones / mid / bursts: share of energy with L ≥ N/4 (long, narrowband), 16 < L < N/4, L ≤ 16 (short, wideband);
+* chirped: share of energy with |β|·min(L, N) > 0.05 (cycles swept during the burst);
+* spectral spread: normalized entropy of the energy over 64 frequency bins (1 = spread over the whole band);
+* effective sources: participation ratio (Σe)² / Σe², as a share of K (low = a few sources hold the energy).
+
+| instance(s) | N | K | energy tones / mid / bursts | chirped | spectral spread | effective sources | wanted N·b² |
+|---|---|---|---|---|---|---|---|
+| A_1, A_2 | 64 | 16 | 90–92% / 0% / 8–10% | 7–13% | 0.38 | 0.20 K | 4 |
+| B_1, B_2 | 2048 | 4096 | 95–96% / 4–5% / 0% | 12–13% | 0.99 | 0.16 K | 0 |
+| C_1, C_2 | 2048 | 4096 | 95–96% / 4% / 0% | 13% | 0.99 | — | 0.035 |
+| D_1, D_2 | 4096 | 8192 | 96% / 4% / 0% | 13% | 0.99 | 0.16 K | 0 |
+| H1 (synthetic, `make_heldout.py`) | 2048 | 4096 | 85% / 15% / 0% | 74% | 0.99 | 0.11 K | 0 |
+| H6 | 3072 | 6144 | 85% / 15% / 0% | 77% | 0.99 | 0.09 K | — |
+| H8 (few strong interferers) | 2048 | 512 | 86% / 14% / 0% | 81% | 0.88 | 0.11 K | 0 |
+
+**Findings.**
+* **Every B/C/D-sized instance we have, public or synthetic, is tone-dominated and full-band** (85–96% of the energy
+  in long tones, spectral spread 0.88–0.99). Short bursts carry ~0% of the energy, although the project description
+  lists "long tones, short bursts, chirps" as B's sources: they are present but weak.
+* The public B, C and D differ only in N and in the wanted signals; their interference composition is the same.
+* Our synthetic H sets differ from the public ones in one way: much more chirped energy (74–81% vs 13%). Otherwise
+  they resemble them, so they are not a new type (team decision 2026-11-23: no H sets in E21/E22 runs).
+* Only A (N = 64) has concentrated interference (spectral spread 0.38): its few sources leave most of the band free,
+  which is why its SDP is tight and every method reaches the certified optimum (D6).
+* **So no decision so far was tested on burst-dominated, partial-band, spot-like or dominant-emitter inputs.** If
+  hidden instances sit there, we do not know how the solver does.
+
+**Real interference types (radar / RFI literature) and where they sit in this model.**
+
+| class | real-world sources | in this model (τ, L, f, β, a, K) | covered by our instances? |
+|---|---|---|---|
+| Narrowband / CW interference (the most common RFI in SAR) | communication carriers, CW emitters | long L, fixed f | yes, as part of barrage |
+| Spot jamming | jammer on one frequency | a few strong long tones in a narrow band | only A (N = 64) |
+| Barrage jamming / broadband noise | wideband jammers, dense spectrum | many sources over the whole band | **yes: public B/C/D, H sets** |
+| Partial-band, crowded with gaps | spectrum sharing; reserved bands (Aubry, De Maio et al. 2014) | full-band tones except free gaps | no |
+| Pulsed / bursty | other pulsed radars, TDMA bursts | short L (4–32), many τ | no (bursts carry ~0% energy) |
+| Frequency hopping | hopping radios / radars | short bursts at random f | no |
+| Swept / chirp (LFM) | sweep jamming, FMCW "crossing" interferers, LFM radars | large \|β\|·L | partly (H sets: 74–81% chirped) |
+| Dominant emitters | a few strong sources over a weak background | high dynamic range, few effective sources | only H8, mildly |
+
+Sources: Aubry, De Maio, Piezzo, Farina, IEEE TAES 50(2), 2014 (course reference; spectrally crowded design);
+Farina, NATO STO EN-SET-216-03 (cognitive radar waveform design); spot / sweep / barrage jamming
+(https://en.wikipedia.org/wiki/Radar_jamming_and_deception); SAR RFI types, narrowband CW and chirp- /
+sinusoidal-modulated wideband (MDPI Remote Sensing 16(6):1013, https://mdpi.com/2072-4292/16/6/1013; DIFNet,
+https://arxiv.org/pdf/2403.02894); pulsed LFM RFI (https://arxiv.org/pdf/2509.08693); FMCW crossing / parallel
+chirp interferers (TI SWRA662, https://ti.com/lit/pdf/SWRA662).
+
+**Expected structure per type, and the path that could fit it (hypotheses, to test in E21a/E21b):**
+* spot, dominant emitters: large quiet subspace, SDP close to tight → probably already near-optimal (like A);
+* partial-band: structured quiet subspace (the gaps) → SDR multistart or time-frequency path starts;
+* pulsed / hopping: interference local in time → x*'s non-optimality may be local → window LNS (closed by E15 only for
+  tone-dominated inputs);
+* swept: quiet regions along time-frequency diagonals → quiet-path (DP) starts;
+* barrage: the current default (D21); `fit` at 6 s left (E20 per-type view).
+
+**Next:** E21a (baseline profile) runs the current default on generated instances of each type and measures its gap
+to the dual lower bound, to see where it is already near-optimal and where a special path could help. Any special
+path must switch on only for a label no public instance gets, so the public results stay identical by construction.
+
 ## Baselines
 Both start from `param.x0` and keep the best point. **Since v2 (2026-11-20) both iterate in complex64**: `A.astype(complex64)`
 is made inside the timed call (~0.1 s at N=4096), the phases θ of GD stay in float64, and x and Ax are in complex64. The grader
