@@ -82,12 +82,15 @@ def make_mixed(mix, seed=0):
     return problem.Instance(arr, meta)
 
 
-def make_instance(N, src, wanted=None, wanted_src=None, K=None, seed=0, name="custom"):
+def make_instance(N, src, wanted=None, wanted_src=None, K=None, seed=0, name="custom", level=None):
     """General form of make_mixed (used by the E14 held-out set; make_mixed is kept as is for E13).
 
     N : target length. src : public instance whose sources are resampled. K : number of sources (default 2N).
     wanted : None, "strong" (one A-like chirp, N b^2 = 4) or "weak" (16 C-like chirps, N b^2 = 0.035 each).
     wanted_src : public instance whose wanted-signal frequencies and chirp rates are used (default A_1 / C_1).
+    level : optional N b^2 of every wanted signal. Default None keeps the previous behaviour (4.0 for "strong",
+        0.035 for "weak"); `wanted` then only picks the signal set (one A-like chirp or 16 C-like chirps). Added
+        for E19, whose fresh instances need an intermediate strength (0.5) that neither public type has.
     """
     rng = np.random.default_rng(seed)
     a, m = _arrays(src)
@@ -108,7 +111,8 @@ def make_instance(N, src, wanted=None, wanted_src=None, K=None, seed=0, name="cu
         arr.update(s_freq=np.zeros(0), s_chirp=np.zeros(0), s_amp=np.zeros(0))
     else:
         w, wm = _arrays(wanted_src or ("A_1" if wanted == "strong" else "C_1"))
-        level = W_STRONG if wanted == "strong" else W_WEAK
+        if level is None:
+            level = W_STRONG if wanted == "strong" else W_WEAK
         arr.update(s_freq=w["s_freq"].copy(), s_chirp=w["s_chirp"] * wm["N"] / N,
                    s_amp=np.full(len(w["s_amp"]), np.sqrt(level / N)))
     meta = {"topic": "waveform", "kind": name, "N": N, "K": K, "J": len(arr["s_amp"])}

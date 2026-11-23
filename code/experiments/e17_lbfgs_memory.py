@@ -94,7 +94,7 @@ def run_one(p, name, m, T, seed):
     local_lbfgs.DEFAULT_MEMORY = m
     try:
         t0 = time.perf_counter()
-        b = run_regime(p, T, start_cap=None, seed=seed)
+        b = run_regime(p, T, start_cap=None, after=("starts", "auto"), seed=seed)   # D19, as run (D21 came later)
         el = time.perf_counter() - t0
     finally:
         local_lbfgs.DEFAULT_MEMORY = REF

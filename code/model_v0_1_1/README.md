@@ -1,4 +1,4 @@
-# model_v0_1_1: the production line (Track A). Default: D19
+# model_v0_1_1: the production line (Track A). Default: D21 on D19
 
 **Versioning (D20).**
 * This package started as an exact copy of `code/model_v0_2` at commit `a075300`. Only the package name and the
@@ -11,21 +11,28 @@
 * Every Track A upgrade (`docs/research_status_review_21_11_2026.md` §5) goes here, and only after it passes a
   decision rule fixed before its experiment.
 
-**Default, `solver_v011.py`** (= `solver_v011_regime.py`, `regime.run_regime(start_cap=None)`):
+**Default, `solver_v011.py`** (`regime.run_regime(start_cap=None)`, `after="d21"`; since 2026-11-23, conditional on E18):
 
 1. spectral start (LOBPCG, 0.35 of the budget);
 2. L-BFGS in complex64, then complex128 when it stalls, then stop;
-3. "starts" (D17): L-BFGS from the spectral runners-up, the tone and the path starts;
-4. "auto": once that list is used up, SDR multistart if ≥ 100 more local solves fit (small N), else perturbation.
+3. `regime.choose_after(t_main, left)`, from the measured time of step 2 and the time left:
+   * ≥ 100 more local solves fit (small N): **D19 unchanged**: "starts" (D17: L-BFGS from the spectral runners-up,
+     the tone and the path starts), then "auto" (SDR multistart there);
+   * else ≥ 3 s left: **`relax_spec` (D21, E16)** until the deadline: rank-2 relaxation warm-started from the next
+     pair of spectral candidates, at most 200 block products, rounding, L-BFGS polish of the best rounding, repeat;
+   * else: D19 unchanged ("starts", then perturbation).
 
-No branch on `param.kind` or max_time. At N ≥ 2048 the list is never used up, so this is D17 there (E13).
+No branch on `param.kind`, N or max_time. `solver_v011_regime.py` keeps D19 alone (`after=("starts", "auto")`),
+for comparisons.
 
 **Changes made only in v0.1.1:**
 
 | where | what | why |
 |---|---|---|
 | `regime.sdr_multistart` | accept a polished rounding on its exact objective (`param.objective`), not on L-BFGS's value | O7: that value may be complex64 (error up to ~2e-6) when a run ends before its complex128 continuation, while the incumbent is exact. This is the same fix as `after._Tracker`, and it costs one complex128 matvec per solve, only where solves are cheap. |
-| `solver_v011.py` | the default wrapper | marks the default; same algorithm as `solver_v011_regime.py` |
+| `solver_v011.py` | the default wrapper | marks the default (D21 since 2026-11-23; D19 before) |
+| `regime.choose_after`, `run_regime(after="d21")` | D21: relax_spec in the leftover time when ≥ 3 s are left and < 100 solves fit | E16 (+1.6% over starts at R = 3 s, +2.5% at 6 s, M4, N ≥ 2048). The first test keeps D19's SDR multistart on small N, which E16 never tested and E13/E14 showed wins there. |
+| `after.py`, `escape.py`, `lns.py` | brought up to `model_v0_2` after E15/E16 (renames only) | relax_spec and the `max_evals` cap are needed by D21; old strategies unchanged (new options default to None) |
 
 **Check:** official grader on all 12 public instances, both runs (`code/results/v011_grader_check.log`, `WIN-I5-120U`, 2026-11-21): all 24 runs `ok` (latest 4.53 s / 18.11 s), type A at its certified optimum.
 

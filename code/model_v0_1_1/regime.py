@@ -36,7 +36,7 @@ from core import Best, Clock, phase
 from improved_baseline.init_sdr import solve_burer_monteiro
 
 from .after import run_after
-from .inits import portfolio
+from .inits import portfolio, wanted_signal_starts
 from .local_lbfgs import run_lbfgs
 from .utils import as_c64, merge_best
 
@@ -80,6 +80,33 @@ def choose_explore(t_solve, left):
     return "perturb"
 
 
+RELAX_MIN_LEFT = 3.0   # D21: R* of E16, the time left from which relax_spec beat "starts" by E12's rule
+# D21 / E16: relax_spec settings fixed by E16's pilot (spectral warm start, 200 block products, polish 1 rounding).
+RELAX_SPEC = {"rank": 2, "double": False, "rho": 0.9, "max_evals": 200, "per_relax": 1}
+
+
+def choose_after(t_main, left, relax=True):
+    """The after-convergence plan (D21 on top of D19), from the time left and the measured time of the main local
+    solve (spectral start -> L-BFGS c64 -> c128 -> stop, the same kind of solve as every later polish).
+
+    * At least MANY_SOLVES more solves fit: D19 unchanged, ("starts", "auto"). Why: on small N the SDR multistart
+      is what wins (E13, E14: -3% to -8% against D17 at N = 64), and E16 never tested N < 2048, so D21 must not
+      take that regime over.
+    * Else, at least RELAX_MIN_LEFT seconds left: ("relax_spec",) until the deadline. Why: E16, +1.59% over
+      "starts" at R = 3 s and +2.45% at 6 s on E12's 51 points (N = 2048-4096, M4), passing E12's rule. The same
+      spectral candidates that "starts" polishes one by one are better used as the warm start of a rank-2
+      relaxation, which lets several of them combine before rounding.
+    * Else: D19 unchanged (starts, then perturb). At R = 2 s E16 tied on 9 of 17 instances (no polish fits).
+
+    Decided by measured time only, never by N or the instance type. relax=False gives D19 exactly.
+    """
+    if not relax or (t_main is not None and t_main > 0 and left / t_main >= MANY_SOLVES):
+        return ("starts", "auto")
+    if left >= RELAX_MIN_LEFT:
+        return ("relax_spec",)
+    return ("starts", "auto")
+
+
 def sdr_multistart(param, x_star, clock, A64, rng, r=BM_RANK, bm_frac=0.2, bm_max=1.0):
     """Goemans-Williamson style sampling: solve the rank-r SDP factorization once (Burer-Monteiro), then round
     Gaussian draws V g to unimodular points and polish each with L-BFGS until the deadline. Keeps the best.
@@ -109,7 +136,7 @@ def sdr_multistart(param, x_star, clock, A64, rng, r=BM_RANK, bm_frac=0.2, bm_ma
     return best
 
 
-def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts", "auto"), seed=0):
+def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", seed=0, wanted_starts=False):
     """Spectral start + L-BFGS + after-convergence stages, with the start budget capped in block products.
 
     Parameters
@@ -119,8 +146,20 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts",
         None reproduces the fixed share of D15/D17.
     after : after-convergence stages, run in order while time is left: names of model_v0_1_1.after strategies,
         "sdr" (sdr_multistart), or "auto" (choose_explore: sdr if >= MANY_SOLVES more solves fit, else
-        perturb). ("starts",) is the E10 / D17 setting.
+        perturb). ("starts",) is the E10 / D17 setting, ("starts", "auto") is D19. The default "d21" decides the
+        tuple after the main L-BFGS with choose_after (D21: relax_spec when >= RELAX_MIN_LEFT s are left and
+        fewer than MANY_SOLVES solves fit, else D19's tuple).
     seed : random seed (LOBPCG block, random mixes, perturbations).
+    wanted_starts : Track A2 (E19). If True and J > 0, inits.wanted_signal_starts adds <= 3 candidates built from
+        the wanted signals ("wanted(k)": phase(S w_k) for the lowest generalized eigenvectors of (S^H A S, S^H S),
+        and phase of the strongest s_j) to the spectral pool `cands`, with exact f. The main start is then the
+        best f of the whole pool, so a wanted candidate can become it; "starts" and relax_spec read the same pool
+        (sorted by f), so they see the new candidates too. Why: E13 found C's wanted signals weak (N b^2 = 0.035),
+        so the spectral start (bottom of A's spectrum, set by the interference) never points at them; at
+        intermediate strength the wanted directions can matter. Off by default until E19 decides (rule fixed in
+        work_process.md E19). J = 0, or False: nothing is built, no random draw, the run is exactly the default.
+        The time it takes (one N x J block product, a J x J eigenproblem, one N x <=3 product) is inside the
+        solver clock, taken from the main L-BFGS.
 
     Returns core.Best with `.info`: features, start budget, start, L-BFGS info, and per after-stage summaries.
     """
@@ -143,6 +182,18 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts",
         cands = []
         port, pinfo = portfolio(param, budget, rng, inits=("spectral",), A64=A64, spectral_kw={"keep": cands})
         f0, lab0, x = port[0]
+        if wanted_starts and param.J > 0:
+            # Track A2 (E19): join the wanted-signal candidates to the pool; the main start is the best f of the
+            # whole pool. The spectral entries of `cands` carry exact (complex128) f, like the wanted ones, so the
+            # comparison is fair; port[0]'s f is the complex64 score and is only replaced if a wanted one wins.
+            wc, winfo = wanted_signal_starts(param, A64)
+            cands.extend(wc)
+            info["wanted"] = winfo
+            if wc:
+                fw, labw, xw = min(wc, key=lambda c: c[0])
+                f_pool = min(c[0] for c in cands if not c[1].startswith("wanted("))
+                if fw < f_pool:
+                    f0, lab0, x = fw, labw, xw
         info["start"] = {"label": lab0, "f": f0, "budget": budget, "t_end": clock.elapsed()}
         bs = Best(clock, N)
         bs.offer(x, f0)
@@ -152,10 +203,18 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts",
         b = run_lbfgs(param, None, x_init=x, clock=clock, A64=A64, double_on_stall=True, stop_on_stall=True)
         parts.append(b)
         info["local"] = dict(b.info, t_end=clock.elapsed(), f=b.f)
+        t_main = info["local"]["t_end"] - info["start"]["t_end"]
+        if isinstance(after, str):
+            assert after == "d21", after
+            after = choose_after(t_main, clock.left())
+        info["after_plan"] = list(after)
 
         # 3. after convergence, in order, while time is left. "auto" picks the exploration move from the measured
         #    cost of one local solve in the previous stage (see choose_explore).
-        used = lab0[len("spectral("):-1] if lab0.startswith("spectral(") else None
+        # the pool label of the main start, which "starts" does not polish again: "spectral(v1)" -> "v1"; a
+        # wanted-signal start (E19) is in the pool under its own label "wanted(k)"
+        used = (lab0[len("spectral("):-1] if lab0.startswith("spectral(")
+                else lab0 if lab0.startswith("wanted(") else None)
         info["after"] = []
         t_solve = None
         for name in after:
@@ -168,7 +227,8 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts",
             if name == "sdr":
                 ba = sdr_multistart(param, x_star, clock, A64, rng)
             else:
-                ba = run_after(name, param, x_star, clock, A64, rng, cands=cands, used_label=used)
+                ba = run_after(name, param, x_star, clock, A64, rng, cands=cands, used_label=used,
+                               relax_kw=RELAX_SPEC if name == "relax_spec" else None)
             parts.append(ba)
             ai = ba.info
             if ai["n_attempts"]:
@@ -184,5 +244,6 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after=("starts",
 
 
 def solver(param, max_time):
-    """Grading interface, the v0.1.1 default (D19): no start cap (E13 rejected it), starts then auto."""
+    """Grading interface, the v0.1.1 default (D21 on D19): no start cap (E13 rejected it); after the main L-BFGS,
+    relax_spec if >= 3 s are left and fewer than 100 solves fit, else starts then auto (choose_after)."""
     return run_regime(param, max_time, start_cap=None).x

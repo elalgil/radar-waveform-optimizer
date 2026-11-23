@@ -18,5 +18,5 @@ from model_v0_1_1.regime import run_regime  # noqa: E402
 
 
 def solver(param, max_time):
-    """x from run_regime with the E13 settings (no start cap, after = starts then auto)."""
-    return run_regime(param, max_time, start_cap=None).x
+    """x from run_regime with the E13 settings = D19 (no start cap, after = starts then auto; not D21)."""
+    return run_regime(param, max_time, start_cap=None, after=("starts", "auto")).x

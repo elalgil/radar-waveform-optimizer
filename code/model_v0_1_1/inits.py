@@ -41,8 +41,10 @@ References
 import time
 
 import numpy as np
+from scipy.linalg import eigh
 from scipy.special import erf
 
+from core import phase
 from improved_baseline.init_spectral import spectral_start
 
 from .utils import as_c64
@@ -220,6 +222,88 @@ def quiet_path_starts(param, smooths=(0.01, 0.1, 1.0), T=None, F=None):
     F = int(min(N, 512)) if F is None else int(F)
     d, f_grid, n_t = tf_density(param, T, F)
     return [(f"path_s{s:g}", path_to_pulse(quiet_path(d, f_grid, s), n_t, N)) for s in smooths]
+
+
+def _wanted_matrix(param):
+    """S (N x J), column j = s_j[n] = b_j exp(2 pi i (g_j n + eta_j n^2 / 2)): param.S if the instance has it
+    (problem.Instance always does), else built from s_amp, s_freq, s_chirp with the package's formula."""
+    S = getattr(param, "S", None)
+    if S is not None:
+        return np.asarray(S)
+    n = np.arange(param.N, dtype=float)[:, None]
+    return np.asarray(param.s_amp)[None, :] * np.exp(
+        2j * np.pi * (n * np.asarray(param.s_freq)[None, :] + 0.5 * np.asarray(param.s_chirp)[None, :] * n * n))
+
+
+WANTED_N_EIG = 2       # candidates (i): the lowest min(J, 2) generalized eigenvectors (E19 plan, no tuning)
+WANTED_REG = 1e-8      # S^H S is regularized when its condition number exceeds 1 / WANTED_REG
+WANTED_DUP = 1e-9      # a candidate with |<x, y>| / N > 1 - WANTED_DUP to an earlier one is the same point
+
+
+def wanted_signal_starts(param, A64, n_eig=WANTED_N_EIG):
+    """Track A2 (E19): starting points built from the wanted signals. Returns (cands, info).
+
+    cands : list of (f, label, x), labels "wanted(1)", "wanted(2)", ... in build order, f exact (complex128 A,
+        one block product), x complex128 unimodular; at most n_eig + 1 entries, [] when J = 0.
+    info : dict for the logs: what each label is ("eig1", "eig2", "s<j>"), the generalized eigenvalues, the
+        regularization, the time spent.
+
+    The candidates:
+      (i)  phase(S w_k), k = 1 .. min(J, n_eig), with w_k the lowest generalized eigenvectors of
+           (S^H A S, S^H S). S w_k minimizes the Rayleigh quotient y^H A y / y^H y over y in span(S): the best
+           point *inside the wanted-signal subspace* before projection onto |x_n| = 1. Cost: one N x J block
+           product with the complex64 A (S^H A S) and a J x J generalized eigenproblem. S^H S is regularized
+           (+ WANTED_REG * its largest eigenvalue on the diagonal) only when it is near singular, e.g. two wanted
+           chirps that almost coincide.
+      (ii) phase(s_j*), j* = argmax_j N b_j^2: the single strongest wanted signal. phase(s_j) is unimodular up to
+           the constant b_j, so it collects the full -N b_j^2 of its own term. Skipped when it is the same point
+           as a candidate (i) up to a global phase (always so when J = 1: span(S) is one line), since f does not
+           change under a global phase.
+
+    Why (E19's mechanism): the wanted term -sum_j |s_j^H x|^2 / N lowers f by up to N b_j^2 along s_j. The
+    spectral start takes bottom eigenvectors of A, and when the wanted signals are weak relative to the
+    interference (E13: C has N b^2 = 0.035 per signal, "C behaves like B") the bottom of the spectrum is set by
+    the interference, so no spectral candidate points at s_j. At intermediate strength (N b^2 ~ 0.5, which the
+    hidden mixed instances may have) the wanted directions can matter while the spectral start still misses them.
+    These starts use only the data the instance gives (S, b_j) and one block product, never param.kind. They
+    join the spectral pool, so one change reaches the main start (best f overall), E10's "starts" list and
+    relax_spec's warm start (D21). Whether that helps is E19's question; no parameter here was tuned.
+    """
+    t0 = time.perf_counter()
+    J = int(param.J)
+    b = np.asarray(getattr(param, "s_amp", np.zeros(0)), dtype=float)
+    if J <= 0 or b.size == 0 or not np.any(b > 0):
+        return [], {"n": 0}
+    N = param.N
+    S = _wanted_matrix(param).astype(complex)
+    AS = (A64 @ S.astype(np.complex64)).astype(complex)        # the one N x J block product (complex64 A)
+    H = S.conj().T @ AS
+    H = (H + H.conj().T) / 2
+    G = S.conj().T @ S
+    G = (G + G.conj().T) / 2
+    g = np.linalg.eigvalsh(G)
+    reg = 0.0
+    if g[0] < WANTED_REG * g[-1]:                               # near singular: two wanted signals nearly coincide
+        reg = WANTED_REG * g[-1]
+        G = G + reg * np.eye(J)
+    lam, W = eigh(H, G)                                         # ascending generalized eigenvalues
+    xs, kinds = [], []
+    for k in range(min(J, n_eig)):
+        xs.append(phase(S @ W[:, k]))
+        kinds.append(f"eig{k + 1}")
+    j_star = int(np.argmax(b))                                  # largest N b_j^2 (N is common to all j)
+    xj = phase(S[:, j_star])
+    if all(abs(np.vdot(x, xj)) / N < 1 - WANTED_DUP for x in xs):
+        xs.append(xj)
+        kinds.append(f"s{j_star + 1}")
+    X = np.stack(xs, axis=1)
+    f = np.real(np.sum(np.conj(X) * (param.A @ X), axis=0)) / N     # exact f (complex128 A, one block product)
+    labs = [f"wanted({i + 1})" for i in range(len(xs))]
+    cands = [(float(f[i]), labs[i], X[:, i].copy()) for i in range(len(xs))]
+    info = {"n": len(cands), "kinds": dict(zip(labs, kinds)), "f": dict(zip(labs, map(float, f))),
+            "gen_eig": [float(v) for v in lam[:min(J, n_eig)]], "reg": reg, "t": time.perf_counter() - t0}
+    return cands, info
+
 
 
 ALL_INITS = ("chirp", "tone", "path", "spectral")
