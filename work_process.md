@@ -1861,6 +1861,11 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
       short seeds (mean −11.97%; f ≈ −0.0005, so inflated): see "what it does not show".
   * **Decision by the rule: D21 passes and becomes the v0.1.1 default** (D21 → adopted; `solver_v011.py` and
     `run_regime`'s default are `after="d21"`; E19's reference arm follows the default, as its plan says).
+  * **Official grader check of the new default** (`radar_package/test_solver.py`, all 12 public instances, both
+    runs, WIN-I5-120U, plugged in, 2026-11-23 16:03; `code/results/v011_d21_grader_check.log`): **all 24 runs
+    `ok`**, latest 4.51 s (short) and 18.02 s (long), type A at its certified optimum (A_1 −3.650098, A_2
+    −3.971316, A_3 −3.864359), peak memory 1.36 GB on D. Single runs, so not a comparison with the D19 check of
+    2026-11-21 (one run per instance moves f by several percent; E18b is the comparison).
   * **What it shows:** where D21 acts it gains clearly beyond same-code noise (11 of 13 instances better, none
     worse; A/A ≈ 0), on new seeds and on two fresh instances. **What it does not show:** the short run (D21
     hardly acts there on this machine, and where it did, on K2 with ~3.4 s left, it was worse on 2 of 3 seeds:

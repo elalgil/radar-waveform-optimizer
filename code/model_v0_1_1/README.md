@@ -36,7 +36,7 @@ for comparisons.
 | `regime.choose_after`, `run_regime(after="d21")` | D21: relax_spec in the leftover time when ≥ 3 s are left and < 100 solves fit | E16 (+1.6% over starts at R = 3 s, +2.5% at 6 s, M4, N ≥ 2048). The first test keeps D19's SDR multistart on small N, which E16 never tested and E13/E14 showed wins there. |
 | `after.py`, `escape.py`, `lns.py` | brought up to `model_v0_2` after E15/E16 (renames only) | relax_spec and the `max_evals` cap are needed by D21; old strategies unchanged (new options default to None) |
 
-**Check:** official grader on all 12 public instances, both runs (`code/results/v011_grader_check.log`, `WIN-I5-120U`, 2026-11-21): all 24 runs `ok` (latest 4.53 s / 18.11 s), type A at its certified optimum.
+**Check:** official grader on all 12 public instances, both runs: D19 (`code/results/v011_grader_check.log`, `WIN-I5-120U`, 2026-11-21): all 24 runs `ok` (latest 4.53 s / 18.11 s); **D21 default** (`code/results/v011_d21_grader_check.log`, `WIN-I5-120U`, 2026-11-23): all 24 runs `ok` (latest 4.51 s / 18.02 s). Type A at its certified optimum in both.
 
 Running, from `radar_package/`:
 ```
