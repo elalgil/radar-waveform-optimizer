@@ -537,6 +537,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E19 | Track A2: wanted-signal starts (J > 0) added to the spectral candidate pool of the v0.1.1 default (D21); def / def again (A/A) / def+ws, decided on affected points; 12 J > 0 instances incl. 2 fresh (F2, F6), 3 seeds, both runs; rule revised before the run | **closed, negative**: no gain (affected points +0.13% short / +0.23% long ≈ A/A; 6/0 and 10/2 tied/better instances, none worse); wanted_starts stays off | WIN-I5-120U | `code/experiments/e19_wanted_starts.py`, `code/results/e19_wanted_starts.json`, `e19_run.log`, `e19_report.md` |
 | E20 | Track B: relax_spec upgrades (phase-sweep rounding, polish-fit cap) vs relax_spec, with an A/A arm, decided on each arm's affected points; after-stage duel from frozen points, R = 3/6 s; public B/C/D + H1–H8 (seen) + fresh G1, G2 (N = 4096); rule revised before the run | **closed, negative**: no arm qualifies (fit +0.21% / +0.29%, sweep +0.01% / +0.14%, sweep+fit +0.22% / +0.21% at R = 3 / 6 s; all below +0.5%); relax_spec (D21) unchanged | WIN-I5-120U | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
 | E21a | Baseline profile of the v0.1.1 default per input type (barrage = public B_1/B_2, partial-band, spot, pulsed, swept, dominant, mixed; generated, N = 2048): regret vs best known (60 s reference), seed spread, A/A, dual-bound gap, path taken; selects the types with room for E21b; rule fixed in advance | done: all 7 types show room (rule did not prune: the 60 s reference has 3× the time); per type: **T6 dominant 50–58% regret and T3 spot are iteration-limited at N = 2048 (λ_max 583–702 vs 14)**; T2 partial-band most multi-basin (spread up to 6.9%) | WIN-I5-120U | `code/experiments/e21a_baseline_profile.py`, `code/experiments/regime_instances.py`, `code/results/e21a_baseline_profile.json`, `e21a_run.log`, `e21a_report.md` |
+| E21b | Alternative paths per input type vs the default, with A/A: SDR multistart, time-frequency starts, smaller start share, relax+fit, Jacobi-preconditioned L-BFGS; types T1 (public B), T2 partial-band, T3 spot, T6 dominant; E21a's instances, seeds 2–3; exploration, rule fixed in advance | **candidates found**: time-frequency (quiet-path) starts on T6 dominant +31% and T3 spot +2–4% in both runs; start share 0.15 on T2 long +3.8%; preconditioner ≈ 0; confirmation = E22 | WIN-I5-120U | `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -2125,6 +2126,67 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **Files:** `code/experiments/e21a_baseline_profile.py`, `code/experiments/regime_instances.py`,
   `code/results/e21a_baseline_profile.json`, `e21a_run.log`, `e21a_report.md`.
 
+### E21b. Alternative paths per input type (2026-11-23, elalgil; exploration, rule fixed before the run)
+* **Question:** on the types where E21a found a mechanism (T3 spot, T6 dominant: ill-conditioned and
+  iteration-limited at N = 2048; T2 partial-band: the most multi-basin), does a different workflow beat the default
+  beyond same-code noise? T1 = public B_1, B_2 (control). Team choices: these 4 types; E21a's instances with new
+  seeds 2–3; the preconditioner built.
+* **New code (off by default; defaults reproduce the v0.1.1 default):**
+  * `local_lbfgs.run_lbfgs(precond=None|"jacobi"|"diag")` and `diag_scale`: L-BFGS on z = s·θ. Checked: the exact
+    θ-Hessian diagonal and the rescaled gradient match finite differences (6 digits). Variant chosen on a
+    development instance not in E21b (T6 k = 5): "jacobi" (s² ∝ A_nn) beat none by ~3–4% (one run each, 5 s and
+    20 s); the exact diagonal lost (half its entries are negative away from a minimum and get floored). On T6 A's
+    diagonal is nearly uniform (scale 0.70–1.13): the ill-conditioning is in frequency, so a per-sample
+    preconditioner can only do a little.
+  * `regime.run_regime(precond=None, inits=("spectral",), relax_kw=None)`: the main L-BFGS's preconditioner, the
+    start families, and overrides of relax_spec's settings.
+* **Arms:** W0 default; W0b default again (A/A); W2 after=("sdr",) (SDR multistart in the leftover); W4 inits
+  spectral + tone + path; W5 init_frac 0.15; W6 relax_spec with fit_polish; W7 precond "jacobi". Same seed, order
+  rotated. T = 5 s and 20 s. 4 types × 2 instances × 2 seeds × 2 runs = 32 points, 224 runs, ~42 min.
+* **Affected points:** W2 and W6 only where their after stage made ≥ 1 attempt (elsewhere they run the default's
+  code); W4, W5, W7 change the main stage, so everywhere.
+* **Rule:** validity (|mean A/A| ≤ max(0.5%, 2 SE)); per (type, arm, run) on ≥ 3 affected points: candidate if mean
+  g ≥ +0.5% and ≥ 2 SE, better on both instances (instance mean ≥ +0.1%), worst point ≥ min(−1%, the type's worst
+  A/A point). 48 cells, so ~1–2 chance candidates: E21b changes no default; candidates go to E22 (fresh instances,
+  a feature-based switch that leaves every public instance on the default).
+* **Smoke (scratch, not a result):** T2 short, one point: all arms on time; W4 picked a path start (f_start better)
+  that ended much worse (0.0091 vs 0.0038), the E8 pattern.
+* **Result (WIN-I5-120U, 2026-11-24, one thread, plugged in, kept awake; 224 runs, 0 late, 0 errors;
+  `code/results/e21b_report.md`):** validity: A/A −0.16% over 32 points (bound 0.82%). Mean gain g over the
+  default on each arm's affected points (✓ = candidate by the rule; n/a = < 3 affected points, the arm ran the
+  default's code there):
+
+| type | run | W0 regret | A/A | W2 sdr | W4 tf starts | W5 start 0.15 | W6 relax+fit | W7 jacobi |
+|---|---|---|---|---|---|---|---|---|
+| T1 barrage (public B) | 5 s | 9.0% | −0.0% | n/a | −1.42% | −0.75% | n/a | −0.32% |
+| T1 barrage (public B) | 20 s | 4.5% | +0.3% | −3.47% | +0.76% | +0.34% | +0.10% | −0.01% |
+| T2 partial-band | 5 s | 23.4% | −1.5% | +2.65% (n 3) | −5.98% (worst −49%) | −3.52% | n/a | +0.57% |
+| T2 partial-band | 20 s | 14.0% | +0.0% | −8.84% | +11.35% (SE 6.0) | **+3.79% ✓** | +0.34% | +0.04% |
+| T3 spot | 5 s | 5.7% | +0.2% | n/a | **+4.14% ✓** | **+0.56% ✓** | n/a | +0.08% |
+| T3 spot | 20 s | 2.8% | +0.0% | n/a | **+2.28% ✓** | +0.26% | n/a | −0.07% |
+| T6 dominant | 5 s | 59.6% | +0.9% | n/a | **+31.30% ✓** | −1.55% | n/a | −0.98% |
+| T6 dominant | 20 s | 49.0% | −1.2% | n/a | **+31.18% ✓** | −0.72% | n/a | −0.91% |
+
+  * **Candidates (rule):** W4 on T6 (+31.3% / +31.2%) and T3 (+4.1% / +2.3%) in both runs; W5 on T3 short (+0.56%,
+    just above 2 SE) and on T2 long (+3.8%).
+  * **Mechanism of the big one:** with W4 the main start is the **quiet-path start** (dynamic programming through
+    the free time-frequency cells, `inits.quiet_path_starts`) on every T2/T3/T6 point. On strong-source inputs it
+    routes the pulse around the strong tones directly, while the spectral start (LOBPCG on an ill-conditioned A,
+    λ_max 583–702) and the slow L-BFGS cannot get there in the budget. Regret vs the best known: T6 from 49–60% to
+    11–18%, T3 from 2.8–5.7% to 0.6–1.7%.
+  * **Why it must be switched by the regime label, not globally:** on the public B (T1) the path start also won the
+    start competition on 2 of 4 points, but ended slightly worse in the short run (−1.42%; regret 10.7% vs 9.0%), as
+    E8 found. On T2 it is erratic (−6% short with a −49% point, +11% long with SE 6%).
+  * **What did not help:** W7 (Jacobi preconditioner) ≈ 0 everywhere, as its near-uniform scale predicted (the
+    ill-conditioning is in frequency, not in samples); W2 (SDR multistart in the leftover) hurts B and T2 in the long
+    run (−3.5%, −8.8%); W6 ≈ 0.
+  * **Caveats:** exploration; 48 cells (~1–2 chance candidates expected); E21a's instances (seen), 2 seeds; one
+    machine. The W4 effect on T6 (worst point +27%) is far beyond chance; W5's are small.
+  * **Next: E22** (confirmation): a feature-based switch "label dominant or spot → add the tone/path starts to the
+    portfolio" (and possibly W5 for partial-band), tested on fresh instances of those types, with every public
+    instance staying on the default by construction (they are labeled barrage / solved-wanted).
+* **Files:** `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md`.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -2169,6 +2231,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **E18b** (noise-aware re-check, A/A arm, decided on points where D21 acts): **passed → D21 is the default**
     (+4.74% where it acts in the long run, 11/2/0 instances; one standby-hit point re-run with the team's OK).
   * **E19** (wanted-signal starts, Track A2): **negative**, `wanted_starts` stays off.
+  * **E21b** (paths per input type): **the quiet-path start fixes the strong-source types** (T6 dominant +31%,
+    T3 spot +2–4%, both runs); it must be switched by the regime label (it is slightly worse on public B in the
+    short run). E22 (confirmation on fresh instances) is next.
   * **E21a** (baseline profile per input type): the default is far from the best known on strong-source types
     (T6 dominant 50–58%, T3 spot), which are ill-conditioned (λ_max 583–702 vs 14) and iteration-limited at
     N = 2048; T2 partial-band is the most multi-basin. E21b is to be designed around these.

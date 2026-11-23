@@ -43,8 +43,35 @@ class _OutOfTime(Exception):
 DEFAULT_MEMORY = 10
 
 
+PRECOND_FLOOR = 1e-3   # diag preconditioner: d_n >= PRECOND_FLOOR * median(|d|) (the Hessian diagonal can be <= 0)
+
+
+def diag_scale(A, x, N, kind="diag"):
+    """Scale s for the variable change z = s * theta (E21b, queue item 6): s_n = sqrt(d_n / median d), where
+    d_n = (2/N) (A_nn - Re(conj(x_n) (A x)_n)) is the exact theta-Hessian diagonal at x, floored at
+    PRECOND_FLOOR * median |d| because it can be <= 0 away from a minimum.
+
+    Why: on inputs with a few very strong sources (E21a: T6 dominant, T3 spot, lambda_max 583-702 vs 14 for B), the
+    curvature differs by orders of magnitude between samples, and the strong sources sit on A's diagonal. L-BFGS on
+    z sees a Hessian with diagonal ~ median d everywhere (a Jacobi preconditioner), so its first steps are not
+    limited by the stiffest samples. One matvec; the diagonal of A is free.
+    Two kinds: "diag" uses the exact theta-Hessian diagonal at x (above); "jacobi" uses only (2/N) A_nn, A's own
+    diagonal: positive, independent of x, and exactly where strong sources concentrate (the x-dependent term of the
+    exact diagonal is negative for about half the samples away from a minimum, so its floor dominates).
+    """
+    dA = np.real(np.diagonal(A)).astype(np.float64)
+    if kind == "jacobi":
+        d = (2.0 / N) * dA
+    else:
+        x = np.asarray(x)
+        d = (2.0 / N) * (dA - np.real(np.conj(x) * (A @ x)).astype(np.float64))
+    med = float(np.median(np.abs(d))) or 1.0
+    d = np.maximum(d, PRECOND_FLOOR * med)
+    return np.sqrt(d / float(np.median(d)))
+
+
 def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=None, max_restarts=20,
-              double_on_stall=False, stop_on_stall=False):
+              double_on_stall=False, stop_on_stall=False, precond=None):
     """L-BFGS on theta from x_init (default param.x0) until the clock runs out.
 
     Parameters
@@ -60,6 +87,10 @@ def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=None, m
     stop_on_stall : return as soon as the final precision stalls, instead of up to `max_restarts` restarts. The
         restarts of the default gained < 1e-6 relative in E9, so a caller with something better to do with the
         time (the pipeline's exploration) returns early. Defaults False/False keep the original behaviour (D15).
+    precond : None (default, unchanged behaviour), "diag" or "jacobi": run L-BFGS on z = s * theta with
+        s = diag_scale(kind=precond) at the
+        start point of each run (recomputed at every restart and at the complex128 switch; one matvec each).
+        Same objective and points; only the metric L-BFGS works in changes (E21b arm W7).
 
     Returns
     -------
@@ -74,10 +105,12 @@ def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=None, m
     # The precision in use; fun() reads it, so switching precision needs no new closure.
     prec = {"A": as_c64(param.A) if A64 is None else A64, "dtype": np.complex64}
     state = {"evals": 0, "evals128": 0}
+    sc = {"s": None}                      # diag preconditioner scale (None: plain L-BFGS on theta)
 
-    def fun(theta):
+    def fun(z):
         if clock.left() <= 0:
             raise _OutOfTime
+        theta = z if sc["s"] is None else z / sc["s"]
         x = np.exp(1j * theta).astype(prec["dtype"])
         Ax = prec["A"] @ x
         f = fval(x, Ax, N)
@@ -85,13 +118,21 @@ def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=None, m
         state["evals"] += 1
         if prec["dtype"] is np.complex128:
             state["evals128"] += 1
-        return f, grad_theta(x, Ax, N).astype(np.float64)
+        g = grad_theta(x, Ax, N).astype(np.float64)
+        return f, (g if sc["s"] is None else g / sc["s"])          # chain rule: d f / d z = (d f / d theta) / s
+
+    def start(theta):
+        """The variable of the next scipy run: theta itself, or z = s * theta with s at this point."""
+        if precond not in ("diag", "jacobi"):
+            return theta
+        sc["s"] = diag_scale(prec["A"], np.exp(1j * theta).astype(prec["dtype"]), N, kind=precond)
+        return sc["s"] * theta
 
     theta = np.angle(x0).astype(np.float64)
     restarts, msg, info = 0, "", {}
     while clock.left() > 0 and restarts <= max_restarts:
         try:
-            res = minimize(fun, theta, jac=True, method="L-BFGS-B",
+            res = minimize(fun, start(theta), jac=True, method="L-BFGS-B",
                            options={"maxcor": memory, "maxiter": 10 ** 9, "maxfun": 10 ** 9,
                                     "gtol": 0.0, "ftol": 0.0})
             msg = str(res.message)
@@ -113,5 +154,5 @@ def run_lbfgs(param, max_time, x_init=None, clock=None, A64=None, memory=None, m
             restarts += 1                                # restart from the best (memory reset)
         theta = np.angle(best.x).astype(np.float64)
     best.info = dict(info, local="lbfgs", evals=state["evals"], evals128=state["evals128"], restarts=restarts,
-                     message=msg, memory=memory)
+                     message=msg, memory=memory, precond=precond)
     return best

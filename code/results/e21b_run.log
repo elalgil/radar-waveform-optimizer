@@ -1,0 +1,233 @@
+machine: WIN-I5-120U (Windows-11-10.0.26200-SP0, 12 CPUs, BLAS threads 1)
+--- T1 (barrage) k=0: N=2048 K=4096 (loaded in 3.5 s)
+  T1 k0 s2 short W0  f=0.013273 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s2 short W0b f=0.013281 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s2 short W2  f=0.013283 t=4.51s start=spectral(mix6) plan=['sdr'] after=[] label=barrage/iteration-limited
+  T1 k0 s2 short W4  f=0.013738 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s2 short W5  f=0.013337 t=4.37s start=spectral(v1) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s2 short W6  f=0.013272 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s2 short W7  f=0.013345 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s2 long  W0b f=0.012621 t=17.96s start=spectral(v3) plan=['relax_spec'] after=[('relax_spec', 1, 1)] label=barrage/converging
+  T1 k0 s2 long  W2  f=0.013233 t=18.01s start=spectral(v3) plan=['sdr'] after=[('sdr', 1, 0)] label=barrage/converging
+  T1 k0 s2 long  W4  f=0.012621 t=18.00s start=path_s0.01 plan=['relax_spec'] after=[('relax_spec', 1, 1)] label=barrage/converging
+  T1 k0 s2 long  W5  f=0.012650 t=18.01s start=spectral(v3) plan=['relax_spec'] after=[('relax_spec', 3, 1)] label=barrage/converging
+  T1 k0 s2 long  W6  f=0.012792 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k0 s2 long  W7  f=0.012792 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=barrage/converging
+  T1 k0 s2 long  W0  f=0.012792 t=18.00s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k0 s3 short W2  f=0.013444 t=4.50s start=spectral(v2) plan=['sdr'] after=[] label=barrage/iteration-limited
+  T1 k0 s3 short W4  f=0.013738 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s3 short W5  f=0.013181 t=4.32s start=spectral(v2) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s3 short W6  f=0.013444 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s3 short W7  f=0.012805 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s3 short W0  f=0.013444 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s3 short W0b f=0.013444 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k0 s3 long  W4  f=0.012763 t=18.01s start=path_s0.01 plan=['relax_spec'] after=[('relax_spec', 1, 1)] label=barrage/converging
+  T1 k0 s3 long  W5  f=0.012871 t=18.01s start=spectral(mix5) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=barrage/converging
+  T1 k0 s3 long  W6  f=0.012595 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=barrage/converging
+  T1 k0 s3 long  W7  f=0.012644 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k0 s3 long  W0  f=0.012644 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k0 s3 long  W0b f=0.012644 t=17.73s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 1, 1)] label=barrage/converging
+  T1 k0 s3 long  W2  f=0.013182 t=18.00s start=spectral(mix2) plan=['sdr'] after=[('sdr', 2, 0)] label=barrage/converging
+--- T1 (barrage) k=1: N=2048 K=4096 (loaded in 3.5 s)
+  T1 k1 s2 short W5  f=0.013855 t=4.50s start=spectral(mix3) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s2 short W6  f=0.013385 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s2 short W7  f=0.013822 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s2 short W0  f=0.013385 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s2 short W0b f=0.013385 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s2 short W2  f=0.013385 t=4.50s start=spectral(mix6) plan=['sdr'] after=[] label=barrage/iteration-limited
+  T1 k1 s2 short W4  f=0.013385 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s2 long  W6  f=0.013126 t=18.01s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=barrage/converging
+  T1 k1 s2 long  W7  f=0.013191 t=18.00s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k1 s2 long  W0  f=0.013191 t=18.00s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k1 s2 long  W0b f=0.013191 t=18.01s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k1 s2 long  W2  f=0.013624 t=18.01s start=spectral(mix3) plan=['sdr'] after=[('sdr', 1, 1)] label=barrage/converging
+  T1 k1 s2 long  W4  f=0.013000 t=18.00s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k1 s2 long  W5  f=0.012917 t=18.01s start=spectral(mix1) plan=['relax_spec'] after=[('relax_spec', 3, 1)] label=barrage/converging
+  T1 k1 s3 short W7  f=0.013801 t=4.28s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s3 short W0  f=0.013502 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s3 short W0b f=0.013502 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s3 short W2  f=0.013502 t=4.50s start=spectral(mix1) plan=['sdr'] after=[] label=barrage/iteration-limited
+  T1 k1 s3 short W4  f=0.013502 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s3 short W5  f=0.013630 t=4.50s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s3 short W6  f=0.013502 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=barrage/iteration-limited
+  T1 k1 s3 long  W0  f=0.012916 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=barrage/converging
+  T1 k1 s3 long  W0b f=0.012916 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=barrage/converging
+  T1 k1 s3 long  W2  f=0.013292 t=18.01s start=spectral(mix2) plan=['sdr'] after=[('sdr', 1, 0)] label=barrage/converging
+  T1 k1 s3 long  W4  f=0.012759 t=17.97s start=spectral(mix8) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=barrage/converging
+  T1 k1 s3 long  W5  f=0.012920 t=18.01s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=barrage/converging
+  T1 k1 s3 long  W6  f=0.012977 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=barrage/converging
+  T1 k1 s3 long  W7  f=0.012919 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=barrage/converging
+--- T2 (partial-band) k=0: N=2048 K=4096 (loaded in 3.1 s)
+  T2 k0 s2 short W0b f=0.004627 t=4.50s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s2 short W2  f=0.003981 t=4.50s start=spectral(mix4) plan=['sdr'] after=[('sdr', 1, 0)] label=partial-band/converging
+  T2 k0 s2 short W4  f=0.009096 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s2 short W5  f=0.004996 t=4.36s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s2 short W6  f=0.004306 t=4.37s start=spectral(mix8) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s2 short W7  f=0.004020 t=4.50s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s2 short W0  f=0.004374 t=4.50s start=spectral(mix4) plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k0 s2 long  W2  f=0.003907 t=18.00s start=spectral(mix2) plan=['sdr'] after=[('sdr', 3, 0)] label=partial-band/converging
+  T2 k0 s2 long  W4  f=0.003425 t=18.01s start=path_s0.01 plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=partial-band/converging
+  T2 k0 s2 long  W5  f=0.003525 t=18.01s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=partial-band/converging
+  T2 k0 s2 long  W6  f=0.003266 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=partial-band/converging
+  T2 k0 s2 long  W7  f=0.003550 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 0)] label=partial-band/converging
+  T2 k0 s2 long  W0  f=0.003665 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=partial-band/converging
+  T2 k0 s2 long  W0b f=0.003665 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=partial-band/converging
+  T2 k0 s3 short W4  f=0.009098 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s3 short W5  f=0.004261 t=4.51s start=spectral(mix7) plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k0 s3 short W6  f=0.004687 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k0 s3 short W7  f=0.004345 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s3 short W0  f=0.004202 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k0 s3 short W0b f=0.004146 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[('starts', 1, 1)] label=partial-band/converging
+  T2 k0 s3 short W2  f=0.004791 t=4.23s start=spectral(v1) plan=['sdr'] after=[] label=partial-band/iteration-limited
+  T2 k0 s3 long  W5  f=0.002978 t=18.01s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 3, 3)] label=partial-band/converging
+  T2 k0 s3 long  W6  f=0.003788 t=18.01s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 1, 1)] label=partial-band/converging
+  T2 k0 s3 long  W7  f=0.003495 t=18.01s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 2, 2)] label=partial-band/converging
+  T2 k0 s3 long  W0  f=0.003395 t=18.00s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=partial-band/converging
+  T2 k0 s3 long  W0b f=0.003395 t=18.01s start=spectral(mix2) plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=partial-band/converging
+  T2 k0 s3 long  W2  f=0.004055 t=18.01s start=spectral(mix2) plan=['sdr'] after=[('sdr', 2, 0)] label=partial-band/converging
+  T2 k0 s3 long  W4  f=0.003395 t=18.01s start=path_s0.01 plan=['relax_spec'] after=[('relax_spec', 2, 1)] label=partial-band/converging
+--- T2 (partial-band) k=1: N=2048 K=4096 (loaded in 3.2 s)
+  T2 k1 s2 short W6  f=0.008851 t=4.21s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k1 s2 short W7  f=0.009309 t=4.50s start=spectral(mix8) plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k1 s2 short W0  f=0.008675 t=4.24s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k1 s2 short W0b f=0.009696 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[('starts', 1, 1)] label=partial-band/converging
+  T2 k1 s2 short W2  f=0.008851 t=4.50s start=spectral(mix2) plan=['sdr'] after=[('sdr', 1, 0)] label=partial-band/converging
+  T2 k1 s2 short W4  f=0.005634 t=4.51s start=path_s0.01 plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k1 s2 short W5  f=0.009429 t=4.51s start=spectral(v1) plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k1 s2 long  W7  f=0.007517 t=18.01s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 3, 1)] label=partial-band/converging
+  T2 k1 s2 long  W0  f=0.007517 t=18.01s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 3, 1)] label=partial-band/converging
+  T2 k1 s2 long  W0b f=0.007517 t=18.00s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 3, 1)] label=partial-band/converging
+  T2 k1 s2 long  W2  f=0.009179 t=18.01s start=spectral(v1) plan=['sdr'] after=[('sdr', 3, 0)] label=partial-band/converging
+  T2 k1 s2 long  W4  f=0.005634 t=18.01s start=path_s0.01 plan=['relax_spec'] after=[('relax_spec', 3, 0)] label=partial-band/converging
+  T2 k1 s2 long  W5  f=0.007092 t=17.95s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 3, 1)] label=partial-band/converging
+  T2 k1 s2 long  W6  f=0.007385 t=17.92s start=spectral(v1) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=partial-band/converging
+  T2 k1 s3 short W0  f=0.009818 t=4.51s start=spectral(mix7) plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k1 s3 short W0b f=0.009187 t=4.50s start=spectral(mix3) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k1 s3 short W2  f=0.009238 t=4.50s start=spectral(mix2) plan=['sdr'] after=[('sdr', 1, 1)] label=partial-band/converging
+  T2 k1 s3 short W4  f=0.005634 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k1 s3 short W5  f=0.009790 t=4.29s start=spectral(mix8) plan=['starts', 'auto'] after=[('starts', 0, 0)] label=partial-band/converging
+  T2 k1 s3 short W6  f=0.009098 t=4.50s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=partial-band/iteration-limited
+  T2 k1 s3 short W7  f=0.009164 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[('starts', 1, 0)] label=partial-band/converging
+  T2 k1 s3 long  W0b f=0.008053 t=18.01s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=partial-band/converging
+  T2 k1 s3 long  W2  f=0.009025 t=18.01s start=spectral(mix3) plan=['sdr'] after=[('sdr', 3, 0)] label=partial-band/converging
+  T2 k1 s3 long  W4  f=0.005634 t=17.99s start=path_s0.01 plan=['relax_spec'] after=[('relax_spec', 3, 0)] label=partial-band/converging
+  T2 k1 s3 long  W5  f=0.007518 t=18.01s start=spectral(mix8) plan=['relax_spec'] after=[('relax_spec', 4, 2)] label=partial-band/converging
+  T2 k1 s3 long  W6  f=0.008053 t=18.00s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=partial-band/converging
+  T2 k1 s3 long  W7  f=0.008053 t=18.00s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=partial-band/converging
+  T2 k1 s3 long  W0  f=0.008053 t=18.01s start=spectral(mix3) plan=['relax_spec'] after=[('relax_spec', 3, 2)] label=partial-band/converging
+--- T3 (spot) k=0: N=2048 K=4128 (loaded in 3.2 s)
+  T3 k0 s2 short W2  f=0.001189 t=4.50s start=spectral(mix5) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k0 s2 short W4  f=0.000524 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 short W5  f=0.001091 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 short W6  f=0.001116 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 short W7  f=0.001108 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 short W0  f=0.001205 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 short W0b f=0.001184 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 long  W4  f=0.000457 t=18.00s start=path_s0.01 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 long  W5  f=0.000814 t=18.00s start=spectral(mix3) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 long  W6  f=0.000819 t=18.00s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 long  W7  f=0.000815 t=18.00s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 long  W0  f=0.000814 t=18.00s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 long  W0b f=0.000841 t=18.00s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s2 long  W2  f=0.000813 t=18.00s start=spectral(mix7) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k0 s3 short W5  f=0.001122 t=4.50s start=spectral(mix4) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 short W6  f=0.001119 t=4.50s start=spectral(v3) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 short W7  f=0.001148 t=4.50s start=spectral(v3) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 short W0  f=0.001128 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 short W0b f=0.001103 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 short W2  f=0.001124 t=4.50s start=spectral(v3) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k0 s3 short W4  f=0.000524 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 long  W6  f=0.000829 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 long  W7  f=0.000856 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 long  W0  f=0.000832 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 long  W0b f=0.000832 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 long  W2  f=0.000834 t=18.00s start=spectral(v4) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k0 s3 long  W4  f=0.000453 t=18.00s start=path_s0.01 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k0 s3 long  W5  f=0.000788 t=18.00s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+--- T3 (spot) k=1: N=2048 K=4128 (loaded in 3.2 s)
+  T3 k1 s2 short W7  f=0.001038 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 short W0  f=0.001032 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 short W0b f=0.001019 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 short W2  f=0.001031 t=4.50s start=spectral(v1) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k1 s2 short W4  f=0.000853 t=4.50s start=path_s1 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 short W5  f=0.000980 t=4.50s start=spectral(mix8) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 short W6  f=0.001022 t=4.50s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 long  W0  f=0.000795 t=18.00s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 long  W0b f=0.000798 t=18.00s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 long  W2  f=0.000790 t=18.00s start=spectral(v1) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k1 s2 long  W4  f=0.000703 t=18.00s start=path_s1 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 long  W5  f=0.000760 t=18.00s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 long  W6  f=0.000790 t=18.00s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s2 long  W7  f=0.000780 t=18.00s start=spectral(v1) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 short W0b f=0.001036 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 short W2  f=0.001035 t=4.50s start=spectral(mix6) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k1 s3 short W4  f=0.000855 t=4.50s start=path_s1 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 short W5  f=0.000994 t=4.50s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 short W6  f=0.001051 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 short W7  f=0.001085 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 short W0  f=0.001045 t=4.50s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 long  W2  f=0.000769 t=18.00s start=spectral(v2) plan=['sdr'] after=[] label=spot/iteration-limited
+  T3 k1 s3 long  W4  f=0.000707 t=18.00s start=path_s1 plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 long  W5  f=0.000763 t=18.00s start=spectral(v2) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 long  W6  f=0.000773 t=18.01s start=spectral(v2) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 long  W7  f=0.000807 t=18.00s start=spectral(v2) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 long  W0  f=0.000791 t=18.01s start=spectral(v2) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+  T3 k1 s3 long  W0b f=0.000759 t=18.00s start=spectral(v2) plan=['starts', 'auto'] after=[] label=spot/iteration-limited
+--- T6 (dominant) k=0: N=2048 K=4101 (loaded in 3.2 s)
+  T6 k0 s2 short W4  f=0.009031 t=4.50s start=path_s0.1 plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 short W5  f=0.014067 t=4.50s start=spectral(mix3) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 short W6  f=0.013885 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 short W7  f=0.014136 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 short W0  f=0.013914 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 short W0b f=0.013857 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 short W2  f=0.013856 t=4.50s start=spectral(mix7) plan=['sdr'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 long  W5  f=0.012620 t=18.00s start=spectral(mix3) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 long  W6  f=0.012696 t=18.00s start=spectral(mix3) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 long  W7  f=0.012844 t=18.00s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 long  W0  f=0.012416 t=18.01s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 long  W0b f=0.012701 t=18.00s start=spectral(mix6) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 long  W2  f=0.012700 t=18.00s start=spectral(mix3) plan=['sdr'] after=[] label=dominant/iteration-limited
+  T6 k0 s2 long  W4  f=0.008419 t=18.00s start=path_s0.1 plan=['starts', 'auto'] after=[('starts', 1, 0)] label=dominant/converging
+  T6 k0 s3 short W6  f=0.013083 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 short W7  f=0.012979 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 short W0  f=0.013134 t=4.50s start=spectral(mix4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 short W0b f=0.013043 t=4.50s start=spectral(mix5) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 short W2  f=0.013196 t=4.50s start=spectral(mix4) plan=['sdr'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 short W4  f=0.009026 t=4.50s start=path_s0.1 plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 short W5  f=0.013941 t=4.50s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 long  W7  f=0.011858 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 long  W0  f=0.011971 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 long  W0b f=0.012234 t=18.00s start=spectral(mix2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 long  W2  f=0.011971 t=18.00s start=spectral(v4) plan=['sdr'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 long  W4  f=0.008419 t=18.00s start=path_s0.1 plan=['starts', 'auto'] after=[('starts', 1, 0)] label=dominant/converging
+  T6 k0 s3 long  W5  f=0.012027 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k0 s3 long  W6  f=0.011971 t=18.00s start=spectral(v4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+--- T6 (dominant) k=1: N=2048 K=4101 (loaded in 3.1 s)
+  T6 k1 s2 short W0  f=0.012578 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 short W0b f=0.012393 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 short W2  f=0.012388 t=4.50s start=spectral(v2) plan=['sdr'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 short W4  f=0.009153 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 short W5  f=0.012695 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 short W6  f=0.012545 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 short W7  f=0.012616 t=4.50s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 long  W0b f=0.011881 t=18.00s start=spectral(mix4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 long  W2  f=0.011427 t=18.00s start=spectral(mix6) plan=['sdr'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 long  W4  f=0.008346 t=18.00s start=path_s0.01 plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 long  W5  f=0.012226 t=18.00s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 long  W6  f=0.012030 t=18.00s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 long  W7  f=0.011970 t=18.00s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s2 long  W0  f=0.011948 t=18.00s start=spectral(v2) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 short W2  f=0.013229 t=4.50s start=spectral(mix1) plan=['sdr'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 short W4  f=0.009158 t=4.50s start=path_s0.01 plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 short W5  f=0.013126 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 short W6  f=0.013251 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 short W7  f=0.013819 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 short W0  f=0.013391 t=4.50s start=spectral(mix7) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 short W0b f=0.013244 t=4.50s start=spectral(mix1) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 long  W4  f=0.008373 t=18.01s start=path_s0.01 plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 long  W5  f=0.012245 t=18.00s start=spectral(mix3) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 long  W6  f=0.012660 t=18.00s start=spectral(mix8) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 long  W7  f=0.012560 t=18.00s start=spectral(mix8) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 long  W0  f=0.012439 t=18.00s start=spectral(mix4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 long  W0b f=0.012554 t=18.00s start=spectral(mix4) plan=['starts', 'auto'] after=[] label=dominant/iteration-limited
+  T6 k1 s3 long  W2  f=0.012659 t=18.00s start=spectral(mix7) plan=['sdr'] after=[] label=dominant/iteration-limited

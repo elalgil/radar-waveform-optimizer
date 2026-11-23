@@ -231,7 +231,8 @@ def sdr_multistart(param, x_star, clock, A64, rng, r=BM_RANK, bm_frac=0.2, bm_ma
     return best
 
 
-def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", seed=0, wanted_starts=False):
+def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", seed=0, wanted_starts=False,
+               precond=None, inits=("spectral",), relax_kw=None):
     """Spectral start + L-BFGS + after-convergence stages, with the start budget capped in block products.
 
     Parameters
@@ -246,6 +247,11 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
         fewer than MANY_SOLVES solves fit, else D19's tuple). History: D21 failed E18's rule (same-code noise),
         then passed the noise-aware E18b (2026-11-23), which made it the default.
     seed : random seed (LOBPCG block, random mixes, perturbations).
+    precond : None (default) or "jacobi" / "diag": the main L-BFGS runs preconditioned (local_lbfgs.diag_scale;
+        E21b arm W7). Later polishes are not preconditioned.
+    inits : starting-point families of the portfolio (default ("spectral",), D15); E21b arm W4 adds "tone", "path".
+    relax_kw : overrides merged into RELAX_SPEC for relax_spec (E21b arm W6: {"fit_polish": True}).
+    The three defaults reproduce the v0.1.1 default exactly.
     wanted_starts : Track A2 (E19). If True and J > 0, inits.wanted_signal_starts adds <= 3 candidates built from
         the wanted signals ("wanted(k)": phase(S w_k) for the lowest generalized eigenvectors of (S^H A S, S^H S),
         and phase of the strongest s_j) to the spectral pool `cands`, with exact f. The main start is then the
@@ -282,7 +288,7 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
         if start_cap is not None:
             budget = min(budget, start_cap * feats["t_bp"])
         cands = []
-        port, pinfo = portfolio(param, budget, rng, inits=("spectral",), A64=A64, spectral_kw={"keep": cands})
+        port, pinfo = portfolio(param, budget, rng, inits=tuple(inits), A64=A64, spectral_kw={"keep": cands})
         f0, lab0, x = port[0]
         if wanted_starts and param.J > 0:
             # Track A2 (E19): join the wanted-signal candidates to the pool; the main start is the best f of the
@@ -302,7 +308,8 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
         parts.append(bs)
 
         # 2. main L-BFGS: complex64, complex128 when it stalls, stop when that stalls too (E10)
-        b = run_lbfgs(param, None, x_init=x, clock=clock, A64=A64, double_on_stall=True, stop_on_stall=True)
+        b = run_lbfgs(param, None, x_init=x, clock=clock, A64=A64, double_on_stall=True, stop_on_stall=True,
+                      precond=precond)
         parts.append(b)
         info["local"] = dict(b.info, t_end=clock.elapsed(), f=b.f)
         t_main = info["local"]["t_end"] - info["start"]["t_end"]
@@ -332,7 +339,7 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
                 ba = sdr_multistart(param, x_star, clock, A64, rng)
             else:
                 ba = run_after(name, param, x_star, clock, A64, rng, cands=cands, used_label=used,
-                               relax_kw=RELAX_SPEC if name == "relax_spec" else None)
+                               relax_kw={**RELAX_SPEC, **(relax_kw or {})} if name == "relax_spec" else None)
             parts.append(ba)
             ai = ba.info
             if ai["n_attempts"]:

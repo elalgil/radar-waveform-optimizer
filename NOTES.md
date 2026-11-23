@@ -731,6 +731,26 @@ N = 2048, 2 instances × 2 seeds, A/A arm, 60 s reference per instance (`work_pr
 * **T2 partial-band is the most multi-basin type** (spread up to 6.9%), with an exact null space from its gaps.
 * T4, T5, T7 behave like B in the long run.
 
+## Results: E21b alternative paths per input type (2026-11-24, WIN-I5-120U)
+Mean gain over the default on each arm's affected points (✓ = candidate by the pre-registered rule; regret = W0's
+distance to the best known f). E21a's instances, seeds 2–3; `work_process.md` E21b.
+
+| type | run | W0 regret | A/A | W2 sdr | W4 tf starts | W5 start 0.15 | W6 relax+fit | W7 jacobi |
+|---|---|---|---|---|---|---|---|---|
+| T1 barrage (public B) | 5 s | 9.0% | −0.0% | n/a | −1.42% | −0.75% | n/a | −0.32% |
+| T1 barrage (public B) | 20 s | 4.5% | +0.3% | −3.47% | +0.76% | +0.34% | +0.10% | −0.01% |
+| T2 partial-band | 5 s | 23.4% | −1.5% | +2.65% (n 3) | −5.98% (worst −49%) | −3.52% | n/a | +0.57% |
+| T2 partial-band | 20 s | 14.0% | +0.0% | −8.84% | +11.35% (SE 6.0) | **+3.79% ✓** | +0.34% | +0.04% |
+| T3 spot | 5 s | 5.7% | +0.2% | n/a | **+4.14% ✓** | **+0.56% ✓** | n/a | +0.08% |
+| T3 spot | 20 s | 2.8% | +0.0% | n/a | **+2.28% ✓** | +0.26% | n/a | −0.07% |
+| T6 dominant | 5 s | 59.6% | +0.9% | n/a | **+31.30% ✓** | −1.55% | n/a | −0.98% |
+| T6 dominant | 20 s | 49.0% | −1.2% | n/a | **+31.18% ✓** | −0.72% | n/a | −0.91% |
+
+* **Quiet-path starts (W4) fix the strong-source types:** T6 regret 49–60% → 11–18%, T3 2.8–5.7% → 0.6–1.7%. The
+  DP path through the free time-frequency cells avoids the strong tones directly. Not for public B (slightly worse
+  short) or T2 (erratic): it needs the regime label.
+* The Jacobi preconditioner does nothing (A's diagonal is nearly uniform; the ill-conditioning is in frequency).
+
 ## Ideas queue
 Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
 `work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),
@@ -741,7 +761,9 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
    relaxation's share of a small budget) with a noise-aware rule.
 2. **relax_spec diversity** (Track B). On H6 (N = 3072) relax_rand beat relax_spec (+6.5% vs +0.0% at 6 s, E16):
    mixing a random round in after the first spectral pairs may recover it. One instance, so test before trusting.
-3. **Regime detection → a different algorithm per regime** (instructor's suggestion, 2026-11-23). Identify the
+3. **Regime detection → a different algorithm per regime** (instructor's suggestion, 2026-11-23). **E21b
+   found the first type-specific path:** quiet-path starts for dominant/spot inputs (+31% / +2–4%); E22 must
+   confirm it on fresh instances behind the label switch. Identify the
    instance's type from measured features and adapt the algorithm (A is different from B/C/D). **Partly done:**
    E13 found the separating features without `param.kind` (time per local solve / N, wanted strength
    w = N·max b², rank ratio) on 10 public + 5 synthetic mixes, and E14 confirmed the result on 12 held-out
