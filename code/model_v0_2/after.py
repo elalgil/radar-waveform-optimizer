@@ -28,8 +28,10 @@ Strategies (docs/local_minima_research.md §4-5):
   relax_rand    the same from a random rank-r point: no eigenvector. E12 asks whether starting at x* matters
   relax_spec    cheap relax and round (E16): the rank-r start is built from the spectral candidates we already have
                 (best pair first, later rounds the next pairs plus noise), the relaxed solve is capped at a few
-                block products (max_evals), and only the best `per_relax` roundings are polished before a new round
-  lns           window large-neighbourhood search (E15, model_v0_2/lns.py): fix x* outside a window of m samples,
+                block products (max_evals), and only the best `per_relax` roundings are polished before a new round.
+                E20 options (relax_kw): rounding="sweep" (32 fixed rank-2 directions + diversity filter instead of
+                grid + Gaussian draws) and fit_polish=True (cap the relaxed solve so the polish after it fits)
+  lns          window large-neighbourhood search (E15, model_v0_2/lns.py): fix x* outside a window of m samples,
                 re-solve the window's small unimodular sub-problem by SDR multistart, accept only decreases, and
                 polish with full L-BFGS every few accepted windows
 `.info` records every escape attempt (kind, f of its start, f after L-BFGS, time), the number of attempts, and
@@ -42,7 +44,7 @@ import numpy as np
 from core import Best
 from improved_baseline.utils import column_objectives, random_complex, rownorm
 
-from .escape import (escape_vectors, guided_kick_candidates, lift_rank, rank2_escape, round_candidates,
+from .escape import (DIVERSE, escape_vectors, guided_kick_candidates, lift_rank, rank2_escape, round_candidates,
                      solve_rank_lbfgs, window_kick)
 from .local_lbfgs import run_lbfgs
 from .utils import SubClock
@@ -53,7 +55,11 @@ STRATEGIES = ("none", "starts", "perturb", "rank2", "guided", "window", "rank2_s
               "relax_rand", "lns", "relax_spec")
 # relax_*: rank r, complex128 continuation of the relaxed solve, share rho of the time left for that solve.
 # Defaults until the E12 pilot fixes them (docs/local_minima_research.md §6); run_after(relax_kw=...) overrides.
-RELAX = {"rank": 2, "double": False, "rho": 0.5, "max_evals": None, "per_relax": None, "noise": 0.3}
+RELAX = {"rank": 2, "double": False, "rho": 0.5, "max_evals": None, "per_relax": None, "noise": 0.3,
+         "rounding": "gauss", "fit_polish": False}
+# fit_polish (E20): a new round must leave the relaxed solve at least FIT_MIN of the time left *and* a full polish
+# (the last measured one) after it; otherwise "no polish fits" (see _relax). Fixed before E20, not tuned.
+FIT_MIN = 0.25
 # lns: window size m, seconds per window sub-solve, window kind, full polish after this many accepted windows.
 # Defaults until the E15 pilot fixes them; run_after(lns_kw=...) overrides.
 LNS = {"m": 128, "sub_t": 0.2, "kind": "contig", "polish_every": 5}
@@ -166,8 +172,15 @@ def _spec_start(cands, used_label, rank, k, noise, rng, N):
     return rownorm(Y0)
 
 
+def _diverse_rest(rest, polished, diverse=DIVERSE):
+    """The unpolished roundings of a round, best f first, without those whose overlap |x^H x_p| / N with a point
+    already polished in that round is >= `diverse` (the same 0.95 basin threshold as escape.round_candidates)."""
+    N = len(polished[0]) if polished else 1
+    return [c for c in rest if all(abs(np.vdot(xp, c[2])) / N < diverse for xp in polished)]
+
+
 def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, max_evals=None, per_relax=None,
-           noise=0.3, cands=None, used_label=None, info=None):
+           noise=0.3, rounding="gauss", fit_polish=False, cands=None, used_label=None, info=None):
     """Relax and round (E12). One round: a rank-`rank` start (the lift of x* for start="lift", else random), L-BFGS on
     the relaxation for rho * (time left), rounding, then L-BFGS (`_polish`) from the candidates far from x*, lowest f
     first, until the time is up. Only if every candidate is used does a new round start, from a random point.
@@ -177,10 +190,39 @@ def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, max_
     Why polish several roundings and drop those near x*: E11b. The lowest-f rounding of a barely-moved relaxation is
     x* itself, and rounding a converged one gives poor points (f 6-10x f*) that L-BFGS turns into better minima
     than x* (34 of 36 tries). So the value is in the polish, and the order among far candidates is only a heuristic.
+
+    E20 options (defaults "gauss" / False keep E16 and D21 exactly: same code path, same rng draws):
+    rounding : "gauss" or "sweep", passed to escape.round_candidates (rank 2 only; see its docstring). Why (review
+        Direction 4.1): with per_relax = 1 only the best rounding is polished, so the rounding goes straight into f.
+    fit_polish : if True, the relaxed solve gets min(rho * left, left - t_hat) seconds (and still at most max_evals
+        block products), where t_hat is the measured duration of the last polish in this run (round 0: left / 2).
+        Why: in E16, D (N = 4096) tied with "starts" at R = 2-3 s because 200 block products took most of the budget
+        and no polish fitted after the relaxation (and E12 saw the same at R = 6 s). A relaxation that cannot be
+        polished is wasted, so the relaxation is cut to leave room for the polish it feeds.
+        "No polish fits" (left - t_hat < FIT_MIN * left: a full polish would leave the relaxation less than a
+        quarter of the time left, or none at all). Never a negative or tiny relaxed budget; instead:
+          1. if the last round left unpolished roundings far from x* and not near-duplicates (overlap < 0.95) of
+             the one polished, polish the next one with all the time left: it costs no relaxation, so it is the
+             longest polish possible, and a truncated L-BFGS run still only offers points that are better (the
+             tracker keeps x* otherwise);
+          2. else run a last round with the relaxed budget floored at FIT_MIN * left (and the truncated polish
+             after it), rather than leave the time idle: idle time gains nothing, the floor keeps the relaxation
+             from being a handful of products, and the tracker never returns a worse point.
+        Round 0 always fits (t_hat = left / 2 leaves the relaxation left / 2 >= FIT_MIN * left).
     """
     N = param.N
     rounds, first = [], True
+    t_pol, pending = None, []          # fit_polish: last measured polish time; unpolished roundings of the last round
     while clock.left() > MIN_LEFT:
+        if fit_polish and t_pol is not None and pending and clock.left() - t_pol < FIT_MIN * clock.left():
+            f_r, _, x = pending.pop(0)                    # case 1 of "no polish fits": no new relaxation
+            t1 = clock.elapsed()
+            T.offer("relax:leftover", f_r, _polish(param, x, clock, A64))
+            t_pol = clock.elapsed() - t1
+            rounds[-1]["n_polished"] += 1
+            rounds[-1]["n_leftover"] = rounds[-1].get("n_leftover", 0) + 1
+            rounds[-1]["t_polish"].append(t_pol)
+            continue
         r = {"start": start if first else "random"}
         Y0 = None
         if start == "lift" and first:
@@ -197,17 +239,35 @@ def _relax(param, T, clock, A64, rng, start, rank=2, double=False, rho=0.5, max_
             Y0 = rownorm(random_complex(rng, (N, rank)))
         if clock.left() <= MIN_LEFT:
             break
-        Y, F, si = solve_rank_lbfgs(A64, Y0, rho * clock.left(), A128=param.A if double else None,
+        left = clock.left()
+        budget = rho * left
+        if fit_polish:
+            t_hat = 0.5 * left if t_pol is None else t_pol
+            fits = left - t_hat >= FIT_MIN * left
+            budget = min(budget, left - t_hat if fits else FIT_MIN * left)      # case 2 of "no polish fits": floor
+            r["fit"] = {"left": left, "t_hat": t_hat, "budget": budget, "mode": "fit" if fits else "floor"}
+        Y, F, si = solve_rank_lbfgs(A64, Y0, budget, A128=param.A if double else None,
                                     max_evals=max_evals)
-        cands_r = round_candidates(A64, Y, T.x_star, rng)
+        cands_r = round_candidates(A64, Y, T.x_star, rng, rounding=rounding)
         r.update({"F_gain": (T.f_star - F) / abs(T.f_star), "evals": si["evals"], "t_solve": si["t"],
                   "n_cands": len(cands_r), "n_polished": 0})
+        if rounding != "gauss" or fit_polish:          # E20 fields only, so E12/E16 rows look as before
+            r.update({"rounding": rounding if rank == 2 else "gauss", "t_polish": []})
         rounds.append(r)
-        for f_r, ov, x in (cands_r[:per_relax] if per_relax else cands_r):
+        todo = cands_r[:per_relax] if per_relax else cands_r
+        polished = []
+        for f_r, ov, x in todo:
             if clock.left() <= MIN_LEFT:
                 break
+            t1 = clock.elapsed()
             T.offer(f"relax:{r['start']}", f_r, _polish(param, x, clock, A64))
             r["n_polished"] += 1
+            if fit_polish:
+                t_pol = clock.elapsed() - t1
+                r["t_polish"].append(t_pol)
+                polished.append(x)
+        if fit_polish:
+            pending = _diverse_rest(cands_r[len(polished):], polished) if polished else []
         first = False
     if info is not None:
         info["relax_rounds"] = rounds
@@ -267,8 +327,8 @@ def run_after(name, param, x_star, clock, A64, rng, cands=None, used_label=None,
     A64 : complex64 copy of A. rng : numpy Generator.
     cands : spectral candidates as (f, label, x) (from spectral_start(keep=...)), for "starts" and the hybrid.
     used_label : the spectral candidate the main run started from (not repeated by "starts").
-    relax_kw : overrides of RELAX (rank, double, rho, max_evals, per_relax, noise) for relax_lift / relax_rand /
-        relax_spec (the E12 and E16 pilots use it).
+    relax_kw : overrides of RELAX (rank, double, rho, max_evals, per_relax, noise, rounding, fit_polish) for
+        relax_lift / relax_rand / relax_spec (the E12 and E16 pilots use it; rounding and fit_polish are E20's).
     lns_kw : overrides of LNS (m, sub_t, kind, polish_every) for lns (the E15 pilot uses it).
 
     Returns core.Best with `.info` = {strategy, f_star, attempts, n_attempts, n_improved, t_first_improvement, ...}.
