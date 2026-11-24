@@ -231,8 +231,17 @@ def sdr_multistart(param, x_star, clock, A64, rng, r=BM_RANK, bm_frac=0.2, bm_ma
     return best
 
 
+# E22 candidate (E21b): on strong-source inputs the quiet-path start (DP through the free time-frequency cells) wins
+# the start competition and avoids the strong tones that make A ill-conditioned (T6 dominant +31%, T3 spot +2-4% in
+# both runs). Keyed by the measured input label, never param.kind; every public instance is labeled barrage or
+# solved-wanted, so the map never fires there. E22 confirmed it on fresh instances (D22): the grading wrappers pass
+# it; run_regime's regime_map default stays None.
+REGIME_MAP_E22 = {"dominant": {"inits": ("spectral", "tone", "path")},
+                  "spot": {"inits": ("spectral", "tone", "path")}}
+
+
 def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", seed=0, wanted_starts=False,
-               precond=None, inits=("spectral",), relax_kw=None):
+               precond=None, inits=("spectral",), relax_kw=None, regime_map=None):
     """Spectral start + L-BFGS + after-convergence stages, with the start budget capped in block products.
 
     Parameters
@@ -251,7 +260,10 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
         E21b arm W7). Later polishes are not preconditioned.
     inits : starting-point families of the portfolio (default ("spectral",), D15); E21b arm W4 adds "tone", "path".
     relax_kw : overrides merged into RELAX_SPEC for relax_spec (E21b arm W6: {"fit_polish": True}).
-    The three defaults reproduce the v0.1.1 default exactly.
+    regime_map : None (default) or {input_label: overrides}: after the input label is measured, apply that label's
+        overrides of init_frac / inits / precond / relax_kw (E22: REGIME_MAP_E22). Unlisted labels keep the call's
+        own settings, so the switch acts only on the labels it names.
+    The defaults reproduce the v0.1.1 default exactly.
     wanted_starts : Track A2 (E19). If True and J > 0, inits.wanted_signal_starts adds <= 3 candidates built from
         the wanted signals ("wanted(k)": phase(S w_k) for the lowest generalized eigenvectors of (S^H A S, S^H S),
         and phase of the strongest s_j) to the spectral pool `cands`, with exact f. The main start is then the
@@ -282,6 +294,13 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
             info["input_label"] = input_label(info["input"])
         except Exception as e:                  # a label must never break a solve
             info["input"], info["input_label"] = {}, f"unknown ({type(e).__name__})"
+        sw = (regime_map or {}).get(info["input_label"])
+        if sw:                                   # E22: the label's own path (only for the labels the map names)
+            init_frac = sw.get("init_frac", init_frac)
+            inits = sw.get("inits", inits)
+            precond = sw.get("precond", precond)
+            relax_kw = sw.get("relax_kw", relax_kw)
+        info["regime_switch"] = dict(sw) if sw else None
 
         # 1. spectral start, budget capped by the measured cost
         budget = init_frac * clock.left()
@@ -355,6 +374,8 @@ def run_regime(param, max_time, init_frac=0.35, start_cap=None, after="d21", see
 
 
 def solver(param, max_time):
-    """Grading interface, the v0.1.1 default (D21 on D19, adopted after E18b): no start cap (E13 rejected it);
-    after the main L-BFGS, relax_spec if >= 3 s are left and fewer than 100 solves fit, else starts then auto."""
-    return run_regime(param, max_time, start_cap=None).x
+    """Grading interface, the v0.1.1 default (D22 on D21 on D19): no start cap (E13 rejected it); the input-type
+    switch REGIME_MAP_E22 (dominant / spot -> tone and path starts, E22); after the main L-BFGS, relax_spec if >= 3 s
+    are left and fewer than 100 solves fit, else starts then auto. run_regime's own regime_map default stays None,
+    so earlier experiment scripts reproduce."""
+    return run_regime(param, max_time, start_cap=None, regime_map=REGIME_MAP_E22).x

@@ -1,0 +1,106 @@
+machine: WIN-I5-120U (Windows-11-10.0.26200-SP0, 12 CPUs, BLAS threads 1)
+public labels: {'A_1': 'solved-wanted', 'A_2': 'solved-wanted', 'A_3': 'solved-wanted', 'B_1': 'barrage', 'B_2': 'barrage', 'B_3': 'barrage', 'C_1': 'barrage', 'C_2': 'barrage', 'C_3': 'barrage', 'D_1': 'barrage', 'D_2': 'barrage', 'D_3': 'barrage'} -> SAFE (the switch never fires on a public instance)
+--- T6 (dominant) N=2048 k=2: label spot -> switch fires (built in 3.0 s)
+  T6 N2048 k2 s0 short def  f=0.014364 t=4.51s start=spectral(mix4) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s0 short def2 f=0.014658 t=4.50s start=spectral(mix4) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s0 short map  f=0.013556 t=4.51s start=path_s1 switch=True label=spot/iteration-limited
+  T6 N2048 k2 s0 long  def2 f=0.011723 t=18.01s start=spectral(v1) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s0 long  map  f=0.012512 t=18.01s start=path_s1 switch=True label=spot/iteration-limited
+  T6 N2048 k2 s0 long  def  f=0.011640 t=18.00s start=spectral(v1) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s1 short map  f=0.013505 t=4.50s start=path_s1 switch=True label=spot/iteration-limited
+  T6 N2048 k2 s1 short def  f=0.012986 t=4.50s start=spectral(mix4) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s1 short def2 f=0.013657 t=4.50s start=spectral(mix7) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s1 long  def  f=0.012995 t=18.00s start=spectral(v4) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s1 long  def2 f=0.013007 t=18.00s start=spectral(v4) switch=False label=spot/iteration-limited
+  T6 N2048 k2 s1 long  map  f=0.012524 t=18.01s start=path_s1 switch=True label=spot/iteration-limited
+--- T6 (dominant) N=2048 k=3: label dominant -> switch fires (built in 5.1 s)
+  T6 N2048 k3 s0 short def2 f=0.012364 t=4.50s start=spectral(mix1) switch=False label=dominant/iteration-limited
+  T6 N2048 k3 s0 short map  f=0.012198 t=4.50s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N2048 k3 s0 short def  f=0.012360 t=4.50s start=spectral(mix1) switch=False label=dominant/iteration-limited
+  T6 N2048 k3 s0 long  map  f=0.011297 t=18.00s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N2048 k3 s0 long  def  f=0.012076 t=18.01s start=spectral(mix5) switch=False label=dominant/iteration-limited
+  T6 N2048 k3 s0 long  def2 f=0.012405 t=18.00s start=spectral(mix7) switch=False label=dominant/iteration-limited
+  T6 N2048 k3 s1 short def  f=0.012917 t=4.50s start=spectral(v2) switch=False label=dominant/iteration-limited
+  T6 N2048 k3 s1 short def2 f=0.013392 t=4.50s start=spectral(mix6) switch=False label=dominant/iteration-limited
+  T6 N2048 k3 s1 short map  f=0.011772 t=4.50s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N2048 k3 s1 long  def2 f=0.012675 t=18.00s start=spectral(mix4) switch=False label=dominant/iteration-limited
+  T6 N2048 k3 s1 long  map  f=0.011247 t=18.00s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N2048 k3 s1 long  def  f=0.012421 t=18.00s start=spectral(mix2) switch=False label=dominant/iteration-limited
+--- T6 (dominant) N=2048 k=4: label dominant -> switch fires (built in 3.5 s)
+  T6 N2048 k4 s0 short map  f=0.007690 t=4.50s start=path_s0.1 switch=True label=dominant/iteration-limited
+  T6 N2048 k4 s0 short def  f=0.012892 t=4.50s start=spectral(mix1) switch=False label=dominant/iteration-limited
+  T6 N2048 k4 s0 short def2 f=0.013586 t=4.51s start=spectral(mix3) switch=False label=dominant/iteration-limited
+  T6 N2048 k4 s0 long  def  f=0.011638 t=18.00s start=spectral(v1) switch=False label=dominant/iteration-limited
+  T6 N2048 k4 s0 long  def2 f=0.011675 t=18.00s start=spectral(v1) switch=False label=dominant/iteration-limited
+  T6 N2048 k4 s0 long  map  f=0.007648 t=18.00s start=path_s0.1 switch=True label=dominant/iteration-limited
+  T6 N2048 k4 s1 short def2 f=0.014320 t=4.51s start=spectral(v3) switch=False label=dominant/iteration-limited
+  T6 N2048 k4 s1 short map  f=0.008411 t=4.50s start=path_s0.1 switch=True label=dominant/iteration-limited
+  T6 N2048 k4 s1 short def  f=0.013782 t=4.50s start=spectral(v3) switch=False label=dominant/iteration-limited
+  T6 N2048 k4 s1 long  map  f=0.007648 t=18.00s start=path_s0.1 switch=True label=dominant/iteration-limited
+  T6 N2048 k4 s1 long  def  f=0.012155 t=18.00s start=spectral(mix6) switch=False label=dominant/iteration-limited
+  T6 N2048 k4 s1 long  def2 f=0.012515 t=18.01s start=spectral(mix1) switch=False label=dominant/iteration-limited
+--- T3 (spot) N=2048 k=2: label spot -> switch fires (built in 4.3 s)
+  T3 N2048 k2 s0 short def  f=0.001056 t=4.50s start=spectral(mix2) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s0 short def2 f=0.001040 t=4.50s start=spectral(v2) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s0 short map  f=0.000851 t=4.51s start=path_s1 switch=True label=spot/iteration-limited
+  T3 N2048 k2 s0 long  def2 f=0.000856 t=18.00s start=spectral(v2) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s0 long  map  f=0.000685 t=18.00s start=path_s1 switch=True label=spot/iteration-limited
+  T3 N2048 k2 s0 long  def  f=0.000817 t=18.00s start=spectral(v2) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s1 short map  f=0.000776 t=4.50s start=path_s1 switch=True label=spot/iteration-limited
+  T3 N2048 k2 s1 short def  f=0.001066 t=4.50s start=spectral(mix5) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s1 short def2 f=0.001103 t=4.50s start=spectral(mix1) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s1 long  def  f=0.000832 t=18.01s start=spectral(v3) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s1 long  def2 f=0.000824 t=18.00s start=spectral(v3) switch=False label=spot/iteration-limited
+  T3 N2048 k2 s1 long  map  f=0.000692 t=18.00s start=path_s1 switch=True label=spot/iteration-limited
+--- T3 (spot) N=2048 k=3: label spot -> switch fires (built in 3.5 s)
+  T3 N2048 k3 s0 short def2 f=0.001070 t=4.50s start=spectral(mix8) switch=False label=spot/iteration-limited
+  T3 N2048 k3 s0 short map  f=0.000585 t=4.50s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k3 s0 short def  f=0.001120 t=4.50s start=spectral(mix4) switch=False label=spot/iteration-limited
+  T3 N2048 k3 s0 long  map  f=0.000551 t=18.00s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k3 s0 long  def  f=0.000824 t=18.00s start=spectral(mix2) switch=False label=spot/iteration-limited
+  T3 N2048 k3 s0 long  def2 f=0.000830 t=18.00s start=spectral(v1) switch=False label=spot/iteration-limited
+  T3 N2048 k3 s1 short def  f=0.001186 t=4.50s start=spectral(mix1) switch=False label=spot/iteration-limited
+  T3 N2048 k3 s1 short def2 f=0.001211 t=4.50s start=spectral(mix1) switch=False label=spot/iteration-limited
+  T3 N2048 k3 s1 short map  f=0.000627 t=4.50s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k3 s1 long  def2 f=0.000907 t=18.00s start=spectral(mix5) switch=False label=spot/iteration-limited
+  T3 N2048 k3 s1 long  map  f=0.000554 t=18.01s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k3 s1 long  def  f=0.000821 t=18.00s start=spectral(mix2) switch=False label=spot/iteration-limited
+--- T3 (spot) N=2048 k=4: label spot -> switch fires (built in 3.5 s)
+  T3 N2048 k4 s0 short map  f=0.000943 t=4.50s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k4 s0 short def  f=0.001089 t=4.51s start=spectral(mix6) switch=False label=spot/iteration-limited
+  T3 N2048 k4 s0 short def2 f=0.001083 t=4.51s start=spectral(mix1) switch=False label=spot/iteration-limited
+  T3 N2048 k4 s0 long  def  f=0.000867 t=18.01s start=spectral(mix8) switch=False label=spot/iteration-limited
+  T3 N2048 k4 s0 long  def2 f=0.000896 t=18.00s start=spectral(mix1) switch=False label=spot/iteration-limited
+  T3 N2048 k4 s0 long  map  f=0.000756 t=18.01s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k4 s1 short def2 f=0.001067 t=4.50s start=spectral(mix5) switch=False label=spot/iteration-limited
+  T3 N2048 k4 s1 short map  f=0.000930 t=4.50s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k4 s1 short def  f=0.001094 t=4.50s start=spectral(mix5) switch=False label=spot/iteration-limited
+  T3 N2048 k4 s1 long  map  f=0.000754 t=18.00s start=path_s0.01 switch=True label=spot/iteration-limited
+  T3 N2048 k4 s1 long  def  f=0.000819 t=18.00s start=spectral(v1) switch=False label=spot/iteration-limited
+  T3 N2048 k4 s1 long  def2 f=0.000816 t=18.00s start=spectral(v1) switch=False label=spot/iteration-limited
+--- T6 (dominant) N=4096 k=6: label dominant -> switch fires (built in 26.5 s)
+  T6 N4096 k6 s0 short def  f=0.021805 t=4.51s start=spectral(v3) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s0 short def2 f=0.021201 t=4.52s start=spectral(mix2) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s0 short map  f=0.021152 t=4.52s start=path_s0.1 switch=True label=dominant/iteration-limited
+  T6 N4096 k6 s0 long  def2 f=0.014517 t=18.01s start=spectral(mix5) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s0 long  map  f=0.015764 t=18.01s start=path_s0.1 switch=True label=dominant/iteration-limited
+  T6 N4096 k6 s0 long  def  f=0.015606 t=18.04s start=spectral(v4) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s1 short map  f=0.021980 t=4.51s start=path_s0.1 switch=True label=dominant/iteration-limited
+  T6 N4096 k6 s1 short def  f=0.021854 t=4.51s start=spectral(mix8) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s1 short def2 f=0.020127 t=4.51s start=spectral(mix5) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s1 long  def  f=0.015558 t=18.02s start=spectral(v1) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s1 long  def2 f=0.015382 t=18.02s start=spectral(v1) switch=False label=dominant/iteration-limited
+  T6 N4096 k6 s1 long  map  f=0.015987 t=18.01s start=path_s0.1 switch=True label=dominant/iteration-limited
+--- T6 (dominant) N=4096 k=7: label dominant -> switch fires (built in 24.9 s)
+  T6 N4096 k7 s0 short def2 f=0.019405 t=4.51s start=spectral(mix8) switch=False label=dominant/iteration-limited
+  T6 N4096 k7 s0 short map  f=0.016186 t=4.51s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N4096 k7 s0 short def  f=0.020081 t=4.51s start=spectral(v2) switch=False label=dominant/iteration-limited
+  T6 N4096 k7 s0 long  map  f=0.014260 t=18.01s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N4096 k7 s0 long  def  f=0.014652 t=18.04s start=spectral(mix8) switch=False label=dominant/iteration-limited
+  T6 N4096 k7 s0 long  def2 f=0.014446 t=18.01s start=spectral(mix8) switch=False label=dominant/iteration-limited
+  T6 N4096 k7 s1 short def  f=0.020000 t=4.51s start=spectral(mix6) switch=False label=dominant/iteration-limited
+  T6 N4096 k7 s1 short def2 f=0.020158 t=4.51s start=spectral(mix6) switch=False label=dominant/iteration-limited
+  T6 N4096 k7 s1 short map  f=0.015936 t=4.51s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N4096 k7 s1 long  def2 f=0.015412 t=18.02s start=spectral(mix3) switch=False label=dominant/iteration-limited
+  T6 N4096 k7 s1 long  map  f=0.014293 t=18.02s start=path_s1 switch=True label=dominant/iteration-limited
+  T6 N4096 k7 s1 long  def  f=0.015082 t=18.01s start=spectral(mix3) switch=False label=dominant/iteration-limited

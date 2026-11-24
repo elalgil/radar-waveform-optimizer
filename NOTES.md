@@ -751,6 +751,20 @@ distance to the best known f). E21a's instances, seeds 2–3; `work_process.md` 
   short) or T2 (erratic): it needs the regime label.
 * The Jacobi preconditioner does nothing (A's diagonal is nearly uniform; the ill-conditioning is in frequency).
 
+## Results: E22 confirmation of the input-type switch (2026-11-24, WIN-I5-120U)
+Switch "label dominant or spot → tone + quiet-path starts" vs the default, on 8 fresh instances (never used before),
+default run twice as the A/A control; `work_process.md` E22, D22.
+
+| instance (fresh) | label | 5 s: gain | 20 s: gain | A/A 5 s / 20 s |
+|---|---|---|---|---|
+| T3 spot N = 2048 k2 / k3 / k4 | spot | +2.48% / +5.47% / +1.55% | +1.36% / +2.70% / +0.88% | ≤ ±0.5% |
+| T6 dominant N = 2048 k2 | spot | +0.82% | −1.93% | −3.61% / −0.40% |
+| T6 dominant N = 2048 k3 / k4 | dominant | +5.09% / **+39.66%** | +7.95% / **+35.68%** | −1.9 to −4.6% / −1.6 to −2.4% |
+| T6 dominant N = 4096 k6 / k7 | dominant | +1.21% / **+19.86%** | −1.89% / +3.95% | +5.33%, +1.29% / +4.06%, −0.39% |
+
+Pooled: +9.52% (5 s) and +6.09% (20 s) on the switched points; both runs pass → **D22 adopted**. Public instances are
+labeled barrage / solved-wanted, so the switch never fires on them.
+
 ## Ideas queue
 Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
 `work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),
@@ -761,9 +775,10 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
    relaxation's share of a small budget) with a noise-aware rule.
 2. **relax_spec diversity** (Track B). On H6 (N = 3072) relax_rand beat relax_spec (+6.5% vs +0.0% at 6 s, E16):
    mixing a random round in after the first spectral pairs may recover it. One instance, so test before trusting.
-3. **Regime detection → a different algorithm per regime** (instructor's suggestion, 2026-11-23). **E21b
-   found the first type-specific path:** quiet-path starts for dominant/spot inputs (+31% / +2–4%); E22 must
-   confirm it on fresh instances behind the label switch. Identify the
+3. **Regime detection → a different algorithm per regime** (instructor's suggestion, 2026-11-23). **First path
+   done: D22** (E21b → E22: dominant/spot inputs → quiet-path starts, adopted). Still open: (a) a lever for D's
+   size-driven iteration limit; (b) per-regime values of the other global settings (E21b: start share 0.15 on
+   partial-band long +3.8%, but −3.5% short); (c) other types (partial-band, pulsed) have no path yet. Identify the
    instance's type from measured features and adapt the algorithm (A is different from B/C/D). **Partly done:**
    E13 found the separating features without `param.kind` (time per local solve / N, wanted strength
    w = N·max b², rank ratio) on 10 public + 5 synthetic mixes, and E14 confirmed the result on 12 held-out
@@ -814,6 +829,7 @@ Not for the solver, for the slides: the dual lower bound Σy/N + λ_min(A − Di
 | Low-rank SDP + randomized rounding in the leftover time: E12's relax_rand, then the cheap warm-started relax_spec (survey idea 3; Track B integration) | E12, E16, E18, **E18b** | **positive: D21 is the v0.1.1 default** (+4.74% where it acts, long run, 11/2/0 instances); relax_rand superseded |
 | Regime-aware adaptation from measured features (instructor's suggestion: identify the type, adapt the algorithm) | E13 (10 public + 5 synthetic mixes), E14 (12 held-out synthetic) → D19; E16/E18b → D21 | positive: the solver switches by time per solve and time left (SDR multistart at small N, relax_spec with ≥ 3 s left); no lever found for the iteration-limited regime (D). Open parts: queue item 3 |
 | relax_spec upgrades: deterministic phase-sweep rounding (review Direction 4.1) and a polish-fit cap on the relaxation (Track B) | E20 | negative: no arm qualifies (fit +0.21% / +0.29%, sweep +0.01% / +0.14% at R = 3 / 6 s, A/A sd 0.13%); fit's target (N = 4096 with 3–6 s left) never occurs on this machine |
+| Input-type switch: dominant / spot inputs → tone + quiet-path starts (the instructor's suggestion, first path) | E21a, E21b, **E22** | **positive: D22 adopted** (+9.5% / +6.1% on fresh switched instances; public untouched) |
 | Starting points from the wanted signals, phase(S w_k) and phase(s_j*) (Track A2, review Direction 3a) | E19 | negative: ≈ A/A noise; the spectral start already covers the wanted directions |
 
 ## What didn't work

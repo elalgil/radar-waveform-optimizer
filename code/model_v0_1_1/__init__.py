@@ -1,4 +1,4 @@
-"""Model v0.1.1: the production line (Track A of docs/research_status_review_21_11_2026.md). Default: D21 on D19 (adopted after E18b).
+"""Model v0.1.1: the production line (Track A of docs/research_status_review_21_11_2026.md). Default: D22 on D21 on D19 (adopted after E22): dominant / spot inputs -> tone + quiet-path starts.
 
 Versioning (D20): v0.1.1 started as an exact copy of code/model_v0_2 at commit a075300, with the package name and
 the configuration prefix renamed (model_v0_2 -> model_v0_1_1, v02_* -> v011_*). Why a copy of v0.2 and not of v0.1:

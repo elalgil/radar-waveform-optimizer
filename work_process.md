@@ -494,6 +494,29 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   instances, fresh K2/K3 mean +14.1% (K3 +2.71%); 0 late. This supersedes D19 *as the default*; D19 stays the base
   (D21 is D19 whenever it does not act). Official grader check: see E18b.
 
+
+### D22 (adopted 2026-11-24 after E22). Input-type switch: dominant / spot inputs add the tone and quiet-path starts (2026-11-24, elalgil)
+* **Decision:** the v0.1.1 default (`solver_v011.py`, `regime.solver`) calls `run_regime(..., regime_map=
+  REGIME_MAP_E22)`. Before the start, the solver measures the input type from `param`'s source parameters
+  (`regime.input_features` / `input_label`, never `param.kind`). For the labels `dominant` (a few sources hold the
+  energy) and `spot` (concentrated spectrum), the start portfolio is spectral + tone + quiet path instead of spectral
+  only; every other label runs D21 unchanged. `run_regime`'s own `regime_map` default stays None, so earlier
+  experiment scripts reproduce.
+* **Why (mechanism):** a few strong sources make A ill-conditioned (λ_max 583–702 vs 14 for B, E21a), so the
+  spectral start and the slow L-BFGS cannot reach good basins in the budget (iteration-limited even at N = 2048).
+  The quiet-path start (dynamic programming through the free time-frequency cells, `inits.quiet_path_starts`)
+  routes the pulse around the strong tones directly.
+* **Evidence:** E21a (the default is 50–60% above the best known on dominant inputs), E21b (exploration: +31% on
+  T6, +2–4% on T3, both runs), **E22** (confirmation on 8 fresh instances, incl. N = 4096; pre-registered rule passed
+  in both runs: +9.52% and +6.09% on the switched points).
+* **Safety:** all 12 public instances are labeled barrage or solved-wanted, so on them the solver runs exactly the
+  D21 code (checked by `e22_regime_switch.py labels` before E22 and re-checked by the run).
+* **Caveats:** the gain is uneven (+36–40% on some dominant instances, +1–5% on spot, −1.9% on two instances in the
+  20 s run, within the noise bound); the 20 s mean passed 2 SE by a hair (+6.09% vs 6.08%); one machine; the input
+  types are our generator's (the hidden generator is unknown), so D22 only matters if hidden instances have dominant
+  or concentrated interference. It cannot change the public results.
+* **Status:** adopted 2026-11-24; official grader (`radar_package/test_solver.py`, all 12 public instances, both runs, WIN-I5-120U, plugged in, 2026-11-24 22:37; `code/results/v011_d22_grader_check.log`): **all 24 runs `ok`**, latest 4.51 s / 18.02 s, type A at its certified optimum, peak memory 1.36 GB on D (single runs; the public instances run D21's code, so this checks timing and the wiring).
+
 ---
 
 ## 3. Experiment log
@@ -538,6 +561,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E20 | Track B: relax_spec upgrades (phase-sweep rounding, polish-fit cap) vs relax_spec, with an A/A arm, decided on each arm's affected points; after-stage duel from frozen points, R = 3/6 s; public B/C/D + H1–H8 (seen) + fresh G1, G2 (N = 4096); rule revised before the run | **closed, negative**: no arm qualifies (fit +0.21% / +0.29%, sweep +0.01% / +0.14%, sweep+fit +0.22% / +0.21% at R = 3 / 6 s; all below +0.5%); relax_spec (D21) unchanged | WIN-I5-120U | `code/experiments/e20_relax_upgrades.py`, `code/results/e20_relax_upgrades.json`, `e20_run.log`, `e20_report.md` |
 | E21a | Baseline profile of the v0.1.1 default per input type (barrage = public B_1/B_2, partial-band, spot, pulsed, swept, dominant, mixed; generated, N = 2048): regret vs best known (60 s reference), seed spread, A/A, dual-bound gap, path taken; selects the types with room for E21b; rule fixed in advance | done: all 7 types show room (rule did not prune: the 60 s reference has 3× the time); per type: **T6 dominant 50–58% regret and T3 spot are iteration-limited at N = 2048 (λ_max 583–702 vs 14)**; T2 partial-band most multi-basin (spread up to 6.9%) | WIN-I5-120U | `code/experiments/e21a_baseline_profile.py`, `code/experiments/regime_instances.py`, `code/results/e21a_baseline_profile.json`, `e21a_run.log`, `e21a_report.md` |
 | E21b | Alternative paths per input type vs the default, with A/A: SDR multistart, time-frequency starts, smaller start share, relax+fit, Jacobi-preconditioned L-BFGS; types T1 (public B), T2 partial-band, T3 spot, T6 dominant; E21a's instances, seeds 2–3; exploration, rule fixed in advance | **candidates found**: time-frequency (quiet-path) starts on T6 dominant +31% and T3 spot +2–4% in both runs; start share 0.15 on T2 long +3.8%; preconditioner ≈ 0; confirmation = E22 | WIN-I5-120U | `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md` |
+| E22 | Confirmation of the regime switch "label dominant or spot → add tone/path starts" (E21b) on fresh instances: T6 ×3, T3 ×3 at N = 2048, T6 ×2 at N = 4096; default / default again (A/A) / switch; both runs; public safety check; rule fixed in advance | **passes → D22 adopted**: switched points +9.52% (5 s, 8/0 instances) and +6.09% (20 s, 6/2, just at 2 SE); N = 4096 +10.5% / +1.0%; public untouched by construction | WIN-I5-120U | `code/experiments/e22_regime_switch.py`, `code/results/e22_regime_switch.json`, `e22_run.log`, `e22_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -2187,6 +2211,57 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     instance staying on the default by construction (they are labeled barrage / solved-wanted).
 * **Files:** `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md`.
 
+### E22. Confirmation of the regime switch on fresh instances (planned 2026-11-24, elalgil; rule fixed before the run)
+* **Question:** E21b found that on strong-source inputs the quiet-path start fixes the default (T6 dominant +31%,
+  T3 spot +2–4%, both runs). Does the switch "input label dominant or spot → inits spectral + tone + path" hold on
+  instances E21 never used, including D's size N = 4096, without touching any public instance? Team choices: fresh
+  T6 + T3 at N = 2048 and T6 at N = 4096; the tone/path switch only (E21b's start-share candidate left out: it lost
+  3.5% on T2 in the short run).
+* **Code (off by default):** `regime.run_regime(regime_map=None)`; with a map, the measured input label selects
+  that label's overrides (inits / init_frac / precond / relax_kw); unlisted labels keep the call's settings.
+  `regime.REGIME_MAP_E22 = {dominant, spot: inits ("spectral", "tone", "path")}`; `info["regime_switch"]` records
+  whether it fired.
+* **Safety (checked 2026-11-24, `e22_regime_switch.py labels`, from the source parameters only):** A_1–3 →
+  solved-wanted, all nine B/C/D → barrage. None is in the map, so on every public instance the switched solver runs
+  exactly the default's code. The run re-checks this and aborts if it fails.
+* **Fresh instances** (`regime_instances.make_type`, k never used: E21a/E21b used 0–1, the development instance was
+  T6 k = 5): T6 k = 2, 3, 4 and T3 k = 2, 3, 4 at N = 2048; T6 k = 6, 7 at N = 4096. Labels: all 8 switch
+  (T6 k = 2 is labeled spot, spread_f 0.52; the others dominant / spot as built).
+* **Arms:** def (the v0.1.1 default), def2 (the same again, A/A), map (`regime_map=REGIME_MAP_E22`); same seed, order
+  rotated; T = 5 s and 20 s; seeds 0, 1. 8 instances × 2 seeds × 2 runs × 3 arms = 96 runs, ~20 min.
+* **Rule:** g = (f_def − f_map) / max(|f_def|, 1e-2). Validity: |mean A/A| ≤ max(0.5%, 2 SE). Per run, on the switched
+  points (≥ 6): (a) mean g ≥ +0.5% and ≥ 2 SE; (b) better on ≥ 2/3 of the non-tied instances; (c) worst instance
+  ≥ min(−1%, worst A/A instance on the same points); (d) the N = 4096 instances: mean g ≥ −0.1%; (e) no late run,
+  no errors, safety passed. **Adoption:** both runs pass → decision D22 (the v0.1.1 default becomes
+  `run_regime(regime_map=REGIME_MAP_E22)`), then the official grader on all 12 public instances. Else it stays off.
+  Per-type view: reported per instance and size.
+* **Smoke (seed 9, not a point of E22):** T6 k = 2 short: the switch fired, the main start was the path start, f
+  0.013421 vs 0.013411 for the default, both on time.
+* **Result (WIN-I5-120U, 2026-11-24, one thread, plugged in, kept awake; 96 runs, 0 late, 0 errors;
+  `code/results/e22_report.md`):** safety passed (no public instance switches); validity: A/A −0.30% over 32 points
+  (bound 1.00%); the switch fired on all 32 points of the 8 fresh instances, and the main start was the path start
+  on every one.
+
+| instance (fresh) | label | 5 s: gain | 20 s: gain | A/A 5 s / 20 s |
+|---|---|---|---|---|
+| T3 spot N = 2048 k2 / k3 / k4 | spot | +2.48% / +5.47% / +1.55% | +1.36% / +2.70% / +0.88% | ≤ ±0.5% |
+| T6 dominant N = 2048 k2 | spot | +0.82% | −1.93% | −3.61% / −0.40% |
+| T6 dominant N = 2048 k3 / k4 | dominant | +5.09% / **+39.66%** | +7.95% / **+35.68%** | −1.9 to −4.6% / −1.6 to −2.4% |
+| T6 dominant N = 4096 k6 / k7 | dominant | +1.21% / **+19.86%** | −1.89% / +3.95% | +5.33%, +1.29% / +4.06%, −0.39% |
+
+  * **5 s:** mean g **+9.52%** (2 SE 6.71%), instances 8 better / 0 worse, worst +0.82%, N = 4096 +10.53%:
+    a ✓ b ✓ c ✓ d ✓ e ✓.
+  * **20 s:** mean g **+6.09%** (2 SE 6.08%), 6 / 2, worst −1.93% (bound −2.39%), N = 4096 +1.03%: a ✓ b ✓ c ✓ d ✓ e ✓.
+  * **Decision by the rule: the switch passes in both runs → D22 adopted** (§2).
+  * **Reading:** the gain is large where a few sources dominate (T6 k4 +36–40%, T6 N4096 k7 +4–20%), small and
+    consistent on spot inputs (+0.9–5.5%), and slightly negative on two instances in the 20 s run (T6 k2, labeled
+    spot; T6 N4096 k6), within the noise bound. The 20 s run passed (a) by a hair (+6.09% vs 2 SE 6.08%): the
+    evidence is strongest in the 5 s run, where the default is most iteration-limited.
+  * **Per input type:** spot +0.9% to +5.5% (both runs); dominant +5% to +40% at N = 2048, +1% to +20% at N = 4096.
+  * **Official grader with the D22 default:** official grader (`radar_package/test_solver.py`, all 12 public instances, both runs, WIN-I5-120U, plugged in, 2026-11-24 22:37; `code/results/v011_d22_grader_check.log`): **all 24 runs `ok`**, latest 4.51 s / 18.02 s, type A at its certified optimum, peak memory 1.36 GB on D (single runs; the public instances run D21's code, so this checks timing and the wiring).
+* **Files:** `code/experiments/e22_regime_switch.py`, `code/results/e22_regime_switch.json`, `e22_run.log`,
+  `e22_report.md`.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -2205,7 +2280,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     synthetic instances generated with `problem.Instance(arrays, meta)`, including mixed types (H1–H8, the E13
     mixes, H01–H12, F1–F6, G1–G2). Why we generate them, which set serves which experiment, the rules we follow
     and the evidence that they changed decisions: `NOTES.md` → "Synthetic instances: why we generate them".
-* **Default since 2026-11-23: model v0.1.1, D21 on D19** (`code/model_v0_1_1/solver_v011.py`, `run_regime(after=
+* **Default since 2026-11-24: model v0.1.1, D22 on D21 on D19** (`code/model_v0_1_1/solver_v011.py`; D22, E22):
+  the measured input label switches dominant / spot inputs to tone + quiet-path starts; every other label (all
+  public instances) runs D21. **D21 on D19 since 2026-11-23** (`run_regime(after=
   "d21")`; E18b). After the main L-BFGS: relax_spec when ≥ 3 s are left and < 100 solves fit, else D19. Before
   that, **from 2026-11-21: D19** (D20): D17
   (spectral + L-BFGS complex64 → complex128, then "starts"), plus SDR multistart when ≥ 100 more solves fit.
@@ -2231,6 +2308,8 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **E18b** (noise-aware re-check, A/A arm, decided on points where D21 acts): **passed → D21 is the default**
     (+4.74% where it acts in the long run, 11/2/0 instances; one standby-hit point re-run with the team's OK).
   * **E19** (wanted-signal starts, Track A2): **negative**, `wanted_starts` stays off.
+  * **E22** (confirmation on fresh instances): **passes → D22 adopted**: +9.52% (5 s) and +6.09% (20 s) on the
+    switched points; public instances untouched by construction.
   * **E21b** (paths per input type): **the quiet-path start fixes the strong-source types** (T6 dominant +31%,
     T3 spot +2–4%, both runs); it must be switched by the regime label (it is slightly worse on public B in the
     short run). E22 (confirmation on fresh instances) is next.

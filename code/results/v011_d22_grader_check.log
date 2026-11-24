@@ -1,0 +1,26 @@
+machine: WIN-I5-120U, 2026-11-24 22:37, 1 thread, plugged in, kept awake; default = D22 (regime switch) on D21 on D19
+instance   run   status     time        objective  memory
+A_1.npz    short ok         4.45     -3.650097928    71MB
+A_1.npz    long  ok        17.95     -3.650097928    72MB
+A_2.npz    short ok         4.45     -3.971315535    71MB
+A_2.npz    long  ok        17.95     -3.971315535    72MB
+A_3.npz    short ok         4.45     -3.864359296    72MB
+A_3.npz    long  ok        17.95     -3.864359296    72MB
+B_1.npz    short ok         4.50    0.01306682277   396MB
+B_1.npz    long  ok        18.01    0.01230534029   396MB
+B_2.npz    short ok         4.50    0.01351436932   396MB
+B_2.npz    long  ok        18.01    0.01286419106   396MB
+B_3.npz    short ok         4.50    0.01355958349   396MB
+B_3.npz    long  ok        18.01    0.01307210479   396MB
+C_1.npz    short ok         4.22    0.01229965324   397MB
+C_1.npz    long  ok        18.01    0.01086328074   397MB
+C_2.npz    short ok         4.31   0.008479187054   397MB
+C_2.npz    long  ok        17.97   0.008095492464   397MB
+C_3.npz    short ok         4.50   0.008874311833   397MB
+C_3.npz    long  ok        18.01   0.008792234487   398MB
+D_1.npz    short ok         4.51    0.01313449983  1362MB
+D_1.npz    long  ok        18.01    0.01153941668  1362MB
+D_2.npz    short ok         4.51    0.01304844805  1362MB
+D_2.npz    long  ok        18.02     0.0119818068  1362MB
+D_3.npz    short ok         4.51    0.01330431514  1362MB
+D_3.npz    long  ok        18.02    0.01205836045  1362MB
