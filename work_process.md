@@ -515,6 +515,7 @@ minimize f(x) = x^H A x / N subject to |x_n| = 1, with A Hermitian (interference
   20 s run, within the noise bound); the 20 s mean passed 2 SE by a hair (+6.09% vs 6.08%); one machine; the input
   types are our generator's (the hidden generator is unknown), so D22 only matters if hidden instances have dominant
   or concentrated interference. It cannot change the public results.
+* **How the input type is detected (features, rules, thresholds, cost):** §7.
 * **Status:** adopted 2026-11-24; official grader (`radar_package/test_solver.py`, all 12 public instances, both runs, WIN-I5-120U, plugged in, 2026-11-24 22:37; `code/results/v011_d22_grader_check.log`): **all 24 runs `ok`**, latest 4.51 s / 18.02 s, type A at its certified optimum, peak memory 1.36 GB on D (single runs; the public instances run D21's code, so this checks timing and the wiring).
 
 ---
@@ -2281,6 +2282,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     mixes, H01–H12, F1–F6, G1–G2). Why we generate them, which set serves which experiment, the rules we follow
     and the evidence that they changed decisions: `NOTES.md` → "Synthetic instances: why we generate them".
 * **Default since 2026-11-24: model v0.1.1, D22 on D21 on D19** (`code/model_v0_1_1/solver_v011.py`; D22, E22):
+  (how the input type is detected: §7);
   the measured input label switches dominant / spot inputs to tone + quiet-path starts; every other label (all
   public instances) runs D21. **D21 on D19 since 2026-11-23** (`run_regime(after=
   "d21")`; E18b). After the main L-BFGS: relax_spec when ≥ 3 s are left and < 100 solves fit, else D19. Before
@@ -2294,7 +2296,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   already covers the wanted directions; `wanted_starts` stays off). **Track B's merge done (D21, E18b, 2026-11-23):
   relax_spec in the leftover time is the default.** Left in Track A: A3 (batched multi-start, go/no-go first);
   Track B: E20 done (negative); Track C: Direction 5. **The full list of untested leads
-  (8, ranked; item 3 is the instructor's regime-detection lead) is `NOTES.md` → "Ideas queue"; everything tested is in the "Tested directions" table below it.**
+  (9, ranked; item 3 is the instructor's regime-detection lead, item 4 the threshold-tuning TODO E23) is `NOTES.md` → "Ideas queue"; everything tested is in the "Tested directions" table below it.**
 * **Previous default:** **model v0.1, `v01_lbfgs_spec`** (spectral start + L-BFGS, init_frac 0.35; D15, E8)
   (`code/model_v0_1/solver_v01_lbfgs_spec.py`). It is best in both run lengths. E7 measured the portfolio
   variant at +17–48% over the GD baseline and +4–47% over stage 1. The spectral-only variant is a further
@@ -2310,6 +2312,12 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **E19** (wanted-signal starts, Track A2): **negative**, `wanted_starts` stays off.
   * **E22** (confirmation on fresh instances): **passes → D22 adopted**: +9.52% (5 s) and +6.09% (20 s) on the
     switched points; public instances untouched by construction.
+  * **TODO E23 (2026-11-25, team): threshold sensitivity / tuning of the regime labels.** The thresholds of §7.6 were
+    set from definitions and measured gaps, not tuned. Step 1 (no runs): gain of the switch vs n_eff and spread_f on
+    the E21b/E22 points; step 2: dominance and concentration gradients on fresh instances with the D22 path forced,
+    A/A arm, rule fixed before the run, every public instance kept on the default; step 3: a changed threshold is a
+    default change, confirmed on a fresh set (E24). Plan in `NOTES.md` queue item 4; ask the team about instances
+    before running.
   * **E21b** (paths per input type): **the quiet-path start fixes the strong-source types** (T6 dominant +31%,
     T3 spot +2–4%, both runs); it must be switched by the regime label (it is slightly worse on public B in the
     short run). E22 (confirmation on fresh instances) is next.
@@ -2454,3 +2462,144 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); cheap relax-and-round and E16 (`after.py` relax_spec, `experiments/e16_fast_relax.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
 | _(add yours)_ | | |
+
+
+## 7. Method note: input types and how the solver detects them (for the interview; 2026-11-25, elalgil)
+This section explains, in one place, the input-type detection behind D22: which kinds of interference exist (from
+the radar literature), what the solver is given, how it infers the type of an instance, why the thresholds are what
+they are, what it costs, and what it does not guarantee. Evidence: E21a, E21b, E22 (§3); data tables: `NOTES.md` →
+"Input types" and "Results: E21a / E21b / E22"; plan: `docs/E21_regime_detection_plan.md`.
+
+### 7.1 Why the solver looks at the input at all
+* The 24 hidden instances are unknown, and 4 of them mix types. Until E21 the solver adapted only to **time**
+  (D19: SDR multistart when ≥ 100 local solves fit; D21: relax_spec when ≥ 3 s are left), which is measured and
+  machine-aware.
+* The instructor's suggestion was to identify the type of input and adapt the algorithm. We do it by **measuring
+  the input**, never by its label `param.kind` (forbidden, AGENTS.md; not even listed in the package README, and
+  meaningless for mixed instances).
+* E21a showed why it matters: every B/C/D-sized instance we had (public and synthetic) was tone-dominated and
+  full-band, and the default was 50–60% above the best known value on inputs with a few dominant sources.
+
+### 7.2 What the solver is given (the documented interface)
+`radar_package/README.md` (lines 26–36), the course package's own documentation, lists the data of an instance:
+* `param.A` (N × N Hermitian): A = Σ_i c_i c_iᴴ − Σ_j s_j s_jᴴ;
+* the **source parameters**: `param.freq, tau, width, chirp, amp` (K each) = f_i, τ_i, L_i, β_i, a_i of each
+  interference source c_i[n] = a_i · exp(−((n − τ_i)/L_i)²/2) · exp(2πi (f_i n + β_i n²/2)), a Gaussian-windowed burst
+  centred at time τ_i, of width L_i, at frequency f_i (cycles/sample), with chirp rate β_i;
+* `param.s_freq, s_chirp, s_amp` (J each) = g_j, η_j, b_j of each wanted chirp s_j;
+* `param.N, K, J`, `param.x0`.
+The handout (`Project_handout.md`, line 51) adds: "inside your method you may use anything". So the source
+parameters are legitimate input data. Since A is built from exactly these sources, they describe A directly, at no
+cost, where an eigen-analysis of A would cost O(N³) (≈ 7 s at N = 2048, ≈ 55 s at N = 4096).
+
+### 7.3 The kinds of interference in the literature, and where they sit in this model
+The radar / RFI literature classifies interference qualitatively (no numeric thresholds for a model like ours):
+narrowband (CW) vs wideband; spot, sweep and barrage jamming; pulsed and frequency-hopping emitters; spectrally
+crowded bands with reserved gaps. Mapped onto the burst model:
+
+| class | real-world sources | in this model (τ, L, f, β, a, K) | expected structure of A | covered by our instances |
+|---|---|---|---|---|
+| Narrowband / CW (the most common RFI in SAR) | communication carriers, CW emitters | long L (≈ N), fixed f | rank ~1 per tone, along one frequency | yes, as part of barrage |
+| **Spot** jamming | a jammer on one frequency | a few strong long tones in a narrow band | very ill-conditioned (λ_max ≫ 1), large free part of the band | only A (N = 64); generated T3 |
+| **Barrage** jamming / broadband noise | wideband jammers, a dense spectrum | many similar sources over the whole band | ~10% quiet subspace, many local minima | **public B/C/D**, H sets, generated T1 |
+| **Partial-band**, crowded with gaps (spectrum sharing; Aubry, De Maio et al. 2014) | licensed / reserved bands | full-band tones except free gaps | exact null space from the gaps | generated T2 |
+| **Pulsed** / bursty | other pulsed radars, TDMA bursts | short L (4–16), many τ | interference localized in time | generated T4 |
+| Frequency hopping | hopping radios / radars | short bursts at random f | like pulsed, over the band | (as pulsed) |
+| **Swept** / chirp (LFM) | sweep jamming, FMCW "crossing" interferers, LFM radars | large \|β\|·L | quiet regions along time-frequency diagonals | H sets (72–81% chirped), generated T5 |
+| **Dominant** emitters | a few strong sources over a weak background | high dynamic range, few effective sources | very ill-conditioned (λ_max 583–702 vs 14 for B) | generated T6 |
+| Wanted signals (an axis, not interference) | the echo the pulse should match | J, N·b² | strong → negative eigenvalue, easy | A, C (weak), H7 |
+
+Sources: Aubry, De Maio, Piezzo, Farina, IEEE TAES 50(2), 2014 (course reference); Farina, NATO STO EN-SET-216-03;
+spot / sweep / barrage jamming (Wikipedia "Radar jamming and deception"); SAR RFI models (MDPI Remote Sensing
+16(6):1013; DIFNet arXiv 2403.02894; pulsed LFM RFI arXiv 2509.08693); FMCW crossing / parallel chirp interferers
+(TI SWRA662). Full links: `NOTES.md` → "Input types".
+
+### 7.4 The measured features (`model_v0_1_1/regime.py`, `input_features`)
+Each source's energy is taken as **e_i = a_i² · min(L_i, N)** (amplitude squared times how long it lasts inside the
+pulse; ‖c_i‖² up to a constant). Then:
+
+| feature | definition | what it detects |
+|---|---|---|
+| φ_tone | share of energy with L ≥ N/4 | long, narrowband tones (CW) |
+| φ_burst | share of energy with L ≤ 16 samples | short, wideband bursts (pulsed, hopping) |
+| φ_chirp | share of energy with \|β\|·min(L, N) > 0.05 (cycles/sample swept during the burst) | swept / chirp interference |
+| spread_f | entropy of the energy over 64 frequency bins, normalized to [0, 1] | 1 = spread over the whole band (barrage); low = concentrated (spot) |
+| q_free | share of the 64 bins holding < 20% of the mean bin energy | free gaps (partial-band) |
+| n_eff | participation ratio (Σ e)² / Σ e² | how many sources effectively hold the energy (thousands = barrage; a handful = dominant) |
+| w_wanted | N · max_j b_j² | the most one wanted signal can lower f (strong → easy) |
+
+A second, time-based label comes after the main L-BFGS (`time_label`): **many-solves** (≥ 100 more local solves fit),
+**iteration-limited** (≤ 0.3 s left: the descent used the budget), else **converging**. It is the quantity D19/D21
+already switch on. Every run logs the combined label, e.g. `barrage/converging`, in `best.info["regime_label"]`.
+
+### 7.5 The decision rule (`input_label`) and why the order
+The first matching rule wins:
+1. w_wanted ≥ 0.5 → **solved-wanted** (first, because a strong wanted signal makes every method reach the same f;
+   there is nothing to gain by any other path);
+2. spread_f < 0.6 → **spot**;
+3. n_eff < 50 → **dominant** (2 and 3 before the others because their mechanism, ill-conditioning by a few strong
+   sources, dominates whatever else the interference contains: it makes the instance iteration-limited);
+4. φ_burst ≥ 0.5 → **pulsed**; 5. φ_chirp ≥ 0.5 → **swept**;
+6. at least two of (φ_burst ≥ 0.25, φ_chirp ≥ 0.25, q_free ≥ 0.2) → **mixed**;
+7. q_free ≥ 0.2 → **partial-band**;
+8. otherwise → **barrage** (the public B/C/D).
+
+### 7.6 Where the thresholds come from (honest provenance)
+None was tuned on results: all were fixed in code before E21a ran. Only one comes from experiments; the others are
+definitions or placed in the gaps between our measured instances.
+
+| threshold | value | provenance |
+|---|---|---|
+| W_SOLVED | N·b² ≥ 0.5 | **experiments**: E13 (4.0: every method ties), E19 (0.5 on F2/F6: every arm ties); C's 0.035 behaves like B |
+| SPREAD_SPOT | spread_f < 0.6 | **measured gap**: A 0.38–0.47 vs every B/C/D/H instance 0.88–0.99 |
+| N_EFF_DOMINANT | n_eff < 50 | **definition + measured gap**: "a few sources" (designs with 5–32 strong sources) vs public B/C/D 653–1340 |
+| MAJOR / MINOR | 0.5 / 0.25 | definition: a majority / a substantial quarter of the energy |
+| TONE_FRAC, BURST_L | N/4, 16 samples | our choice (lasts a large part of the pulse / matches short bursts of 4–16 samples) |
+| CHIRP_SWEEP | 0.05 cycles/sample | our choice (a small fraction of the band; the public instances come out 13% chirped) |
+| FREE_BIN | 20% of the mean | our choice |
+
+The literature gave the **features** (which properties distinguish the classes), not the **cut-offs**.
+
+### 7.7 Real values
+
+| instance | spread_f | n_eff | φ_tone | φ_chirp | w_wanted | label |
+|---|---|---|---|---|---|---|
+| public A_1–A_3 | 0.38–0.47 | 3–6 | 0.86–0.92 | 0.07–0.23 | 4.0 | solved-wanted (rule 1) |
+| public B_1–B_3 | 0.99 | 653–664 | 0.95 | 0.12–0.13 | 0 | barrage |
+| public C_1–C_3 | 0.99 | 673–699 | 0.95–0.96 | 0.13 | 0.035 | barrage |
+| public D_1–D_3 | 0.99 | 1280–1340 | 0.96 | 0.13–0.15 | 0 | barrage |
+| synthetic H1–H6, H8 | 0.88–0.99 | 56–770 | 0.83–0.86 | 0.72–0.81 | ≤ 0.07 | swept |
+| generated T3 spot | 0.40–0.50 | 6–15 | 1.0 | 0 | 0 | spot |
+| generated T6 dominant | 0.52–0.77 | 2.5–12 | 1.0 | 0 | 0 | dominant (spot when spread_f < 0.6) |
+
+The public B/C/D are far from both D22 thresholds (spread 0.99 vs 0.6; n_eff in the hundreds to thousands vs 50).
+
+### 7.8 How the label is used, and what it costs
+* **D22:** `REGIME_MAP_E22 = {dominant, spot: inits spectral + tone + path}`. On those labels the start portfolio
+  also tries the quiet-path start (dynamic programming through the free time-frequency cells), which routes the
+  pulse around the strong sources; every other label runs the D21 code unchanged.
+* **Safety by construction:** all 12 public instances are labeled barrage or solved-wanted, so the D22 solver runs
+  exactly D21's code on them (checked by `e22_regime_switch.py labels` and re-checked by every E22 run).
+* **Cost:** 0.1–0.3 ms per solve (measured at N = 2048–4096; one O(K) pass over the sources, a 64-bin histogram),
+  against 4.5 s / 18 s. A time-spread feature (5–19 ms) is kept out of the solver and computed only offline.
+* **Robustness:** no random draw (seeded runs are unchanged); any exception sets the label to "unknown" and the
+  solver takes the default path; if a hidden instance lacked the source fields, D22 simply would not fire.
+
+### 7.9 What it does not guarantee (and the open TODO)
+* The classes and the generator are ours: the hidden generator is unknown. D22 only changes the score if some
+  hidden instances have dominant or concentrated interference.
+* The thresholds sit in the gaps of the instances we know; the generator was designed with them, so "every
+  generated instance gets its intended label" shows consistency, not validation.
+* Behaviour **near the thresholds** is untested (E22's T6 k2, labeled spot at spread 0.52, gained only +0.8% / −1.9%).
+* **TODO: E23, threshold sensitivity / tuning** (see §4 and `NOTES.md` queue item 4).
+
+### 7.10 Likely interview questions (short answers)
+* *Why not `param.kind`?* Forbidden, not part of the documented field list, and meaningless for mixed instances.
+* *Why the source parameters and not A?* They are documented input data, A is built from them, and they cost
+  microseconds where an eigen-analysis of A costs seconds (O(N³)).
+* *How were the thresholds chosen?* One from experiments (wanted strength), the others from the class definitions
+  and the gaps between our measured instances, fixed before any E21 run; not tuned on results; tuning is E23.
+* *Can it hurt the public instances?* No: they are labeled barrage / solved-wanted, so the code path is D21's
+  exactly; differences between single grader runs are timing noise (E18b A/A).
+* *What does it cost?* 0.1–0.3 ms per solve.
+* *What if a hidden instance sits near a threshold?* Untested; E23 is planned for that.

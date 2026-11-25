@@ -784,29 +784,42 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
    w = N·max b², rank ratio) on 10 public + 5 synthetic mixes, and E14 confirmed the result on 12 held-out
    synthetic instances; D19 (SDR multistart when ≥ 100 solves fit) and D21 (relax_spec when ≥ 3 s are left) are
    that adaptation, by measured time. **Open:** (a) the iteration-limited regime (D, N = 4096: L-BFGS never
-   converges in 5 s) has no lever of its own yet: E13 found none, and items 4 and 6 are candidates there;
+   converges in 5 s) has no lever of its own yet: E13 found none, and items 5 and 7 are candidates there;
    (b) per-regime parameters that are still global (init_frac 0.35, the 3 s threshold, relax_spec's 200
    products, relax_spec's fit/sweep options) were never chosen per regime; E20's per-type view suggests `fit`
    for B/C-like instances at 6 s (+0.64% / +0.77%) and not for D (see "Results: E20 per input type"); (c) an explicit regime label (strong-wanted / small-N crowded /
    converging / iteration-limited) logged in every run would show which branch each hidden-like instance takes.
    Keep it continuous and measured (4 of the 24 hidden instances mix types), never `param.kind`.
-4. **Batched multi-start with BLAS-3** (Track A3, review Direction 2). A @ X with 8 columns costs ~3× one matvec
+4. **TODO E23: threshold sensitivity and tuning of the regime labels** (2026-11-25, team). The label thresholds
+   (`regime.py`: SPREAD_SPOT 0.6, N_EFF_DOMINANT 50, W_SOLVED 0.5, ...) were set from definitions and the gaps
+   between known instances, not tuned (`work_process.md` §7.6). D22 depends on two of them. Plan:
+   * **Step 1, no runs:** plot each switched point's gain (E21b, E22) against its n_eff and spread_f. If the gain
+     fades towards the thresholds they are sensible; if it is still large at the edge they may be too strict.
+   * **Step 2, experiment:** generated gradients with fresh seeds: dominance (strong-source share 10–70%, so n_eff
+     from ~5 to ~600) and concentration (spot band width 0.1–0.6, so spread_f ~0.4–0.9), N = 2048 (+ 4096 if
+     chosen); arms: default, default again (A/A), the D22 path forced regardless of the label; both runs. Rule to
+     fix before the run: the new threshold is where the forced path's mean gain stops exceeding the A/A noise, and
+     it must keep every public instance on the default (B/C/D: n_eff ≥ 650, spread_f ≥ 0.98; H: spread_f ≥ 0.88).
+     About 2 gradients × 5 levels × 2 instances × 2 seeds × 2 runs × 3 arms = 240 runs, ~45 min.
+   * **Step 3:** a changed threshold is a default change: confirm it on a fresh held-out set (E24) before adopting.
+   * Before running, ask the team which instances to add (team rule).
+5. **Batched multi-start with BLAS-3** (Track A3, review Direction 2). A @ X with 8 columns costs ~3× one matvec
    (S0), so 4–8 trajectories can descend at once: batched SQUAREM-MM (Sun, Babu & Palomar 2017), batched BB or CG,
    with the best basins finished by complex128 L-BFGS. Starts with a go/no-go micro-benchmark: batching divides the
    iterations per trajectory, so it may help B/C long and small N more than D short.
-5. **Rank-1 continuation of the relaxation** (Track B, review Direction 4.2; survey idea 4). CCCP / difference of
+6. **Rank-1 continuation of the relaxation** (Track B, review Direction 4.2; survey idea 4). CCCP / difference of
    convex (Lecture 6): a growing rank-1-promoting penalty inside the rank-2 solve, or gradual rank reduction,
    instead of one-shot rounding (E11b: rounding a converged rank-2 point gives f 6–10× f*). More work.
-6. **Second-order / preconditioned local solver** (Track C, review Direction 5). **Raised by E21a:** the
+7. **Second-order / preconditioned local solver** (Track C, review Direction 5). **Raised by E21a:** the
    strong-source types (T6 dominant, T3 spot) are ill-conditioned (λ_max 583–702 vs 14) and iteration-limited at
    N = 2048, the default up to 58% above the best known there; the strong sources sit on A's diagonal, which the
    diagonal preconditioner uses. Exact θ-Hessian diagonal
    H_nn = (2/N)(A_nn − Re(conj(x_n)(Ax)_n)), free once Ax is known, as a fixed rescaling of θ for L-BFGS; or
    Hessian-free trust-ncg with the E9b Hv product. Target: D short, which never converges (E17 showed the memory
    does not matter for the final basin, but D short is iteration-limited).
-7. **The relaxation as a main-stage start** (`docs/local_minima_research.md` §6 follow-up). A rounded relax_spec
+8. **The relaxation as a main-stage start** (`docs/local_minima_research.md` §6 follow-up). A rounded relax_spec
    point as a portfolio member of the main start, not only in the leftover time. Low priority.
-8. **LOBPCG stopped on Ritz-residual convergence** (review Direction 1 variant). E13 rejected the f-plateau cap
+9. **LOBPCG stopped on Ritz-residual convergence** (review Direction 1 variant). E13 rejected the f-plateau cap
    (f_start is a poor proxy); a subspace-convergence test is untested. Ranked last.
 
 Not for the solver, for the slides: the dual lower bound Σy/N + λ_min(A − Diag(y)) at our best points on B/C/D
