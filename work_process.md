@@ -563,6 +563,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E21a | Baseline profile of the v0.1.1 default per input type (barrage = public B_1/B_2, partial-band, spot, pulsed, swept, dominant, mixed; generated, N = 2048): regret vs best known (60 s reference), seed spread, A/A, dual-bound gap, path taken; selects the types with room for E21b; rule fixed in advance | done: all 7 types show room (rule did not prune: the 60 s reference has 3× the time); per type: **T6 dominant 50–58% regret and T3 spot are iteration-limited at N = 2048 (λ_max 583–702 vs 14)**; T2 partial-band most multi-basin (spread up to 6.9%) | WIN-I5-120U | `code/experiments/e21a_baseline_profile.py`, `code/experiments/regime_instances.py`, `code/results/e21a_baseline_profile.json`, `e21a_run.log`, `e21a_report.md` |
 | E21b | Alternative paths per input type vs the default, with A/A: SDR multistart, time-frequency starts, smaller start share, relax+fit, Jacobi-preconditioned L-BFGS; types T1 (public B), T2 partial-band, T3 spot, T6 dominant; E21a's instances, seeds 2–3; exploration, rule fixed in advance | **candidates found**: time-frequency (quiet-path) starts on T6 dominant +31% and T3 spot +2–4% in both runs; start share 0.15 on T2 long +3.8%; preconditioner ≈ 0; confirmation = E22 | WIN-I5-120U | `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md` |
 | E22 | Confirmation of the regime switch "label dominant or spot → add tone/path starts" (E21b) on fresh instances: T6 ×3, T3 ×3 at N = 2048, T6 ×2 at N = 4096; default / default again (A/A) / switch; both runs; public safety check; rule fixed in advance | **passes → D22 adopted**: switched points +9.52% (5 s, 8/0 instances) and +6.09% (20 s, 6/2, just at 2 SE); N = 4096 +10.5% / +1.0%; public untouched by construction | WIN-I5-120U | `code/experiments/e22_regime_switch.py`, `code/results/e22_regime_switch.json`, `e22_run.log`, `e22_report.md` |
+| E23 | Threshold sensitivity of the input-type switch: two generated gradients (dominance: n_eff ~550 → ~8; concentration: spread_f 0.93 → 0.47), 5 levels × 2 fresh instances, N = 2048; D21 / D21 again (A/A) / quiet-path start forced; both runs; proposes thresholds, changes no default; rule fixed in advance | running (started 2026-11-27) | WIN-I5-120U | `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -2263,6 +2264,38 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **Files:** `code/experiments/e22_regime_switch.py`, `code/results/e22_regime_switch.json`, `e22_run.log`,
   `e22_report.md`.
 
+### E23. Threshold sensitivity of the input-type switch (2026-11-27, elalgil; rule fixed before the run)
+* **Question:** D22 switches on n_eff < 50 (dominant) and spread_f < 0.6 (spot), thresholds set from definitions
+  and the gaps between known instances (§7.6). Where does the quiet-path start actually stop helping?
+* **Step 1 (no runs, 2026-11-27):** every measured switch point (E21b, E22) has n_eff 2.5–15 (switched; gain −1.9% to
+  +39.7%), and the forced-path points of E21b have n_eff 650–1005 (public B: −2.8% to +1.3%; partial-band: −48% to
+  +36%). There is no point between n_eff 15 and 650, so the threshold 50 sits in an empty gap; within the switched
+  cluster the gain does not follow n_eff or spread_f smoothly.
+* **Validation of the step-2 plan (fixes before the run):**
+  * the reference must be **D21 (no regime map)**, not the D22 default: at levels already labeled dominant/spot the
+    D22 default uses the path itself, which would make "forced path vs default" same-code there;
+  * the concentration gradient needs **many** sources (K = 2N) in a narrowing band, so that it moves spread_f alone;
+    T3-like spot instances (32 strong tones) would also be "dominant" (n_eff < 50) and confound the two features;
+  * power: 4 points per level and run (2 instances × 2 seeds, team choice); with per-point noise of ~2–3% only gains
+    of roughly ≥ 3% are resolved per level, so a small effect near a boundary may stay "no clear effect".
+* **Setup (team choice: 2 fresh instances per level, N = 2048):** `e23_thresholds.py`, generator seeds 2300+ (never
+  used). Dominance: K = 2N full-band long tones + 8 strong long tones at random frequencies with share s ∈ {0.05,
+  0.15, 0.30, 0.45, 0.65}: measured n_eff 496–601, 79–124, 17–35, 8–9, 7–8 (labels barrage, barrage, dominant ×3;
+  spread_f stays 0.64–0.99). Concentration: K = 2N tones (+10% chirps) in one band of width w ∈ {0.75, 0.50, 0.35,
+  0.20, 0.10}: spread_f 0.93, 0.83, 0.75, 0.62, 0.47 (labels partial-band ×4, spot), n_eff 950–1060. Arms D21,
+  D21b (A/A), path (`inits=("spectral", "tone", "path")`), same seed, order rotated; T = 5 s and 20 s; seeds 0, 1.
+  240 runs, ~45 min, WIN-I5-120U, plugged in, kept awake.
+* **Rule:** g = (f_D21 − f_path) / max(|f_D21|, 1e-2). Validity: |mean A/A| ≤ max(0.5%, 2 SE). Per gradient, run and
+  level (4 points): beneficial if mean g ≥ +0.5% and ≥ 2 SE and both instances > 0; harmful if mean g ≤ −0.5% and
+  ≤ −2 SE. Proposed threshold: the contiguous beneficial levels from the far end (low n_eff / low spread_f); the
+  threshold lies between the last of them and the next level (geometric mean of median n_eff; arithmetic mean of
+  median spread_f); the more conservative of the two runs; capped at n_eff ≤ 300 and spread_f ≤ 0.85 so every
+  public instance stays on the default (B/C/D: n_eff 653–1340, spread_f 0.99; H: spread_f ≥ 0.88); no harmful level
+  may lie inside the switch region. **E23 changes no default:** a changed threshold must be confirmed on a fresh set
+  (E24).
+* **Result:** running.
+* **Files:** `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md`.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -2591,6 +2624,11 @@ The public B/C/D are far from both D22 thresholds (spread 0.99 vs 0.6; n_eff in 
 * The thresholds sit in the gaps of the instances we know; the generator was designed with them, so "every
   generated instance gets its intended label" shows consistency, not validation.
 * Behaviour **near the thresholds** is untested (E22's T6 k2, labeled spot at spread 0.52, gained only +0.8% / −1.9%).
+* **spread_f uses each source's starting frequency f_i** (its frequency at n = 0). For tones that is the frequency;
+  for chirps (instantaneous frequency f_i + β_i n) it is only where they start, so spread_f understates how far
+  chirps spread (found while drawing `docs/input_types_illustrated.html`, 2026-11-27).
+* **Generated partial-band gaps are not fully empty:** the generator starts chirped sources outside the gaps, but they
+  then sweep into them (visible as diagonal streaks in the illustrated document).
 * **TODO: E23, threshold sensitivity / tuning** (see §4 and `NOTES.md` queue item 4).
 
 ### 7.10 Likely interview questions (short answers)
