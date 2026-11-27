@@ -1,10 +1,11 @@
 # Slide texts, in order (exec'd by build_slides.py after its helpers). Edit here, then rebuild.
+# The deck is read by the graders to follow our working process (work_process.md, NOTES.md), not presented to a class.
 DOC = ROOT + "/docs/input_types_illustrated.html"
 _doc = open(DOC).read()
 _svgs = [m.group(0) for m in re.finditer(r"<svg.*?</svg>", _doc, re.S)]
 # order in the document: barrage(1,2) partial(3,4) spot(5,6) pulsed(7,8) swept(9,10) dominant(11,12) mixed(13,14) A(15,16); plane 20
-FIG = {"barrage_tf": _svgs[1], "barrage_eig": _svgs[2], "spot_tf": _svgs[5], "spot_eig": _svgs[6],
-       "dom_tf": _svgs[11], "dom_eig": _svgs[12], "plane": _svgs[20]}
+FIG = {"barrage": _svgs[1], "partial": _svgs[3], "spot": _svgs[5], "pulsed": _svgs[7], "swept": _svgs[9],
+       "dominant": _svgs[11], "mixed": _svgs[13], "plane": _svgs[20]}
 _st = re.search(r"<style>(.*?)</style>", _doc, re.S).group(1)
 _vars = re.search(r":root\{color-scheme:light;(.*?)\}", _st, re.S).group(1)
 _rules = re.search(r"(svg text\{.*?\.pt-shown\{[^}]*\})", _st, re.S).group(1)
@@ -18,6 +19,43 @@ for rule in re.findall(r"([^{}]+)\{([^}]*)\}", _rules):
 DOC_CSS = ".tdoc{" + _vars + "}" + "".join(_scoped) + \
     ".tdoc svg.fig{display:block;width:100%;height:auto}.tdoc svg text{font-family:var(--body)}"
 
+
+def bars_signed(groups, series, w, h, title, vmin, vmax, ticks, fmt="{:+.1f}%"):
+    """Grouped vertical bars that may be negative. groups: category names; series: (name, colour, values|None)."""
+    l, r, t, b = 52, 10, 64, 34
+    pw, ph = w - l - r, h - t - b
+    Y = lambda v: t + ph * (vmax - v) / (vmax - vmin)
+    o = [svg_open(w, h, title), f'<text class="ct" x="0" y="18">{E(title)}</text>']
+    lx = 0
+    for name, col, _ in series:
+        o.append(f'<rect x="{lx}" y="32" width="14" height="14" rx="3" fill="{col}"/>'
+                 f'<text class="lab" x="{lx + 20}" y="44">{E(name)}</text>')
+        lx += 34 + 7.6 * len(name)
+    for v in ticks:
+        o.append(f'<line class="grid" x1="{l}" x2="{w - r}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>'
+                 f'<text class="tick" x="{l - 6}" y="{Y(v) + 4:.1f}" text-anchor="end">{fmt.format(v) if v else "0"}</text>')
+    o.append(f'<line class="axis" x1="{l}" x2="{w - r}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" style="stroke:#55656f;stroke-width:1.5"/>')
+    cw = pw / len(groups)
+    ns = len(series)
+    bw = min(cw * 0.8 / ns, 52)
+    for i, g in enumerate(groups):
+        x0 = l + i * cw + (cw - bw * ns - 3 * (ns - 1)) / 2
+        o.append(f'<text class="lab" x="{l + i * cw + cw / 2:.1f}" y="{h - 10}" text-anchor="middle">{E(g)}</text>')
+        for k, (name, col, vals) in enumerate(series):
+            v = vals[i]
+            x = x0 + k * (bw + 3)
+            if v is None:
+                o.append(f'<text class="tick" x="{x + bw / 2:.1f}" y="{Y(0) - 6:.1f}" text-anchor="middle">n/a</text>')
+                continue
+            y1, y2 = sorted((Y(0), Y(v)))
+            o.append(f'<rect x="{x:.1f}" y="{y1:.1f}" width="{bw:.1f}" height="{max(y2 - y1, 1.5):.1f}" rx="3" fill="{col}">'
+                     f'<title>{E(name)}, {E(g)}: {fmt.format(v)}</title></rect>')
+            ty = y1 - 6 if v >= 0 else y2 + 15
+            o.append(f'<text class="val" x="{x + bw / 2:.1f}" y="{ty:.1f}" text-anchor="middle">{fmt.format(v)}</text>')
+    o.append("</svg>")
+    return "".join(o)
+
+
 # 1 title ----------------------------------------------------------------
 radar = ('<svg class="radar" viewBox="0 0 520 520" aria-hidden="true">'
          + "".join(f'<circle cx="260" cy="260" r="{r}" />' for r in (62, 124, 186, 248))
@@ -29,132 +67,82 @@ slide(f'''{radar}
 <div class="titleblock">
   <p class="eyebrow">Optimization 67731 · Mid-semester project · Topic 2: radar</p>
   <h1 class="big">Hiding a radar pulse in a crowded band</h1>
-  <p class="sub">Phase-only waveform design: minimize x<sup>H</sup>Ax / N subject to |x<sub>n</sub>| = 1</p>
+  <p class="sub">How we built our solver: what we tried, what failed, and why the final combination looks the way it does</p>
   <p class="who">Group [#] · [Member 1] · [Member 2] · [Member 3]</p>
-  <p class="when">Interview, December 2026</p>
+  <p class="when">Summarizing interview, December 2026</p>
 </div>''', dark=True,
-      notes="Fill in the group number and names. One sentence: we choose the phases of a radar pulse so that it puts as "
-            "little energy as possible where thousands of interferers sit, under a hard time limit on one CPU core.")
+      notes="Fill in the group number and names.")
 
-# 2 the problem (the only problem slide) ---------------------------------
-types = table_html([["Type", "N", "Interferers", "Wanted", "What we found"],
-                    ["A", "64", "16", "1", "SDP tight: certified optimum, all tie"],
-                    ["B", "2048", "~4,000", "0", "dense band, iteration-limited"],
-                    ["C", "2048", "~4,000", "16 (weak)", "behaves like B"],
-                    ["D", "4096", "~8,000", "0", "fewest iterations per second"]], "tbl compact")
-slide(f'''<div class="cols">
-<div class="col" style="flex:1.05">
-  <div class="card formula"><div class="eq">min&nbsp; f(x) = x<sup>H</sup>A x / N &nbsp;&nbsp; s.t. &nbsp;|x<sub>n</sub>| = 1</div>
-  <p><b>A = Σ<sub>i</sub> c<sub>i</sub>c<sub>i</sub><sup>H</sup> − Σ<sub>j</sub> s<sub>j</sub>s<sub>j</sub><sup>H</sup></b>:
-  energy on thousands of time-frequency bursts, minus the wanted signals. Only the phases are free.</p></div>
-  <ol class="steps">
-    <li>{num(1)}<div><b>Nonconvex</b>: the feasible set is a torus; NP-hard in general. Bound f ≥ λ<sub>min</sub>(A)</div></li>
-    <li>{num(2)}<div><b>Big and fast</b>: N up to 4096, dense A; 4.5 s or 18 s on one core; one matvec 3–10 ms</div></li>
-    <li>{num(3)}<div><b>Badly conditioned</b>: λ<sub>max</sub> ≈ 13 against useful curvatures 0.01–1</div></li>
-  </ol>
-</div>
-<div class="col">{types}
-  <div class="card soft"><p class="ref">What the literature says</p>
-  <p><b>Soltanalian &amp; Stoica 2014:</b> unimodular QP; the power-method-like iteration is monotone MM (our baseline 2).</p>
-  <p><b>De Maio et al. 2008, Aubry et al. 2014:</b> SDP relaxation + rank-one rounding; tight with few constraints,
-  not with our N constraints and thousands of sources.</p>
-  <p><b>Burer–Monteiro 2003, Boumal 2015:</b> low-rank SDP; S = A − Diag(y) ⪰ 0 certifies a global optimum.</p></div>
-</div></div>''', title="The problem: choose only the phases",
-      kicker="Hidden test: 24 instances (5 per type + 4 mixed), each at 5 s and 20 s; graded against the other groups",
-      src="Interferer c<sub>i</sub>[n] = a<sub>i</sub>·exp(−((n−τ<sub>i</sub>)/L<sub>i</sub>)²/2)·exp(2πi(f<sub>i</sub>n + "
-          "β<sub>i</sub>n²/2)), normalized so that random phases give f ≈ 1. Type A facts: E4 (1010 starts, dual certificate).",
-      notes="Keep this to one minute. The three difficulties drive everything after: nonconvex → starts and basins matter; "
-            "big and fast → every matvec counts; badly conditioned → the step size of plain gradient methods is wrong.")
-
-# 3 the process -----------------------------------------------------------
-tl = [("Baselines", "GD + Armijo, power MM", "the reference; both reimplemented in complex64", "D1, D11"),
-      ("Stage 1", "Spectral start + GD", "+17–53% over GD from x0 on every B/C/D row", "D9, E2"),
-      ("v0.1", "L-BFGS on the phases", "+17–48% over GD; best of 16 start × solver combos", "D15, E7, E8"),
-      ("Idle time", "Multistart from other starts", "L-BFGS converges early: −2.1% / −3.4% (5 s / 20 s)", "D17, E10"),
-      ("Small N", "SDR multistart", "when ≥ 100 solves fit; −6% on held-out small-N", "D19, E13, E14"),
-      ("Escape", "Rank-2 relax-and-round", "+4.7% where it acts (20 s)", "D21, E16, E18b"),
-      ("Input type", "Quiet-path starts on dominant/spot", "+9.5% / +6.1% on those inputs", "D22, E22")]
+# 2 roadmap ---------------------------------------------------------------
+tl = [("Slide 3", "Baselines → better starts", "GD beats power; a spectral start adds +17–53% to GD", "D3, D9, E2"),
+      ("Slide 4", "Main algorithm: L-BFGS", "+17–48% over GD; adapts to the bad conditioning", "D14, E7"),
+      ("Slide 5", "One combination for 5 s and 20 s", "spectral start (35%) + L-BFGS wins both runs", "D15, E8"),
+      ("Slide 6", "New problem: local minima", "L-BFGS converges in ~1 s and leaves 6–12 s unused", "O6, E9, E9b"),
+      ("Slide 7", "Escape: step, restart, rank-2", "restart wins with little time left, rank-2 with a lot", "E10–E16"),
+      ("Slide 8", "Conditions on time left", "the time left picks restart, SDR multistart or relax_spec", "D17, D19, D21"),
+      ("Slides 9–10", "Own instances, input types", "no overfitting to 12 public instances; dominant/spot switch",
+       "E13, E21–E23, D22")]
 nodes = "".join(f'''<div class="tl-node{' now' if k == len(tl) - 1 else ''}"><div class="tl-dot">{k + 1}</div>
 <p class="tl-stage">{a}</p><h3>{b}</h3><p>{c}</p><p class="ref">{d}</p></div>''' for k, (a, b, c, d) in enumerate(tl))
 slide(f'''<div class="timeline-h">{nodes}</div>
 <div class="cols" style="flex:0 0 auto;gap:20px">
- <div class="card soft" style="flex:1"><p><b>How each step was decided:</b> two solvers back to back on one machine,
- a decision rule written before the run, an A/A control (same code twice) to measure noise, and synthetic held-out
- instances so we do not tune to the 12 public ones.</p></div>
- <div class="card soft" style="flex:1"><p><b>Why the order:</b> B, C, D never converge, so we first made each matvec
- count (start, then solver); once L-BFGS converged with time to spare, the question became which basin, not how fast.</p></div>
-</div>''', title="How we got to the solver",
-      kicker="Seven steps, each kept only if it beat the previous default under a rule fixed in advance",
-      src="Decision log D1–D22 and experiment log E1–E25 in work_process.md. Percentages: f relative to the previous step "
-          "(negative = lower f = better), each on its own experiment's machine.",
-      notes="This is the story slide; the next four slides open each step. Emphasize the method: timing noise is ±10–30%, "
-            "so single runs cannot separate solvers; we used back-to-back pairs, A/A controls and pre-registered rules. "
-            "E18 is the example: D21 first failed its rule because of same-code noise, the A/A arm in E18b fixed that.")
+ <div class="card soft" style="flex:1.15"><p><b>How every step was decided.</b> Two solvers back to back on one machine and
+ one thread; the decision rule written in work_process.md <i>before</i> the run; an A/A arm (the same code twice) to
+ measure noise; and, from E12 on, synthetic held-out instances the rule must also pass on.</p></div>
+ <div class="card soft" style="flex:1"><p><b>Why this order.</b> B, C and D never converge in 20 s, so we first made every
+ matvec count (start, then solver). Once L-BFGS converged with time to spare, the question became <i>which basin</i>,
+ and then <i>which instance</i> we are looking at.</p></div>
+</div>''',
+      title="Roadmap: how we got to the solver",
+      kicker="Each step was kept only if it beat the previous default under a rule fixed in advance",
+      src="Decision log D1–D22 and experiment log E1–E25: work_process.md §2–§3. Tables and statistics: NOTES.md. "
+          "Percent = relative decrease of f against the previous default (lower f is better).",
+      notes="The deck follows work_process.md in order. Timing noise is ±10–30% on our machines, so single runs cannot "
+            "separate solvers; that is why every decision has a pre-registered rule and an A/A control.")
 
-# 4 baselines ------------------------------------------------------------
+# 3 baselines and improved baselines -------------------------------------
 cats = [i[:3] for i in INST[3:]]
-ch5 = grouped_vbar(cats, [("GD (baseline 1)", C_GD, [bench[i]["short"]["gd"]["f"] for i in INST[3:]]),
+ch3 = grouped_vbar(cats, [("GD (baseline 1)", C_GD, [bench[i]["short"]["gd"]["f"] for i in INST[3:]]),
                           ("Power method (baseline 2)", C_POW, [bench[i]["short"]["power"]["f"] for i in INST[3:]])],
-                   640, 470, "Final f after 5 s, from x0 (lower is better)", "{:.3f}", 0.036, [0, 0.01, 0.02, 0.03])
+                   560, 300, "Baselines: final f after 5 s from x0 (lower is better)", "{:.3f}", 0.036,
+                   [0, 0.01, 0.02, 0.03])
+st_rows = [["Start", "f(start) B_1", "End to end with GD (E2, E2b, R1)", ""],
+           ["Chirp x0 (given)", "0.995", "the baselines", ("ref", 'class="muted"')],
+           ["Random phases", "≈ 1", "same as x0 after 5 s of GD", ("✗", 'class="bad"')],
+           ["Spectral<br><span class='sub2'>phase of the bottom eigenvectors of A, by LOBPCG</span>", "0.21",
+            "GD: +17–53% on all 18 B/C/D rows; also helps power", ("✓", 'class="good"')],
+           ["SDR<br><span class='sub2'>rank-r Burer–Monteiro + Gaussian rounding (De Maio 2008)</span>", "0.13",
+            "beats x0 on most rows, loses to spectral on all: the relaxation eats the time", ("✗", 'class="bad"')]]
 slide(f'''<div class="cols">
 <div class="col" style="flex:0.95">
-  <div class="card formula"><div class="eq">phase((λI − A)x) = phase(x − Ax / λ)</div>
-  <p>The power method (PMLI, Soltanalian &amp; Stoica) is a projected-gradient step with step size
-  1/λ<sub>max</sub> ≈ 1/13, while the useful curvature is 0.01–1.</p></div>
-  <ol class="steps">
-   <li>{num(1)}<div><b>GD on the phases</b> θ, with ∇f = (2/N)·Im(x̄ ⊙ Ax) and Armijo backtracking: beats power on all
-   9 B/C/D instances (<span class='nw'>4–25%</span> at 5 s)</div></li>
-   <li>{num(2)}<div><b>Neither converges</b> on B/C/D in 20 s: still 7–10× above λ<sub>min</sub> and going down</div></li>
-   <li>{num(3)}<div><b>Made fair and strong</b>: complex64 matvecs, a 1% λ<sub>max</sub> estimate (0.22 s, not 0.95 s on D)</div></li>
-  </ol>
+  <div class="card formula"><div class="eq" style="font-size:24px">phase((λI − A)x) = phase(x − Ax / λ)</div>
+  <p>The power method (PMLI, Soltanalian &amp; Stoica 2014) is projected gradient with step 1/λ<sub>max</sub> ≈ 1/13,
+  while the useful curvature is 0.01–1. GD with Armijo picks its own step and beats it on all 9 B/C/D instances.</p></div>
+  <div class="chart">{ch3}</div>
 </div>
-<div class="col chart">{ch5}</div></div>''',
-      title="Where we started: the two baselines",
-      kicker="Diagnosis: the problem is iteration-limited, so the lever is more value per matvec",
-      src="bench.json: baselines v2, 1 thread, M4, 2026-11-20 (D11, B1). Gradient checked by finite differences (V1), MM "
-          "monotonicity checked in float64 (V2).",
-      notes="MM view: λI − A ⪰ 0 makes the step monotone, but the majorizer λmax·I is far too loose, so each step is "
-            "tiny. GD estimates the step by backtracking and carries it over between iterations.")
-
-# 5 starting points ------------------------------------------------------
-st_rows = [["Start", "Idea (source)", "f(start) B_1", "End to end", "Verdict"],
-           ["Chirp x0", "given starting point", "0.995", "reference", ("—", 'class="muted"')],
-           ["Random phases", "no structure", "≈ 1", "same as x0 after 5 s of GD (R1)", ("✗", 'class="bad"')],
-           ["Spectral", "phase of the bottom eigenvectors of A; LOBPCG in timed chunks", "0.21",
-            "+17–53% over x0 (E2); best start in E8", ("✓ default", 'class="good"')],
-           ["SDR", "rank-r Burer–Monteiro + Gaussian rounding (De Maio 2008)", "0.13", "loses to spectral on every row: "
-            "4–20 iterations fit on D (E2, E3)", ("✗ as a start", 'class="bad"')],
-           ["Quiet tone", "the single quietest frequency", "0.20", "L-BFGS stops early: 12% regret at 20 s (E8)",
-            ("✗", 'class="bad"')],
-           ["Quiet path", "dynamic programming through free time-frequency cells", "0.20",
-            "9% regret on public; +31% on dominant inputs (E21b)", ("✓ dominant/spot", 'class="good"')],
-           ["Portfolio", "all of the above, keep the best", "0.20", "4.0% / 2.5% regret vs 2.4% / 0.9% spectral (E8)",
-            ("✗", 'class="bad"')],
-           ["Wanted-signal", "phase of the wanted chirps s<sub>j</sub> (J > 0)", "—", "= A/A noise; spectral already "
-            "covers them (E19)", ("✗", 'class="bad"')]]
-slide(f'''<div class="cols"><div class="col" style="flex:2.55">{table_html(st_rows, "tbl starts")}</div>
 <div class="col">
- <div class="tile wide"><div class="stat">5 s &gt; 60 s</div><p>5 s of GD from phase(v<sub>min</sub>) beat 60 s of GD
- from the chirp (R1, C_1)</p></div>
- <div class="tile wide"><p><b>A rough eigenvector is enough.</b> 20 LOBPCG iterations (0.36 s) give f = 0.225 against
- 0.233 for the exact one (D5).</p></div>
- <div class="tile wide"><p><b>The start picks a basin.</b> f(start) does not predict the final f (Spearman −0.02), and
- it stops improving after ~1 s (E25).</p></div>
-</div></div>''', title="Starting points we tried",
-      kicker="Eight ways to start; the cheapest good one won, and a better f(start) did not mean a better end",
-      src="f(start) on B_1 from E1 / V3. Regret = % above the best combination of each instance and run, averaged over "
-          "B_1, C_1, D_1 (E8). The spectral start uses 35% of the budget (D12).",
-      notes="Why spectral works: the bottom eigenvectors of A span the quiet subspace (about 10% of the eigenvalues are "
-            "below 0.01); taking the phase projects onto the torus. Why SDR loses: its rounding is the best start, but "
-            "the relaxation costs the time that the local solver needed. SDR came back later as a multistart at small N.")
+  <p class="tcap">Improved baselines: the same GD / power from better starting points (stage 1)</p>
+  {table_html(st_rows, "tbl esc wrap")}
+  <div class="card formula"><p><b>Finding:</b> on B, C, D nothing converges in 20 s (still 7–10× above λ<sub>min</sub>):
+  the problem is <b>iteration-limited</b>. 5 s of GD from the spectral start beat 60 s from the chirp (R1). Type A is
+  solved to a certified optimum by both baselines in milliseconds, so every group ties there (E4).</p></div>
+</div></div>''',
+      title="Baselines, and improved baselines with better starts",
+      kicker="Both baselines reimplemented (complex64, a fair λmax); then the first lever: where to start",
+      src="bench.json (baselines v2, M4, D11). Stage 1: E1–E3, E2b (WIN-I5-120U), D7/D9. LOBPCG runs in timed chunks "
+          "(D10) and gets 35% of the budget (D12, E6).",
+      notes="Why the spectral start works: about 10% of the eigenvalues of A are below 0.01, a quiet subspace; the bottom "
+            "eigenvectors live there and taking the phase projects onto the torus. A rough eigenvector is enough "
+            "(20 LOBPCG iterations: f 0.225 vs 0.233 exact). SDR gives the lowest f(start), yet loses end to end: on D "
+            "only 4–20 Burer–Monteiro iterations fit.")
 
-# 6 local solvers --------------------------------------------------------
+# 4 main algorithm ---------------------------------------------------------
 regret = [("GD from the chirp (baseline)", 68.5, 41.4), ("GD from spectral (stage 1)", 46.2, 17.6),
           ("Coordinate descent", 29.4, 10.5), ("CD, then L-BFGS", 11.9, 2.6), ("L-BFGS (chosen)", 2.4, 0.9)]
 
 
-def regret_chart(w=620, h=380):
-    l, r, t, b = 220, 50, 62, 10
+def regret_chart(w=600, h=360):
+    l, r, t, b = 215, 50, 62, 10
     pw, ph = w - l - r, h - t - b
     vmax = 75
     bh = ph / len(regret)
@@ -175,179 +163,275 @@ def regret_chart(w=620, h=380):
     return "".join(o)
 
 
-solvers = [("GD + Armijo", "one step size for all directions; slow on a badly conditioned problem", "baseline"),
-           ("Power method / MM", "majorizer λ<sub>max</sub>·I: always monotone, steps far too short", "baseline"),
-           ("Gershgorin MM", "diagonal majorizer D ⪰ A: still monotone, but D/λ<sub>max</sub> ≈ 4–6 on B/C, so 5× "
-                             "shorter steps", "V3 ✗"),
-           ("Coordinate descent", "exact minimum per phase; a sweep costs 9–13 ms in Python vs 2.9 ms for a matvec",
-            "E7, E8 ✗"),
-           ("L-BFGS on θ", "learns curvature from the last 10 gradient pairs; memory 20–80 did not help (E17)",
-            "E7, E8 ✓"),
-           ("Precision", "complex64 matvecs are ~2× faster; float32 stalls L-BFGS early → finish in complex128 "
-                         "(−1.35% / −0.82%)", "E9, E10 ✓")]
+solvers = [("GD + Armijo", "one step size for every direction: slow when curvature spans 0.01–13", "baseline"),
+           ("Power method / MM", "majorizer λ<sub>max</sub>·I: always monotone, but steps far too short", "baseline"),
+           ("Gershgorin MM", "diagonal majorizer D ⪰ A; D/λ<sub>max</sub> ≈ 4–6 on B/C, so 5× shorter steps "
+                             "than power (0.060 on B_1 in 2 s)", "V3 ✗"),
+           ("Coordinate descent", "exact minimum per phase; one sweep costs 9–13 ms in Python vs 2.9 ms per matvec",
+            "E7 ✗"),
+           ("L-BFGS on the phases θ", "∇f = (2/N)·Im(x̄ ⊙ Ax), memory 10; learns the curvature from the last gradients. "
+                                      "Memory 20–80 did not help", "E7, E17 ✓"),
+           ("Arithmetic", "complex64 matvecs ~2× faster; when float32 stalls, finish in complex128 (−1.35% / −0.82%)",
+            "D11, E9, E10 ✓")]
 li = "".join(f'<li><div><b>{a}</b> <span class="ref2">{c}</span><br>{b}</div></li>' for a, b, c in solvers)
 slide(f'''<div class="cols"><div class="col" style="flex:1.05"><ul class="plain">{li}</ul></div>
 <div class="col chart">{regret_chart()}
-<p class="small">All rows from the spectral start except the baseline; same 3 instances, both runs, 2 repeats, back to
-back. L-BFGS wins both run lengths, so the solver does not branch on max_time (D15).</p></div></div>''',
-      title="Local solvers we tried",
-      kicker="The problem is badly conditioned, so the winner is the method that adapts to curvature: L-BFGS",
-      src="E8: 16 combinations of start × main algorithm × start budget, B_1/C_1/D_1, 2 repeats (WIN-I5-120U). "
-          "V3: correctness and cost checks of the v0.1 solvers.",
-      notes="The gradient in θ is cheap: one matvec. L-BFGS needs no line search tuning beyond scipy's. The gain is "
-            "largest where iterations are scarcest (D_1, 5 s: +47% over stage 1). Coordinate descent would be "
-            "competitive in a compiled language; in Python the per-coordinate loop dominates.")
+<p class="small"><b>Why L-BFGS:</b> A is badly conditioned (λ<sub>max</sub> ≈ 13 against useful curvatures of
+0.01–1), so a method that estimates curvature wins, most where iterations are scarcest: D_1 in 5 s, +47% over stage 1
+(E7). Model v0.1 (D13, D14).</p></div></div>''',
+      title="Choosing the main algorithm: L-BFGS on the phases",
+      kicker="Five local solvers tried from the same start, back to back; L-BFGS wins both run lengths",
+      src="E8: 16 combinations of start × main algorithm × start budget, B_1/C_1/D_1, both runs, 2 repeats "
+          "(WIN-I5-120U). V3: correctness and cost checks. E17: L-BFGS memory sweep, closed negative.",
+      notes="Gradient checked against finite differences (V1: 1e-9 in complex128). Coordinate descent would be "
+            "competitive in compiled code; in Python the per-coordinate loop dominates.")
 
-# 7 escaping local minima ------------------------------------------------
-esc = [["Method", "Idea", "Result", ""],
-       ["Random kicks", "x·e<sup>iσξ</sup>, re-polish (iterated local search)", "σ ≤ 0.3 rad falls back; σ = 1: −1.6 to "
-        "−1.8% vs multistart (E10, E12)", ("✗", 'class="bad"')],
-       ["Multistart", "L-BFGS from runner-up spectral, tone and path starts", "−3.4% at 20 s, better on 9/9 (E10)",
-        ("✓ D17", 'class="good"')],
-       ["Rank-2 lift", "step along the certificate eigenvector of S (Boumal)", "0.00% (E11); converged +4–21% but "
-        "~40 s extra (E11b)", ("✗", 'class="bad"')],
-       ["Guided kick", "kick the samples where the escape vector lives", "+0.89%, below blind multistart (E11)",
-        ("✗", 'class="bad"')],
-       ["Window LNS", "re-solve a window, keep the rest fixed", "0 windows accepted on 9 instances (E15)",
-        ("✗", 'class="bad"')],
-       ["Relax and round", "rank-2 relaxation from a random start, round, polish", "+3.7% vs multistart, but only with "
-        "≥ 10 s left (E12)", ("~", 'class="muted"')],
-       ["relax_spec", "same, warm-started from spectral candidates, 200 products", "+1.6% at 3 s, +2.5% at 6 s left "
-        "(E16)", ("✓ D21", 'class="good"')],
-       ["SDR multistart", "rank-16 Burer–Monteiro + many roundings, for small N", "removes seed dependence; −6% on "
-        "held-out (E13, E14)", ("✓ D19", 'class="good"')]]
-diag = [("Flat local minimum", "θ-Hessian positive definite at the stall point (E9b)"),
-        ("Provably not global", "λ<sub>min</sub>(S) ≈ −0.05, S = A − Diag(y): 280–600 negative directions (V4)"),
-        ("No small way out", "every window of up to N/4 samples is already certified optimal (E15)")]
+# 5 combination for 5 s and 20 s ------------------------------------------
+e8 = [["Start + main algorithm (start share 0.35)", "5 s regret", "20 s regret"],
+      ["Spectral + L-BFGS", ("2.4%", 'class="gain"'), ("0.9%", 'class="gain"')],
+      ["Portfolio (all starts) + L-BFGS", "4.0%", "2.5%"],
+      ["Quiet path + L-BFGS", "3.7%", "9.1%"],
+      ["Chirp + L-BFGS", "4.7%", "8.4%"],
+      ["Quiet tone + L-BFGS", "5.6%", "12.3%"],
+      ["Spectral + CD, then L-BFGS", "11.9%", "2.6%"]]
+e6 = [["Start share", "0.15", "0.25", "0.35", "0.5", "0.65"],
+      ["C_1, 5 s", "0.0174", "0.0152", ("0.0141", 'class="gain"'), "0.0149", "0.0162"],
+      ["D_1, 5 s", "0.0253", "0.0227", ("0.0215", 'class="gain"'), "0.0220", "0.0227"]]
+slide(f'''<div class="cols">
+<div class="col"><p class="tcap">Which start goes with L-BFGS? (E8, regret vs the best of 16)</p>{table_html(e8, "tbl esc")}
+<p class="small">The same combination wins both runs (cross-regret 0), so the start and the main algorithm do
+<b>not</b> branch on max_time (D15). From the chirp, tone or path, L-BFGS stops early in the 20 s run.</p></div>
+<div class="col"><p class="tcap">How much of the budget for the start? (E6, spectral + GD)</p>{table_html(e6, "tbl esc")}
+<div class="card formula"><p><b>0.35 of the budget</b>: less starves the start, more starves the descent (D12). The start
+itself stops improving after ~1 s (E25), which matters for the 20 s run.</p></div>
+<div class="card soft"><p><b>So what differs between 5 s and 20 s?</b> Not the algorithm, but the <b>time left after
+L-BFGS converges</b>: about 0–3 s in the 5 s run, 6–12 s in the 20 s run (slide 6). That is where the two runs
+diverge (D16).</p></div></div></div>''',
+      title="One combination for both runs: spectral start + L-BFGS",
+      kicker="16 combinations of start × algorithm × start budget, in the 5 s and the 20 s run",
+      src="E8 report: code/results/e8_run_length_report.md (WIN-I5-120U). E6: e6_init_frac.json. E25: start budget "
+          "0.35 vs caps of 2 / 1 / 0.5 s (e12_init_budget_report.md).",
+      notes="Regret = % above the best combination of each instance and run, averaged over B_1, C_1, D_1. The 0.35 "
+            "share was re-tuned after the LOBPCG time fix (D10); 0.3 vs 0.35 is within noise. E25 showed a cap of ~2 s "
+            "on the start only pays together with a stage that uses the freed time.")
+
+# 6 the new problem: local minima -----------------------------------------
+ch6 = stacked_hbar(["B/C, 5 s", "D, 5 s", "B/C, 20 s", "D, 20 s"],
+                   [("Spectral start", "var(--s-ours-1)", [1.3, 1.3, 5.1, 5.1]),
+                    ("L-BFGS until it stops", "var(--s-ours)", [0.7, 3.2, 1.0, 6.6]),
+                    ("Unused", "#c9d2d8", [2.5, 0.0, 11.9, 6.3])],
+                   600, 300, "Where the time went with spectral + L-BFGS alone (s)", [0, 3, 6, 9, 12, 15, 18])
+diag = [("Why it stops: float32", "complex64 L-BFGS stops when f no longer changes in float32; a complex128 "
+                                  "continuation gains 0–1% and stops too (E9)"),
+        ("A real local minimum", "the θ-Hessian at the stop point is positive definite: flat, not a saddle (E9b)"),
+        ("Provably not global", "λ<sub>min</sub>(A − Diag(y)) ≈ −0.05: the dual certificate fails (V4)"),
+        ("Other basins are better", "different seeds end up to 2.4% apart, 8% on C; f(start) does not predict "
+                                    "the final f (E9, E25)")]
 dl = "".join(f'<li>{num(k + 1, "dark")}<div><b>{a}</b><br>{b}</div></li>' for k, (a, b) in enumerate(diag))
-slide(f'''<div class="cols"><div class="col" style="flex:0.85"><p class="tcap">Diagnosis at the point where L-BFGS stops</p>
-<ol class="steps">{dl}</ol>
-<div class="card formula"><p><b>Lesson:</b> leaving x* locally fails; landing in a new basin works. The certificate's
-escape is really a good restart from a relaxed point.</p></div></div>
-<div class="col" style="flex:1.6">{table_html(esc, "tbl esc")}</div></div>''',
-      title="Escaping local minima: what we tried",
-      kicker="After about 1 s L-BFGS has converged; the rest of the budget is about finding a better basin",
-      src="Percentages: change in f against the stage named (negative = better for kicks/multistart rows vs no exploration; "
-          "positive gains for relax rows vs multistart). E11–E16 on public + synthetic held-out instances.",
-      notes="Boumal's Cor. 3.10: if S has a negative eigenvalue, the rank-2 lift along it is a strict descent direction. "
-            "E11b showed the theory holds; E11 failed because the rank-2 descent was not converged and only the best "
-            "rounding was polished. Because the relaxation is so loose, a point that really descends is far from x*: "
-            "relax_rand from a random start did as well as from the lift (E12).")
+slide(f'''<div class="cols"><div class="col chart">{ch6}
+<div class="card soft"><p><b>Open issue O6:</b> on N = 2048, every L-BFGS variant returned after 4–13 s of an 18 s
+budget. The faster the machine, the more time is left.</p></div></div>
+<div class="col"><ol class="steps">{dl}</ol>
+<div class="banner">So the leftover time should buy a <b>different basin</b>, not more descent in this one.</div></div></div>''',
+      title="The new problem: L-BFGS converges, and gets stuck",
+      kicker="Once L-BFGS was the main algorithm, the long run had seconds left over and a local minimum to leave",
+      src="Time split: E25 (M4 class machine; start share 0.35, no after-stage). E9 / E9b: B_1, C_1, 2 seeds. V4: B_1, "
+          "C_1, D_1; y<sub>n</sub> = Re(x̄<sub>n</sub>(Ax)<sub>n</sub>).",
+      notes="Certificate: if A − Diag(y) ⪰ 0 at a stationary x, x is globally optimal (it is on type A, E4). On B/C/D "
+            "it has hundreds of negative eigenvalues spread over the whole pulse.")
 
-# 8 regimes and input types ---------------------------------------------
+# 7 escaping: step, restart, rank-2 --------------------------------------
+ch7 = bars_signed(["3 s left", "6 s left", "10 s left"],
+                  [("Random step", C_GD, [-1.58, -1.78, -1.76]),
+                   ("Rank-2, random start", C_S1, [-0.48, 2.22, 3.70]),
+                   ("Rank-2, warm start", C_OURS, [1.59, 2.45, None])],
+                  560, 370, "Gain over restarting L-BFGS from other starts, by time left", -3, 4.5,
+                  [-2, 0, 2, 4])
+esc = [["What we tried", "Idea", "Result", ""],
+       ["Random step", "kick x·e<sup>iσξ</sup>, re-run L-BFGS", "σ ≤ 0.3 rad falls back into the same minimum; σ = 1 "
+        "loses to restart", ("✗", 'class="bad"')],
+       ["Restart", "L-BFGS from the runner-up spectral, tone and path starts", "−2.1% (5 s), −3.4% (20 s), 9/9 "
+        "instances (E10)", ("✓", 'class="good"')],
+       ["Rank-2 lift", "step along the certificate's escape direction (Boumal 2015)", "0.00% (E11); converged "
+        "+4–21% but ~40 s (E11b)", ("✗", 'class="bad"')],
+       ["Window search", "re-solve a window, rest fixed", "0 of 9: x* is optimal on every window ≤ N/4 (E15)",
+        ("✗", 'class="bad"')],
+       ["Rank-2 projection", "relax to rank 2, round, polish; warm-started from spectral candidates",
+        "costs seconds per round; wins once ≥ 3 s are left (E12, E16)", ("✓", 'class="good"')]]
+slide(f'''<div class="cols"><div class="col" style="flex:1.1">{table_html(esc, "tbl esc")}
+<div class="card formula"><p><b>Finding:</b> restart is very effective in most cases and cheap. Rank-2 projection costs
+a lot, but beats restart when enough time is left; random steps never pay. <b>The best escape depends on the time left.</b></p></div></div>
+<div class="col chart">{ch7}<p class="small">Paired duels from the same frozen stuck points, 9 public + 8 synthetic
+instances, rule fixed before the run (E12, E16). Warm-started relax_spec was not run at 10 s; at 6 s it beat the random
+start by +0.87%.</p></div></div>''',
+      title="Escaping local minima: step, restart or rank-2",
+      kicker="Same stuck point, same remaining time: which use of the time finds a better basin?",
+      src="E10 (M4), E11/E11b (WIN-I5-120U), E12, E15, E16 (M4). Rank-2 = Burer–Monteiro factor V ∈ ℂ<sup>N×2</sup>, "
+          "L-BFGS on the relaxation, then rounding and an L-BFGS polish.",
+      notes="E11's 0.00% was an implementation failure (unconverged rank-2 descent, polishing only the best rounding), "
+            "found in E11b. The relaxation is so loose that a rank-2 point that really descends is far from x*: it acts "
+            "as a good restart from a relaxed point, which is why the random start works as well as the lift (E12).")
+
+# 8 conditions on the time left -------------------------------------------
+tree = f'''<div class="tree">
+ <div class="tnode root"><b>After the main L-BFGS has converged</b><br>measure how long that solve took and how much
+ time is left (no branch on max_time or param.kind)</div>
+ <div class="tbranches">
+  <div class="tbr"><div class="tcond">≥ 100 more solves fit<br><span>small N: A, N ≤ ~512</span></div>
+   <div class="tnode"><b>Restarts, then SDR multistart</b><br>rank-16 Burer–Monteiro, many Gaussian roundings, each
+   polished by L-BFGS</div><p class="tev">E13, E14 (held-out): −6% vs restarts alone, and no more seed dependence → D19</p></div>
+  <div class="tbr"><div class="tcond">≥ 3 s left<br><span>typical 20 s run on N ≥ 2048</span></div>
+   <div class="tnode"><b>relax_spec rounds</b><br>rank-2 projection warm-started from the spectral candidates, until the
+   deadline</div><p class="tev">E16, E18b: +4.7% where it acts (20 s), 11/2/0 instances → D21</p></div>
+  <div class="tbr"><div class="tcond">less than 3 s left<br><span>typical 5 s run</span></div>
+   <div class="tnode"><b>Restarts</b><br>L-BFGS from the runner-up spectral, tone and path starts; keep the best</div>
+   <p class="tev">E10: −2.1% (5 s), better on 8/9 → D17</p></div>
+  <div class="tbr"><div class="tcond">nothing left<br><span>D in the 5 s run</span></div>
+   <div class="tnode"><b>Keep the L-BFGS result</b><br>the run is iteration-limited; every second went to descent</div>
+   <p class="tev">E13: no lever found at N = 4096 in 5 s</p></div>
+ </div></div>'''
+slide(f'''{tree}
+<div class="cols" style="flex:0 0 auto;gap:20px">
+ <div class="card soft" style="flex:1"><p><b>Why "solves that fit" and not N:</b> the cost of one local solve depends on N,
+ the machine and the instance; measuring it adapts to the unknown grading CPU (E13).</p></div>
+ <div class="card soft" style="flex:1"><p><b>A failed attempt on the way:</b> D21 first failed its rule (E18), on noise
+ in points where it did not even act; the A/A arm in E18b separated noise from effect.</p></div>
+</div>''',
+      title="The time left decides the next stage",
+      kicker="From slide 7: no single escape is best, so the solver checks the remaining time along the way",
+      src="regime.choose_after in code/model_v0_1_1/regime.py. Thresholds 100 solves and 3 s from E13 and E16, not tuned "
+          "further.",
+      notes="This is where the 5 s and 20 s runs really differ: same code, but the time left after the main L-BFGS "
+            "sends them down different branches. On a slower grading machine the branches shift automatically.")
+
+# 9 our own instances -----------------------------------------------------
+sets = [["Set", "What", "Built for"],
+        ["H1–H8", "new draws around public B/C/D; N = 3072; A + B; few strong interferers", "E12"],
+        ["AB, AC, BA, CD", "mixed types at N = 64, 2048, 4096", "E13"],
+        ["H01–H12", "12 new mixes, N = 64–2048", "E14, E18"],
+        ["F1–F6, G1–G2", "weak to strong wanted signals; N = 4096", "E19, E20"],
+        ["T1–T7", "interference types from the literature (next slide)", "E21–E23"]]
+lit = [["Type (literature)", "Model parameters"],
+       ["Barrage / broadband", "thousands of similar sources over the band"],
+       ["Partial-band (Aubry 2014)", "full band except free gaps"],
+       ["Spot jamming", "a few strong tones in a narrow band"],
+       ["Pulsed / hopping", "short bursts, L = 4–16"],
+       ["Swept / LFM chirp", "large chirp rate β·L"],
+       ["Dominant emitters", "a handful of strong sources"]]
+slide(f'''<div class="cols">
+<div class="col">
+ <div class="card formula"><p><b>Why:</b> the grade comes from 24 hidden instances, 4 of them mixed types, but we had
+ 12 public ones and no mixed one. Anything tuned on the 12 can overfit. We generate instances with the package's own
+ <code>problem.Instance</code> (the package is not modified).</p></div>
+ {table_html(sets, "tbl esc")}
+ <p class="small"><b>Rules:</b> the decision rule includes a synthetic-only part, written before the run; a set used for
+ a decision counts as seen, and the next decision gets a fresh one.</p>
+</div>
+<div class="col">
+ <p class="tcap">Interference types mapped from radar and RFI articles</p>{table_html(lit, "tbl esc")}
+ <div class="card soft"><p><b>It changed decisions:</b> E12 (rank-2 needed 10 s, not 6 s, once synthetic data was
+ included); E13/E14 (a 13–20% loss on small-N mixed instances, invisible on public data, fixed by SDR multistart);
+ E21a (the default was 50–60% from the best on dominant inputs).</p></div>
+</div></div>''',
+      title="Our own instances, so we do not overfit the 12 public ones",
+      kicker="Held-out test sets for every decision since E12, and a map of interference types from the literature",
+      src="NOTES.md → \"Synthetic instances: why we generate them\" and \"Input types\". Generators: experiments/"
+          "make_heldout.py, mixed_instances.py, regime_instances.py. Limit: parameter ranges come from the public data.",
+      notes="Held out means not tuned on, not independent of: the hidden generator is unknown. Instances with f ≈ 0 make "
+            "relative gains meaningless, so gains use a floor: g = Δf / max(|f|, 1e-3).")
+
+# 10 input types ----------------------------------------------------------
 def fig(key, cap):
     return f'<figure class="tfig"><div class="tdoc">{FIG[key]}</div><figcaption>{cap}</figcaption></figure>'
 
 
-slide(f'''<div class="cols" style="gap:24px">
-<div class="col" style="flex:1.55;gap:8px">
- <div class="figrow">{fig("barrage_tf", "<b>Barrage</b> (public B/C/D): energy everywhere")}
- {fig("spot_tf", "<b>Spot</b>: a few strong tones")}{fig("dom_tf", "<b>Dominant</b>: a handful of sources")}</div>
- <div class="figrow">{fig("barrage_eig", "")}{fig("spot_eig", "")}{fig("dom_eig", "")}</div>
+best = [["Input type", "Default's gap to best (20 s)", "What works best"],
+        [("Barrage (all public B/C/D)", 'class="hl"'), "3.9%", "default"],
+        ["Partial-band", "6.8%", "default (no switch passed)"],
+        ["Pulsed, swept, mixed", "1.1–2.6%", "default"],
+        [("Spot", 'class="hl2"'), "2.4%", ("+ quiet-path starts: +2–5%", 'class="gain"')],
+        [("Dominant", 'class="hl2"'), "50%", ("+ quiet-path starts: +4–40%", 'class="gain"')]]
+slide(f'''<div class="cols" style="gap:22px">
+<div class="col" style="flex:1.1;gap:6px">
+ <div class="figrow">{fig("barrage", "<b>Barrage</b> (public) · λ<sub>max</sub> 12.7")}{fig("partial", "<b>Partial-band</b> · 7.8")}
+ {fig("pulsed", "<b>Pulsed</b> · 8.1")}</div>
+ <div class="figrow">{fig("swept", "<b>Swept</b> · 7.2")}{fig("spot", "<b>Spot</b> · λ<sub>max</sub> 148")}
+ {fig("dominant", "<b>Dominant</b> · λ<sub>max</sub> 180")}</div>
 </div>
 <div class="col" style="gap:10px">
- <div class="card soft tight"><p class="ref">Time regime (measured after the main L-BFGS)</p>
- <p>≥ 100 more solves fit → SDR multistart (small N) · ≥ 3 s left → relax_spec · else iteration-limited.</p></div>
- <div class="card soft tight"><p class="ref">Input type (from the source parameters, 0.1–0.3 ms)</p>
- <p>spread_f &lt; 0.6 → <b>spot</b>; n_eff &lt; 50 → <b>dominant</b> → add tone + quiet-path starts:
- <b>+9.5% / +6.1%</b> (E22). All 12 public instances sit far from both thresholds (plane below), so it never fires on them.</p></div>
- <figure class="tfig"><div class="tdoc plane">{FIG["plane"]}</div></figure>
+ <div class="card soft tight"><p class="ref">The mapping function (first thing the solver does)</p>
+ <p>Uses only the source parameters in <code>param</code>, never the N×N matrix: spread of the energy over frequency
+ and the effective number of sources. <b>0.1–0.3 ms</b> vs 7–55 s for an eigendecomposition.
+ spread_f &lt; 0.6 → spot; n_eff &lt; 50 → dominant.</p></div>
+ {table_html(best, "tbl esc")}
+ <p class="small"><b>All public instances are one kind (barrage)</b>: the switch never fires on them, so results
+ stay as before, while dominant/spot inputs gain +9.5% / +6.1% (5 s / 20 s, E22).</p>
 </div></div>''',
-      title="Adapting to the instance: time regime and input type",
-      kicker="The 4 hidden mixed instances are unknown, so the solver measures the instance instead of reading param.kind",
-      src="Left: interference energy over time × frequency, and the eigenvalues of A (N = 512 illustrations). Right: n_eff vs "
-          "spread_f with the thresholds. From docs/input_types_illustrated.html (E21–E22).",
-      notes="Features: e_i = a_i²·min(L_i, N) per source; spread_f = entropy of energy over 64 frequency bins; n_eff = "
-            "(Σe)²/Σe². Thresholds were set from definitions and measured gaps, not tuned (E23 checks sensitivity). On "
-            "dominant inputs λmax is ~600 vs 14, the problem is iteration-limited even at N = 2048, and the quiet path "
-            "routes the pulse around the strong tones directly.")
+      title="Input types: read the instance in 0.1 ms, pick the workflow",
+      kicker="Energy of the interference over time (x) and frequency (y), one panel per type, with λmax of A",
+      src="Illustrations: docs/input_types_illustrated.html (N = 512 instances, λ<sub>max</sub> from eigvalsh). Gaps: E21a; "
+          "paths per type: E21b; confirmation on fresh instances: E22; thresholds: E23 (all WIN-I5-120U).",
+      notes="Why dominant inputs need a different start: a few strong sources make A very ill-conditioned (λmax ≈ 600 at "
+            "N = 2048 vs 14 for barrage), the run becomes iteration-limited, and the spectral start alone does not find "
+            "a good basin. The quiet-path start (dynamic programming through the free time-frequency cells) routes the "
+            "pulse around the strong tones directly. On broad inputs it is risky (single instances −38% / −49%, E23), so "
+            "it stays gated by the label.")
 
-# 9 final solver ---------------------------------------------------------
-stages = [("0", "Read the input", ["Source-parameter features → input label (spot / dominant / barrage …).",
-                                   "Spot or dominant → add tone + quiet-path starts (D22)."]),
-          ("1", "Spectral start", ["Bottom eigenvectors of A by LOBPCG in timed chunks, 35% of the budget.",
-                                   "Best of phase(v), random mixes, x0, by one block product."]),
-          ("2", "L-BFGS on the phases", ["θ ∈ ℝ<sup>N</sup>, ∇f = (2/N)·Im(x̄ ⊙ Ax), memory 10.",
-                                         "complex64; finish in complex128 when float32 stalls."]),
-          ("3", "Use the time left", ["≥ 100 solves fit → multistart, then SDR multistart.",
-                                      "≥ 3 s left → relax_spec (rank-2, round, polish).",
-                                      "Else → L-BFGS from the runner-up starts."])]
+# 11 final solver: 5 s and 20 s --------------------------------------------
+stages = [("0", "Read the input", ["Input type from the source parameters (0.1–0.3 ms).",
+                                   "Spot / dominant → add tone + quiet-path starts."]),
+          ("1", "Spectral start", ["LOBPCG in timed chunks, 35% of the budget.",
+                                   "Best of phase(v), mixes, x0."]),
+          ("2", "L-BFGS on θ", ["complex64, then complex128 when float32 stalls."]),
+          ("3", "Time left decides", ["≥ 100 solves fit → restarts + SDR multistart.", "≥ 3 s → relax_spec.",
+                                      "Else → restarts."])]
 stg = '<span class="arrow">→</span>'.join(
     f'<div class="stage{" last" if k == 3 else ""}"><div class="sh">{num(n, "dark" if k == 3 else "")}<h3>{h}</h3></div>'
     + "".join(f"<p>{x}</p>" for x in lines) + "</div>" for k, (n, h, lines) in enumerate(stages))
-slide(f'''<div class="pipe">{stg}</div>
-<div class="banner">Always: keep the best point seen, return by 0.9·max_time, fall back to x0 on any error. Same code
-for the 5 s and the 20 s run; the time left decides. Never reads param.kind.</div>''',
-      title="Our final solver",
-      kicker="Model v0.1.1: D22 (input type) on D21 (relax_spec) on D19 (multistart + SDR multistart)",
-      src="code/model_v0_1_1/solver_v011.py → regime.run_regime(after='d21', regime_map=REGIME_MAP_E22). Official grader "
-          "on all 12 public instances: all 24 runs ok (v011_d22_grader_check.log).",
-      notes="Walk through one 20 s run on B_1: ~5 s spectral start, ~1 s L-BFGS, then ~12 s of relax_spec rounds. On D "
-            "the main L-BFGS takes most of the time, so stage 3 is short. On type A (N = 64) hundreds of solves fit, so "
-            "stage 3 is SDR multistart, and the certified optimum is reached in milliseconds.")
+runs = [["Instance", "5 s run", "20 s run"],
+        ["A, small N", "converges in ms → restarts + SDR multistart (A: certified optimum)", "the same, with more roundings"],
+        ["B, C (N = 2048)", "start ~1.3 s, L-BFGS ~1 s, ~2 s left → restarts", "start ~5 s, L-BFGS ~1 s, ~12 s left → "
+                                                                              "relax_spec rounds"],
+        ["D (N = 4096)", "start + L-BFGS use the whole budget (iteration-limited)", "L-BFGS ~6–7 s, ~6 s left → "
+                                                                                    "relax_spec rounds"],
+        ["Dominant / spot", "+ tone and quiet-path starts in the portfolio", "+ tone and quiet-path starts"]]
+slide(f'''<div class="pipe small-pipe">{stg}</div>
+<p class="tcap">The chosen combination in practice: same code, the time left sends the runs down different branches</p>
+{table_html(runs, "tbl esc runs")}
+<div class="banner">Always: best point kept, return by 0.9·max_time, fall back to x0 on any error, never read param.kind.</div>''',
+      title="Final solver: the best combination for 5 s and 20 s",
+      kicker="Model v0.1.1 = D22 (input type) on D21 (relax_spec) on D19 (restarts + SDR multistart)",
+      src="code/model_v0_1_1/solver_v011.py. Timings: E25 and E21a (approximate, machine-dependent). Official grader on "
+          "all 12 public instances: all 24 runs ok (v011_d22_grader_check.log, WIN-I5-120U).",
+      notes="If the interview asks which instance properties changed decisions: time per local solve (N and machine), "
+            "the time left after L-BFGS, the strength of the wanted signals (strong → every method ties), and the "
+            "dominance / spectral concentration of the interference.")
 
-# 10 results: objective vs time (to fill) ---------------------------------
-frames = "".join(f'<div class="frame-ph"><p class="ph-t">{i} · {r}</p><p class="ph-b">chart to add</p></div>'
-                 for r in ("5 s run", "20 s run") for i in ("B_1", "C_1", "D_1"))
+# 12 results (to fill) -----------------------------------------------------
+frames = "".join(f'<div class="frame-ph"><p class="ph-t">{i} · {r}</p><p class="ph-b">objective vs time</p></div>'
+                 for r in ("5 s", "20 s") for i in ("B_1", "C_1", "D_1"))
 legend = "".join(f'<span class="lg"><i style="background:{c}"></i>{n}</span>' for n, c in
                  (("Ours (v0.1.1)", C_OURS), ("GD baseline", C_GD), ("Power baseline", C_POW)))
-slide(f'''<div class="legend">{legend}<span class="lg muted">best-so-far f against time, log scale</span></div>
-<div class="grid3 ph">{frames}</div>
-<div class="todo"><b>TO FILL:</b> run ours + GD + power back to back on one machine (bench.py with histories, all 12
-instances), then put the curves here.</div>''',
-      title="Results: objective against time",
-      kicker="Our solver and both baselines on the public instances, same machine, same session",
-      src="[machine, date, threads]",
-      notes="Placeholder. Expected story from earlier versions (E7): the spectral start alone drops f from ~1 to ~0.2, "
-            "L-BFGS then reaches in about a second what GD does not reach in 20 s.")
-
-# 11 results: values, time, memory (to fill) -----------------------------
-rows = [[("Instance", 'rowspan="2"'), ("5 s run", 'colspan="4"'), ("20 s run", 'colspan="4"')],
-        ["GD", "Power", "Ours", "Gain", "GD", "Power", "Ours", "Gain"]]
-for inst in INST:
-    rows.append([inst[:3]] + ["&nbsp;"] * 8)
-slide(f'''<div class="cols"><div class="col" style="flex:2.3">{table_html(rows, "tbl results", head_rows=2)}</div>
-<div class="col">
- <div class="frame-ph tall"><p class="ph-t">Time</p><p class="ph-b">return times per type (limit 5 s / 20 s) and where
- the budget goes</p></div>
- <div class="frame-ph tall"><p class="ph-t">Memory</p><p class="ph-b">peak memory per type, ours vs baselines</p></div>
+slide(f'''<div class="cols">
+<div class="col" style="flex:1.7;gap:10px"><div class="legend">{legend}</div><div class="grid3 ph">{frames}</div></div>
+<div class="col" style="gap:12px">
+ <div class="frame-ph tall"><p class="ph-t">Final values, all 12 instances</p><p class="ph-b">ours vs GD vs power,
+ 5 s and 20 s, gain over the better baseline</p></div>
+ <div class="frame-ph"><p class="ph-t">Time and memory</p><p class="ph-b">return times and peak memory per type</p></div>
 </div></div>
-<div class="todo"><b>TO FILL:</b> final f from the official grader (test_solver.py), all 12 instances, ours and both
-baselines on one machine; gain = improvement over the better baseline.</div>''',
-      title="Results: final values, time and memory",
-      kicker="Official grader, all 12 public instances, both runs",
+<div class="todo"><b>TO FILL:</b> run ours + GD + power back to back on one machine (bench.py with histories, and the
+official test_solver.py), all 12 public instances.</div>''',
+      title="Results on the public instances",
+      kicker="Objective against time, final values, time and memory, for our solver and both baselines",
       src="[machine, date, threads]",
-      notes="Placeholder. Known so far (different machines, so not for quoting): all 24 official runs ok; returns "
+      notes="Placeholder. Known so far, from different machines (not for quoting): all 24 official runs ok; returns "
             "4.22–4.51 s and 17.95–18.02 s; peak memory 71 MB (A), ~397 MB (B, C), 1362 MB (D), the D peak set by "
             "loading the instance.")
 
-# 12 what did not work ---------------------------------------------------
-fails = [("Better starts by relaxation", "SDR gives the best f(start), yet loses end to end: the relaxation eats the "
-                                         "time the local solver needs.", "E1–E3"),
-         ("Smarter monotone steps", "Gershgorin MM and coordinate descent are safe but slow: 5× shorter steps, or "
-                                    "Python loops.", "V3, E8"),
-         ("Local escapes", "Rank-2 lift, guided kicks, small random kicks, window LNS: x* is optimal in every small "
-                           "neighbourhood.", "E10, E11, E15"),
-         ("Tuning knobs", "L-BFGS memory 20–80, a start cap, wanted-signal starts, sweep rounding: none passed its "
-                          "rule.", "E13, E17, E19, E20"),
-         ("Off-the-shelf eigensolvers", "eigsh(SA) and shift-invert over 10 min at N = 4096; LOBPCG overshot its "
-                                        "budget by up to 80×.", "O1, D10"),
-         ("Trusting single runs", "Machine speed varied 2–4× over minutes, and a laptop went to standby mid-run.",
-          "E2b, E8, E18")]
-fc = "".join(f'<div class="card soft fail"><h3>{a}</h3><p>{b}</p><p class="ref">{c}</p></div>' for a, b, c in fails)
-slide(f'''<div class="grid3 fails">{fc}</div>
-<div class="banner">What we learned: make every matvec count first, then spend the spare time on new basins, and decide
-only from back-to-back pairs with a rule written in advance.</div>''', title="What did not work, and what we learned",
-      kicker="Most dead ends are closed for a structural reason, not for lack of tuning",
-      src="Details and numbers: work_process.md §3 (experiment log) and NOTES.md → “Tested directions”.",
-      notes="Interview prompts: the most surprising finding was that a better start (SDR) gave a worse result, and that "
-            "the certificate's escape direction led back to the same basin. Instance properties that changed decisions: "
-            "time per local solve (N), wanted-signal strength, and the number of effective sources.")
-
-# 13 AI tools ------------------------------------------------------------
+# 13 AI tools -------------------------------------------------------------
 ai = table_html([["Member", "Tool and model", "Used for"],
                  ["elalgil", "Claude Code (Claude Opus 5.5)", "baseline review and literature lookup; stage 1, models v0.1, "
-                  "v0.2 and v0.1.1; experiments E1–E8, E11/E11b, E12, E17–E22; docs and agent rules"],
+                  "v0.2 and v0.1.1; experiments E1–E8, E11/E11b, E12, E17–E23; docs and agent rules"],
                  ["eytanezer", "Claude Code (Claude Opus 5.5)", "baselines, benchmark and plotting harness, instance "
                   "statistics; E9, E10, E13–E16 (regimes, held-out set, window LNS, relax_spec)"],
                  ["leeronmohaban", "Claude Code (Claude Opus 5.5)", "independent stall check with the Hessian (E9b); "
@@ -358,5 +442,3 @@ explain it.</p>''', title="AI tools we used",
       kicker="Extra slide (not counted in the 12). Every member can explain every method and result",
       src="Source: work_process.md §6. Replace user names with real names if required.",
       notes="The handout asks which tools and models, free or paid, and for what.")
-ms = ml = n_better = 0
-gains = {"short": [], "long": []}
