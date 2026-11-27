@@ -105,7 +105,7 @@ slide(f'''{radar}
   <p class="eyebrow">Optimization 67731 · Mid-semester project · Topic 2: radar</p>
   <h1 class="big">Hiding a radar pulse in a crowded band</h1>
   <p class="sub">How we built our solver: what we tried, what failed, and why the final combination looks the way it does</p>
-  <p class="who">Group [#] · [Member 1] · [Member 2] · [Member 3]</p>
+  <p class="who">Group 18 · [Member 1] · [Member 2] · [Member 3]</p>
   <p class="when">Summarizing interview, December 2026</p>
 </div>''', dark=True,
       notes="Fill in the group number and names.")
