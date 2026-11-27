@@ -563,7 +563,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E21a | Baseline profile of the v0.1.1 default per input type (barrage = public B_1/B_2, partial-band, spot, pulsed, swept, dominant, mixed; generated, N = 2048): regret vs best known (60 s reference), seed spread, A/A, dual-bound gap, path taken; selects the types with room for E21b; rule fixed in advance | done: all 7 types show room (rule did not prune: the 60 s reference has 3× the time); per type: **T6 dominant 50–58% regret and T3 spot are iteration-limited at N = 2048 (λ_max 583–702 vs 14)**; T2 partial-band most multi-basin (spread up to 6.9%) | WIN-I5-120U | `code/experiments/e21a_baseline_profile.py`, `code/experiments/regime_instances.py`, `code/results/e21a_baseline_profile.json`, `e21a_run.log`, `e21a_report.md` |
 | E21b | Alternative paths per input type vs the default, with A/A: SDR multistart, time-frequency starts, smaller start share, relax+fit, Jacobi-preconditioned L-BFGS; types T1 (public B), T2 partial-band, T3 spot, T6 dominant; E21a's instances, seeds 2–3; exploration, rule fixed in advance | **candidates found**: time-frequency (quiet-path) starts on T6 dominant +31% and T3 spot +2–4% in both runs; start share 0.15 on T2 long +3.8%; preconditioner ≈ 0; confirmation = E22 | WIN-I5-120U | `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md` |
 | E22 | Confirmation of the regime switch "label dominant or spot → add tone/path starts" (E21b) on fresh instances: T6 ×3, T3 ×3 at N = 2048, T6 ×2 at N = 4096; default / default again (A/A) / switch; both runs; public safety check; rule fixed in advance | **passes → D22 adopted**: switched points +9.52% (5 s, 8/0 instances) and +6.09% (20 s, 6/2, just at 2 SE); N = 4096 +10.5% / +1.0%; public untouched by construction | WIN-I5-120U | `code/experiments/e22_regime_switch.py`, `code/results/e22_regime_switch.json`, `e22_run.log`, `e22_report.md` |
-| E23 | Threshold sensitivity of the input-type switch: two generated gradients (dominance: n_eff ~550 → ~8; concentration: spread_f 0.93 → 0.47), 5 levels × 2 fresh instances, N = 2048; D21 / D21 again (A/A) / quiet-path start forced; both runs; proposes thresholds, changes no default; rule fixed in advance | running (started 2026-11-27) | WIN-I5-120U | `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md` |
+| E23 | Threshold sensitivity of the input-type switch: two generated gradients (dominance: n_eff ~550 → ~8; concentration: spread_f 0.93 → 0.47), 5 levels × 2 fresh instances, N = 2048; D21 / D21 again (A/A) / quiet-path start forced; both runs; proposes thresholds, changes no default; rule fixed in advance | done: **n_eff crossover between 26 and 101, today's 50 in its middle** (path +15–28% below, −12% to −22% above); rule proposes 8.1 (20 s, one underpowered level) → needs E24, not adopted; spread_f alone has no effect (0.00%) | WIN-I5-120U | `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -2293,7 +2293,49 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   public instance stays on the default (B/C/D: n_eff 653–1340, spread_f 0.99; H: spread_f ≥ 0.88); no harmful level
   may lie inside the switch region. **E23 changes no default:** a changed threshold must be confirmed on a fresh set
   (E24).
-* **Result:** running.
+* **Result (WIN-I5-120U, 2026-11-27, one thread, plugged in, kept awake; 240 runs, 0 late, 0 errors;
+  `code/results/e23_report.md`):** validity: A/A +0.01% over 80 points (sd 3.59%, bound 0.81%). Gain of forcing the
+  quiet-path start over D21 (mean over 4 points; [the two instances] where they disagree):
+
+| gradient level | median n_eff / spread_f | label | 5 s: gain (SE) | verdict | 20 s: gain (SE) | verdict |
+|---|---|---|---|---|---|---|
+| dominance L0 (strong share 5%) | n_eff 548 | barrage | −14.5% (14.0) [−38%, +9%] | no clear | −2.4% (3.4) | no clear |
+| dominance L1 (15%) | n_eff 101 | barrage | **−11.6% (1.3)** | **harmful** | −21.5% (13.8) [−6%, −37%] | no clear |
+| dominance L2 (30%) | n_eff 25.7 | dominant | **+24.3% (5.4)** | beneficial | **+28.5% (5.0)** | beneficial |
+| dominance L3 (45%) | n_eff 8.5 | dominant | **+15.2% (1.5)** | beneficial | +2.8% (1.7) | no clear |
+| dominance L4 (65%) | n_eff 7.7 | dominant | **+24.2% (3.6)** | beneficial | **+20.3% (4.6)** | beneficial |
+| concentration L0 (band 0.75) | spread_f 0.93 | partial-band | −22.7% (15.3) [−49%, +4%] | no clear | −23.1% (16.1) [−51%, +5%] | no clear |
+| concentration L1 (0.50) | spread_f 0.83 | partial-band | +3.1% (0.4) | beneficial | +1.4% (0.2) | beneficial |
+| concentration L2 (0.35) | spread_f 0.75 | partial-band | −0.3% (0.1) | no clear | −0.1% (0.1) | no clear |
+| concentration L3 (0.20) | spread_f 0.62 | partial-band | −0.0% | no clear | −0.0% | no clear |
+| concentration L4 (0.10) | spread_f 0.47 | spot | −0.0% | no clear | −0.0% | no clear |
+
+  * **Report fix (2026-11-27, before reading the conclusions):** the first report applied the contiguity rule from
+    level 0, which is the end *close* to the public instances; the rule counts from the *far* end. Fixed in
+    `cmd_report`, report regenerated; data and rule unchanged.
+  * **Proposal by the rule:** n_eff: the 5 s run supports **n_eff < 51** (beneficial L4, L3, L2; L1 harmful), the
+    20 s run only **n_eff < 8.1** (L3 "no clear", +2.8% with SE 1.7, breaks the contiguous run although L2 is
+    +28.5%); the rule takes the more conservative, **8.1, a change that would need E24**. spread_f: no level is
+    beneficial from the far end in either run → **no threshold** (keep 0.6). E23 changes no default.
+  * **What the data show (mechanism):**
+    * **The switch's real driver is dominance, and 50 sits in the crossover.** The path start gains +15% to +28%
+      at n_eff ≤ 26 and *hurts* at n_eff ≈ 100 (−11.6% short, harmful; −21.5% long). The crossover lies between
+      n_eff 26 and 101; today's 50 is at its geometric middle (51). Moving the threshold up would switch exactly
+      where the path is harmful.
+    * **The 20 s proposal of 8.1 rests on one underpowered level** (L3 long, +2.8% < 2 SE with 4 points), next to
+      L2 long +28.5%; with 4 points per level the contiguity rule is fragile. Adopting 8.1 would give up the
+      +24–28% gains at n_eff ≈ 26.
+    * **Spectral concentration alone does nothing:** with many sources in a narrowing band (spread_f 0.75 → 0.47)
+      the path start and the spectral start reach the same point (gain 0.00%; the path start was chosen as the main
+      start on every point). The spot rule is therefore harmless but adds nothing on its own: the spot inputs that
+      gained in E21b/E22 (a few strong tones in a band) also have n_eff 6–15 < 50.
+    * **The path start is risky on broad instances:** at n_eff 548 (barrage-like) one instance lost 38%, and at
+      spread_f 0.93 (partial-band) one lost 49–51%. This is why the switch must stay label-gated (§7.8).
+  * **Recommendation (team decision):** keep n_eff < 50 (today's value; supported by the 5 s run at 51 and by the
+    crossover), do not adopt 8.1 without E24; keep spread_f < 0.6 (harmless; simplifying the label to the dominance
+    rule alone would also be possible, but needs no change). Optional E24: test n_eff < 8 vs < 50 on fresh
+    dominance instances around n_eff 8–50 if the team wants the 20 s proposal checked.
+  * **Caveats:** 2 instances × 2 seeds per level (team choice); one machine; generated instances only.
 * **Files:** `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md`.
 
 ## 4. Current state (update this section when it changes)
@@ -2345,7 +2387,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **E19** (wanted-signal starts, Track A2): **negative**, `wanted_starts` stays off.
   * **E22** (confirmation on fresh instances): **passes → D22 adopted**: +9.52% (5 s) and +6.09% (20 s) on the
     switched points; public instances untouched by construction.
-  * **TODO E23 (2026-11-25, team): threshold sensitivity / tuning of the regime labels.** The thresholds of §7.6 were
+  * **E23 done (2026-11-27):** the dominance threshold 50 sits in the middle of the measured crossover (path
+    +15–28% at n_eff ≤ 26, harmful at n_eff ≈ 100); the rule's 20 s proposal (8.1) rests on one underpowered level
+    and is not adopted (would need E24); spectral concentration alone has no effect. Thresholds unchanged.
+  * ~~TODO E23 (2026-11-25, team): threshold sensitivity / tuning of the regime labels.~~ Done, see above. The thresholds of §7.6 were
     set from definitions and measured gaps, not tuned. Step 1 (no runs): gain of the switch vs n_eff and spread_f on
     the E21b/E22 points; step 2: dominance and concentration gradients on fresh instances with the D22 path forced,
     A/A arm, rule fixed before the run, every public instance kept on the default; step 3: a changed threshold is a
@@ -2585,7 +2630,7 @@ definitions or placed in the gaps between our measured instances.
 |---|---|---|
 | W_SOLVED | N·b² ≥ 0.5 | **experiments**: E13 (4.0: every method ties), E19 (0.5 on F2/F6: every arm ties); C's 0.035 behaves like B |
 | SPREAD_SPOT | spread_f < 0.6 | **measured gap**: A 0.38–0.47 vs every B/C/D/H instance 0.88–0.99 |
-| N_EFF_DOMINANT | n_eff < 50 | **definition + measured gap**: "a few sources" (designs with 5–32 strong sources) vs public B/C/D 653–1340 |
+| N_EFF_DOMINANT | n_eff < 50 | **definition + measured gap**, then **checked by E23**: the path's gain crosses from +15–28% (n_eff ≤ 26) to harmful (n_eff ≈ 100); 50 is at the crossover's geometric middle |
 | MAJOR / MINOR | 0.5 / 0.25 | definition: a majority / a substantial quarter of the energy |
 | TONE_FRAC, BURST_L | N/4, 16 samples | our choice (lasts a large part of the pulse / matches short bursts of 4–16 samples) |
 | CHIRP_SWEEP | 0.05 cycles/sample | our choice (a small fraction of the band; the public instances come out 13% chirped) |
@@ -2629,7 +2674,9 @@ The public B/C/D are far from both D22 thresholds (spread 0.99 vs 0.6; n_eff in 
   chirps spread (found while drawing `docs/input_types_illustrated.html`, 2026-11-27).
 * **Generated partial-band gaps are not fully empty:** the generator starts chirped sources outside the gaps, but they
   then sweep into them (visible as diagonal streaks in the illustrated document).
-* **TODO: E23, threshold sensitivity / tuning** (see §4 and `NOTES.md` queue item 4).
+* **E23 (2026-11-27), threshold sensitivity:** the dominance threshold 50 lies in the middle of the measured
+  crossover (the path helps by 15–28% at n_eff ≤ 26 and hurts at n_eff ≈ 100); spectral concentration alone
+  (many sources in a narrow band) gives no gain, so the spot rule is harmless but not what drives D22. See §3 E23.
 
 ### 7.10 Likely interview questions (short answers)
 * *Why not `param.kind`?* Forbidden, not part of the documented field list, and meaningless for mixed instances.

@@ -765,6 +765,28 @@ default run twice as the A/A control; `work_process.md` E22, D22.
 Pooled: +9.52% (5 s) and +6.09% (20 s) on the switched points; both runs pass → **D22 adopted**. Public instances are
 labeled barrage / solved-wanted, so the switch never fires on them.
 
+## Results: E23 threshold sensitivity of the input-type switch (2026-11-27, WIN-I5-120U)
+Gain of forcing the quiet-path start over D21 along two generated gradients (2 fresh instances × 2 seeds per level;
+`work_process.md` E23):
+
+| gradient level | median n_eff / spread_f | label | 5 s: gain (SE) | verdict | 20 s: gain (SE) | verdict |
+|---|---|---|---|---|---|---|
+| dominance L0 (strong share 5%) | n_eff 548 | barrage | −14.5% (14.0) [−38%, +9%] | no clear | −2.4% (3.4) | no clear |
+| dominance L1 (15%) | n_eff 101 | barrage | **−11.6% (1.3)** | **harmful** | −21.5% (13.8) [−6%, −37%] | no clear |
+| dominance L2 (30%) | n_eff 25.7 | dominant | **+24.3% (5.4)** | beneficial | **+28.5% (5.0)** | beneficial |
+| dominance L3 (45%) | n_eff 8.5 | dominant | **+15.2% (1.5)** | beneficial | +2.8% (1.7) | no clear |
+| dominance L4 (65%) | n_eff 7.7 | dominant | **+24.2% (3.6)** | beneficial | **+20.3% (4.6)** | beneficial |
+| concentration L0 (band 0.75) | spread_f 0.93 | partial-band | −22.7% (15.3) [−49%, +4%] | no clear | −23.1% (16.1) [−51%, +5%] | no clear |
+| concentration L1 (0.50) | spread_f 0.83 | partial-band | +3.1% (0.4) | beneficial | +1.4% (0.2) | beneficial |
+| concentration L2 (0.35) | spread_f 0.75 | partial-band | −0.3% (0.1) | no clear | −0.1% (0.1) | no clear |
+| concentration L3 (0.20) | spread_f 0.62 | partial-band | −0.0% | no clear | −0.0% | no clear |
+| concentration L4 (0.10) | spread_f 0.47 | spot | −0.0% | no clear | −0.0% | no clear |
+
+* **Dominance threshold 50 confirmed by the crossover** (between n_eff 26 and 101); the rule's 20 s proposal (8.1)
+  rests on one underpowered level and was not adopted.
+* **Spectral concentration alone has no effect** (both starts reach the same point); the path is risky on broad
+  inputs (single instances −38% / −49%), so it must stay label-gated.
+
 ## Ideas queue
 Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
 `work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),
@@ -790,7 +812,9 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
    for B/C-like instances at 6 s (+0.64% / +0.77%) and not for D (see "Results: E20 per input type"); (c) an explicit regime label (strong-wanted / small-N crowded /
    converging / iteration-limited) logged in every run would show which branch each hidden-like instance takes.
    Keep it continuous and measured (4 of the 24 hidden instances mix types), never `param.kind`.
-4. **TODO E23: threshold sensitivity and tuning of the regime labels** (2026-11-25, team). The label thresholds
+4. **~~TODO E23~~ done 2026-11-27** (threshold sensitivity: n_eff 50 sits in the crossover; spread_f alone has
+   no effect; see "Results: E23"). Optional follow-up E24 only if the team wants the 20 s proposal n_eff < 8
+   checked. Original plan, kept for the record: The label thresholds
    (`regime.py`: SPREAD_SPOT 0.6, N_EFF_DOMINANT 50, W_SOLVED 0.5, ...) were set from definitions and the gaps
    between known instances, not tuned (`work_process.md` §7.6). D22 depends on two of them. Plan:
    * **Step 1, no runs:** plot each switched point's gain (E21b, E22) against its n_eff and spread_f. If the gain

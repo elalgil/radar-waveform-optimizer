@@ -219,13 +219,17 @@ def cmd_report(a):
                 aat = [_g(v[REF]["f"], v[AA]["f"]) for v in P.values()]
                 L.append(f"| {lev} | {x:.2f} | {np.median(fv):.3g} | {', '.join(labs)} | {pct(m)} ({100 * se:.2f}) | "
                          + ", ".join(pct(np.mean(x_)) for x_ in inst.values()) + f" | {pct(np.mean(aat))} | {verdict} |")
+            # Level 0 is the end CLOSE to the public instances (n_eff ~550 / spread_f 0.93), the last level the far end
+            # (n_eff ~8 / spread_f 0.47). The rule counts the contiguous beneficial levels from the FAR end. (Fixed
+            # 2026-11-27 after the first report: the loop had started at level 0, the close end; rule unchanged.)
             run_ben, thr = [], None
-            for lev, fv, verdict in levels:              # ordered far -> close to the public instances
-                if verdict == "beneficial" and len(run_ben) == lev:
-                    run_ben.append((lev, fv))
+            for lev, fv, verdict in sorted(levels, key=lambda t: -t[0]):
+                if verdict != "beneficial":
+                    break
+                run_ben.append((lev, fv))
             if run_ben:
                 last = run_ben[-1]
-                nxt = next((fv for lev, fv, _ in levels if lev == last[0] + 1), None)
+                nxt = next((fv for lev, fv, _ in levels if lev == last[0] - 1), None)
                 if nxt is None:
                     thr = CAP[feat]
                 elif feat == "n_eff":
