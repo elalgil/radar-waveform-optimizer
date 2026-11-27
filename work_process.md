@@ -564,6 +564,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E21b | Alternative paths per input type vs the default, with A/A: SDR multistart, time-frequency starts, smaller start share, relax+fit, Jacobi-preconditioned L-BFGS; types T1 (public B), T2 partial-band, T3 spot, T6 dominant; E21a's instances, seeds 2–3; exploration, rule fixed in advance | **candidates found**: time-frequency (quiet-path) starts on T6 dominant +31% and T3 spot +2–4% in both runs; start share 0.15 on T2 long +3.8%; preconditioner ≈ 0; confirmation = E22 | WIN-I5-120U | `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md` |
 | E22 | Confirmation of the regime switch "label dominant or spot → add tone/path starts" (E21b) on fresh instances: T6 ×3, T3 ×3 at N = 2048, T6 ×2 at N = 4096; default / default again (A/A) / switch; both runs; public safety check; rule fixed in advance | **passes → D22 adopted**: switched points +9.52% (5 s, 8/0 instances) and +6.09% (20 s, 6/2, just at 2 SE); N = 4096 +10.5% / +1.0%; public untouched by construction | WIN-I5-120U | `code/experiments/e22_regime_switch.py`, `code/results/e22_regime_switch.json`, `e22_run.log`, `e22_report.md` |
 | E23 | Threshold sensitivity of the input-type switch: two generated gradients (dominance: n_eff ~550 → ~8; concentration: spread_f 0.93 → 0.47), 5 levels × 2 fresh instances, N = 2048; D21 / D21 again (A/A) / quiet-path start forced; both runs; proposes thresholds, changes no default; rule fixed in advance | done: **n_eff crossover between 26 and 101, today's 50 in its middle** (path +15–28% below, −12% to −22% above); rule proposes 8.1 (20 s, one underpowered level) → needs E24, not adopted; spread_f alone has no effect (0.00%) | WIN-I5-120U | `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md` |
+| FR | Final run: the submitted `code/solver.py` on all 12 public + 71 generated instances (every generated instance an experiment ran), both runs, through the grader's runner | done: **166/166 ok**, latest 4.50 s / 18.00 s, peak 1.8 GB | M4PRO | `code/experiments/final_run.py`, `code/results/final_run.{json,log}`, `final_run_report.md` |
 | E25 | Start budget: spectral + L-BFGS (D15) with the start at 0.35 vs capped at 2 / 1 / 0.5 s; start f, final f, idle time; 9 B/C/D, both runs, 3 repeats | done | M4 | `code/experiments/e12_init_budget.py`, `code/results/e12_init_budget.{json,log}`, `e12_init_budget_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
@@ -2387,6 +2388,39 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   * **Next:** D17 against D17 + cap 2 s, long run, 9 instances × 3 repeats (~30 min). Adopt the cap only with
     D17 and only if that run confirms it. That also answers whether more exploration runs beat a deeper start.
 
+### FR. Final run of the submitted solver on every instance (2026-11-27, eytanezer)
+* **Question:** does the submitted solver (`code/solver.py`, the D22 default) return a valid point in time on every
+  instance we have, and what does it reach? A record of the final solver, not a comparison: no decision.
+* **Setup:** `code/experiments/final_run.py`. Instances: the 12 public ones and the 71 generated instances that some
+  experiment ran (team choice; generated but never run, and left out: K1, K4-K6 of E18b, F1, F3-F5 of E19):
+  H1-H8 (E12), AB, AB1, AC, BA, CD (E13), H01-H12 (E14), K2, K3 (E18b), F2, F6 (E19), G1, G2 (E20), T2-T7 ×2
+  (E21), the 8 E22 points, the 20 E23 gradient instances. Each was rebuilt with its experiment's call and seed,
+  saved with the package's `save_npz`, loaded back with `problem.load`, and its A checked equal to the generator's
+  **exactly** (all 71; the input labels also match E22/E23's). Every run goes through
+  `radar_package/common/runner.run`, the grader's own function (fresh process, untimed load, the clock from the
+  `solver()` call); one run per instance and length, as in grading. M4PRO, one thread, kept awake
+  (`caffeinate -i`), nothing else running, 2026-11-27 12:16-12:55.
+* **Result:** **166/166 runs `ok`** (0 late, 0 errors); latest return 4.50 s (short) and 18.00 s (long); peak
+  memory 1.8 GB (D-size instances). Every value is in `code/results/final_run_report.md`.
+* **Analysis views (no decision):**
+  * 20 s vs 5 s, by input label, mean of (f_short − f_long) / max(|f_short|, 1e-2): barrage +4.5% (22 instances),
+    swept +5.7% (9), mixed +9.7% (2), pulsed +5.6% (2), partial-band +3.0% (10), dominant +1.3% (19), spot +0.5%
+    (11), solved-wanted +0.2% (8; at the certified optimum already in 5 s).
+  * **The 20 s run ends higher than the 5 s run on 4 instances:** H09 −2.83%, D_1 −0.47%, C_3 −0.18%, H07 −0.07%.
+    D_1 repeats the packed-zip check earlier the same day (long 0.01155483883 both times; short 0.01150066443 vs
+    0.01150066437), so on D_1 it is a reproducible property of the solver, not timing noise. Likely cause
+    (inferred, not measured): the long run gives the spectral start 0.35 × 18 s instead of 0.35 × 4.5 s, and L-BFGS
+    then converges in a different basin. (Interview: "when did your solver lose?")
+  * **Same-machine repeat noise:** the 24 public runs were also run by the packed-zip check that morning (same
+    code, same machine). The values differ by up to 1.95% (C_3 long; B_3/C_1 short +0.55-0.59%, C_2 long
+    −0.77%), the rest by ≤ 0.07%. So differences below ~2% between two single runs here are within noise.
+* **Conclusion:** the submission returns in time with a valid point on all 83 instances and both run lengths on
+  this machine. Not shown: behaviour on the grader's (unknown, possibly slower) CPU; the Windows laptop's last
+  grader check (D22, public only) is `code/results/v011_d22_grader_check.log`.
+* **Files:** `code/experiments/final_run.py` (`build` / `run` / `report`), `code/results/final_run.json`,
+  `final_run.log`, `final_run_report.md`; the instance files are rebuilt by `build` into
+  `code/results/final_instances/` (git-ignored).
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -2437,6 +2471,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   `ok`**, latest 4.50 s (short) / 18.00 s (long), A at its certified optimum, peak memory 1.8 GB on D
   (`code/results/submission_grader_check.log`; one thread, kept awake, nothing else running). Still missing for
   the zip: `slides.pdf` and the group number in the file name.
+* **Final run (FR, 2026-11-27, eytanezer, M4PRO):** the submitted `code/solver.py` on all 12 public + 71 generated instances, both runs, through the grader's runner: **166/166 `ok`**, latest 4.50 s / 18.00 s. The 20 s run ends higher than the 5 s run on H09, D_1, C_3, H07 (D_1 reproducible). Values: `code/results/final_run_report.md`.
 * **Being run:** nothing. Done on 2026-11-23 (WIN-I5-120U):
   * **E18** (D21 vs D19): failed its rule on same-code noise; the default went back to D19 for a few hours.
   * **E18b** (noise-aware re-check, A/A arm, decided on points where D21 acts): **passed → D21 is the default**
@@ -2596,7 +2631,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 | who | tool / model | used for |
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20); the machine registry rule (`code/machine.py`); E17 (L-BFGS memory, `experiments/e17_lbfgs_memory.py`); the D21 port into v0.1.1 (`regime.choose_after`) and its re-check E18 (`experiments/e18_d21_check.py`) and the noise-aware re-check E18b (`experiments/e18b_d21_noise.py`); the review of open research leads, the E19/E20 plans, the synthetic-data rationale in NOTES.md, and the coordination of two parallel Claude Code sessions that wrote the E19 (Track A2) and E20 (Track B) code (2026-11-23); the E19 review and revision (A/A arm, affected points) and its run; the ideas-queue cleanup ("Tested directions" in NOTES.md) |
-| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); cheap relax-and-round and E16 (`after.py` relax_spec, `experiments/e16_fast_relax.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`); setup of a second Mac (M4PRO) and the submission packaging (`code/solver.py`, `code/requirements.txt`) with its packed-zip grader check |
+| eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); cheap relax-and-round and E16 (`after.py` relax_spec, `experiments/e16_fast_relax.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`); setup of a second Mac (M4PRO) and the submission packaging (`code/solver.py`, `code/requirements.txt`) with its packed-zip grader check; the final run FR (`experiments/final_run.py`) |
 | leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up; the start-budget experiment E25 (`experiments/e12_init_budget.py`) |
 | _(add yours)_ | | |
 

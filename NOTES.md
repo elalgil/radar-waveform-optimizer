@@ -814,6 +814,24 @@ Gain of forcing the quiet-path start over D21 along two generated gradients (2 f
 * **Spectral concentration alone has no effect** (both starts reach the same point); the path is risky on broad
   inputs (single instances −38% / −49%), so it must stay label-gated.
 
+## Results: final run of the submitted solver (FR, 2026-11-27, M4PRO, idle, kept awake)
+`code/solver.py` on 12 public + 71 generated instances, both runs, grader's runner (`work_process.md` FR):
+166/166 `ok`, latest 4.50 s / 18.00 s, peak 1.8 GB. Full table (f short, f long, f(x0) per instance):
+`code/results/final_run_report.md`. By input label (analysis view):
+
+| label | instances | 20 s vs 5 s (mean) | 20 s ended higher |
+|---|---|---|---|
+| barrage | 22 | +4.49% | C_3 −0.18%, D_1 −0.47%, H09 −2.83% |
+| swept | 9 | +5.73% | none |
+| mixed | 2 | +9.67% | none |
+| pulsed | 2 | +5.64% | none |
+| partial-band | 10 | +2.99% | none |
+| dominant | 19 | +1.32% | H07 −0.07% |
+| spot | 11 | +0.52% | none |
+| solved-wanted | 8 | +0.20% | none |
+
+Same code and machine, two single runs of the public set the same day: differences up to 1.95% (C_3 long).
+
 ## Ideas queue
 Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
 `work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),
