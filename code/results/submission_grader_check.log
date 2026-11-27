@@ -1,0 +1,26 @@
+machine: M4PRO, 2026-11-27 11:56, 1 thread, kept awake (caffeinate -i); packed submission zip unpacked into a fresh radar_package; solver.py = D22 default
+instance   run   status     time        objective  memory
+A_1.npz    short ok         4.45     -3.650097928    79MB
+A_1.npz    long  ok        17.95     -3.650097928    78MB
+A_2.npz    short ok         4.45     -3.971315535    79MB
+A_2.npz    long  ok        17.95     -3.971315535    78MB
+A_3.npz    short ok         4.45     -3.864359296    78MB
+A_3.npz    long  ok        17.95     -3.864359296    79MB
+B_1.npz    short ok         4.50    0.01266036264   557MB
+B_1.npz    long  ok        18.00     0.0125222509   568MB
+B_2.npz    short ok         4.38    0.01319593617   554MB
+B_2.npz    long  ok        18.00     0.0126152911   569MB
+B_3.npz    short ok         4.50    0.01347138266   556MB
+B_3.npz    long  ok        18.00    0.01300043735   569MB
+C_1.npz    short ok         4.43    0.01151140689   557MB
+C_1.npz    long  ok        18.00     0.0104673194   570MB
+C_2.npz    short ok         4.50   0.008561360573   553MB
+C_2.npz    long  ok        17.75   0.007932274725   569MB
+C_3.npz    short ok         4.50   0.008707268896   555MB
+C_3.npz    long  ok        17.72   0.008530494346   569MB
+D_1.npz    short ok         4.50    0.01150066443  1792MB
+D_1.npz    long  ok        17.74    0.01155483883  1795MB
+D_2.npz    short ok         4.50    0.01207734782  1792MB
+D_2.npz    long  ok        18.00    0.01153076889  1816MB
+D_3.npz    short ok         4.50    0.01196861007  1792MB
+D_3.npz    long  ok        18.00    0.01154018897  1792MB
