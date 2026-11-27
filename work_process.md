@@ -2331,7 +2331,8 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
       gained in E21b/E22 (a few strong tones in a band) also have n_eff 6–15 < 50.
     * **The path start is risky on broad instances:** at n_eff 548 (barrage-like) one instance lost 38%, and at
       spread_f 0.93 (partial-band) one lost 49–51%. This is why the switch must stay label-gated (§7.8).
-  * **Recommendation (team decision):** keep n_eff < 50 (today's value; supported by the 5 s run at 51 and by the
+  * **Team decision (2026-11-27): keep both thresholds (n_eff < 50, spread_f < 0.6); the rule's 20 s proposal
+    (8.1) is not adopted and E24 is not run.** Reasoning, as recommended: keep n_eff < 50 (today's value; supported by the 5 s run at 51 and by the
     crossover), do not adopt 8.1 without E24; keep spread_f < 0.6 (harmless; simplifying the label to the dominance
     rule alone would also be possible, but needs no change). Optional E24: test n_eff < 8 vs < 50 on fresh
     dominance instances around n_eff 8–50 if the team wants the 20 s proposal checked.
@@ -2389,7 +2390,8 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
     switched points; public instances untouched by construction.
   * **E23 done (2026-11-27):** the dominance threshold 50 sits in the middle of the measured crossover (path
     +15–28% at n_eff ≤ 26, harmful at n_eff ≈ 100); the rule's 20 s proposal (8.1) rests on one underpowered level
-    and is not adopted (would need E24); spectral concentration alone has no effect. Thresholds unchanged.
+    and is not adopted (would need E24); spectral concentration alone has no effect. **Team decision 2026-11-27:
+    thresholds unchanged, E24 not run.**
   * ~~TODO E23 (2026-11-25, team): threshold sensitivity / tuning of the regime labels.~~ Done, see above. The thresholds of §7.6 were
     set from definitions and measured gaps, not tuned. Step 1 (no runs): gain of the switch vs n_eff and spread_f on
     the E21b/E22 points; step 2: dominance and concentration gradients on fresh instances with the D22 path forced,

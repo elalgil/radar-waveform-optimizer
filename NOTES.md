@@ -813,8 +813,8 @@ Track C = backlog (`docs/research_status_review_21_11_2026.md` §5).
    converging / iteration-limited) logged in every run would show which branch each hidden-like instance takes.
    Keep it continuous and measured (4 of the 24 hidden instances mix types), never `param.kind`.
 4. **~~TODO E23~~ done 2026-11-27** (threshold sensitivity: n_eff 50 sits in the crossover; spread_f alone has
-   no effect; see "Results: E23"). Optional follow-up E24 only if the team wants the 20 s proposal n_eff < 8
-   checked. Original plan, kept for the record: The label thresholds
+   no effect; see "Results: E23"). **Team decision 2026-11-27: thresholds kept, E24 not run.** Original plan,
+   kept for the record: The label thresholds
    (`regime.py`: SPREAD_SPOT 0.6, N_EFF_DOMINANT 50, W_SOLVED 0.5, ...) were set from definitions and the gaps
    between known instances, not tuned (`work_process.md` §7.6). D22 depends on two of them. Plan:
    * **Step 1, no runs:** plot each switched point's gain (E21b, E22) against its n_eff and spread_f. If the gain
