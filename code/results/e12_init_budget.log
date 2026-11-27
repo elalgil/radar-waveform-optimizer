@@ -1,0 +1,225 @@
+== B_1.npz N=2048 (load 1 s)
+B_1.npz short rep0 frac035  f=0.0135558 t= 2.34s start 1.28s f_start=0.2044 evals=1709 unused= 2.2s
+B_1.npz short rep0 cap2     f=0.0135558 t= 2.34s start 1.28s f_start=0.2044 evals=1709 unused= 2.2s
+B_1.npz short rep0 cap1     f=0.0130973 t= 1.85s start 0.81s f_start=0.1963 evals=1689 unused= 2.7s
+B_1.npz short rep0 cap05    f=0.0132590 t= 1.68s start 0.41s f_start=0.2043 evals=2037 unused= 2.8s
+B_1.npz short rep1 cap2     f=0.0129380 t= 2.53s start 1.28s f_start=0.1892 evals=2019 unused= 2.0s
+B_1.npz short rep1 cap1     f=0.0132415 t= 1.70s start 0.81s f_start=0.1971 evals=1454 unused= 2.8s
+B_1.npz short rep1 cap05    f=0.0128937 t= 1.79s start 0.41s f_start=0.1875 evals=2218 unused= 2.7s
+B_1.npz short rep1 frac035  f=0.0129380 t= 2.54s start 1.28s f_start=0.1892 evals=2019 unused= 2.0s
+B_1.npz short rep2 cap1     f=0.0132848 t= 1.87s start 0.81s f_start=0.1994 evals=1703 unused= 2.6s
+B_1.npz short rep2 cap05    f=0.0135957 t= 1.02s start 0.41s f_start=0.1983 evals=1007 unused= 3.5s
+B_1.npz short rep2 frac035  f=0.0137155 t= 2.20s start 1.28s f_start=0.1995 evals=1508 unused= 2.3s
+B_1.npz short rep2 cap2     f=0.0137155 t= 2.20s start 1.28s f_start=0.1995 evals=1508 unused= 2.3s
+B_1.npz long  rep0 frac035  f=0.0137549 t= 6.07s start 5.11s f_start=0.2033 evals=1550 unused=11.9s
+B_1.npz long  rep0 cap2     f=0.0134720 t= 3.11s start 1.62s f_start=0.2044 evals=2433 unused=14.9s
+B_1.npz long  rep0 cap1     f=0.0130973 t= 1.85s start 0.81s f_start=0.1963 evals=1689 unused=16.2s
+B_1.npz long  rep0 cap05    f=0.0132590 t= 1.68s start 0.41s f_start=0.2043 evals=2037 unused=16.3s
+B_1.npz long  rep1 cap2     f=0.0130459 t= 2.57s start 1.62s f_start=0.2042 evals=1536 unused=15.4s
+B_1.npz long  rep1 cap1     f=0.0132415 t= 1.70s start 0.81s f_start=0.1971 evals=1454 unused=16.3s
+B_1.npz long  rep1 cap05    f=0.0128937 t= 1.80s start 0.41s f_start=0.1875 evals=2218 unused=16.2s
+B_1.npz long  rep1 frac035  f=0.0133394 t= 6.38s start 5.11s f_start=0.2059 evals=2041 unused=11.6s
+B_1.npz long  rep2 cap1     f=0.0132848 t= 1.86s start 0.81s f_start=0.1994 evals=1703 unused=16.1s
+B_1.npz long  rep2 cap05    f=0.0135957 t= 1.04s start 0.41s f_start=0.1983 evals=1007 unused=17.0s
+B_1.npz long  rep2 frac035  f=0.0132538 t= 6.43s start 5.10s f_start=0.1998 evals=2045 unused=11.6s
+B_1.npz long  rep2 cap2     f=0.0135305 t= 2.89s start 1.63s f_start=0.1995 evals=1860 unused=15.1s
+== B_2.npz N=2048 (load 1 s)
+B_2.npz short rep0 frac035  f=0.0134070 t= 2.47s start 1.28s f_start=0.2068 evals=1834 unused= 2.0s
+B_2.npz short rep0 cap2     f=0.0134070 t= 2.54s start 1.28s f_start=0.2068 evals=1834 unused= 2.0s
+B_2.npz short rep0 cap1     f=0.0133790 t= 1.61s start 0.81s f_start=0.1980 evals=1237 unused= 2.9s
+B_2.npz short rep0 cap05    f=0.0134739 t= 2.41s start 0.67s f_start=0.2005 evals=2465 unused= 2.1s
+B_2.npz short rep1 cap2     f=0.0136211 t= 2.00s start 1.28s f_start=0.1992 evals=1129 unused= 2.5s
+B_2.npz short rep1 cap1     f=0.0134581 t= 1.67s start 0.81s f_start=0.2071 evals=1370 unused= 2.8s
+B_2.npz short rep1 cap05    f=0.0130607 t= 1.48s start 0.41s f_start=0.2076 evals=1433 unused= 3.0s
+B_2.npz short rep1 frac035  f=0.0136211 t= 1.97s start 1.28s f_start=0.1992 evals=1129 unused= 2.5s
+B_2.npz short rep2 cap1     f=0.0129504 t= 2.40s start 0.81s f_start=0.2153 evals=2615 unused= 2.1s
+B_2.npz short rep2 cap05    f=0.0131715 t= 1.38s start 0.41s f_start=0.2123 evals=1433 unused= 3.1s
+B_2.npz short rep2 frac035  f=0.0131131 t= 4.50s start 1.28s f_start=0.2140 evals=1121 unused=-0.0s
+B_2.npz short rep2 cap2     f=0.0136418 t= 1.92s start 1.27s f_start=0.2133 evals=1085 unused= 2.6s
+B_2.npz long  rep0 frac035  f=0.0137654 t= 6.06s start 5.11s f_start=0.2013 evals=1596 unused=11.9s
+B_2.npz long  rep0 cap2     f=0.0134134 t= 2.79s start 1.62s f_start=0.2036 evals=1926 unused=15.2s
+B_2.npz long  rep0 cap1     f=0.0133324 t= 2.11s start 0.81s f_start=0.2113 evals=2027 unused=15.9s
+B_2.npz long  rep0 cap05    f=0.0133341 t= 1.28s start 0.41s f_start=0.2052 evals=1421 unused=16.7s
+B_2.npz long  rep1 cap2     f=0.0136023 t= 2.64s start 1.62s f_start=0.2031 evals=1674 unused=15.4s
+B_2.npz long  rep1 cap1     f=0.0134581 t= 1.63s start 0.81s f_start=0.2071 evals=1370 unused=16.4s
+B_2.npz long  rep1 cap05    f=0.0130607 t= 1.28s start 0.41s f_start=0.2076 evals=1433 unused=16.7s
+B_2.npz long  rep1 frac035  f=0.0133558 t= 5.89s start 5.11s f_start=0.1999 evals=1304 unused=12.1s
+B_2.npz long  rep2 cap1     f=0.0129504 t= 2.40s start 0.81s f_start=0.2153 evals=2615 unused=15.6s
+B_2.npz long  rep2 cap05    f=0.0131715 t= 1.28s start 0.41s f_start=0.2123 evals=1433 unused=16.7s
+B_2.npz long  rep2 frac035  f=0.0133349 t= 6.10s start 5.11s f_start=0.1997 evals=1683 unused=11.9s
+B_2.npz long  rep2 cap2     f=0.0132966 t= 3.10s start 1.63s f_start=0.2055 evals=1923 unused=14.9s
+== B_3.npz N=2048 (load 1 s)
+B_3.npz short rep0 frac035  f=0.0134074 t= 2.42s start 1.28s f_start=0.2063 evals=1797 unused= 2.1s
+B_3.npz short rep0 cap2     f=0.0134074 t= 2.39s start 1.28s f_start=0.2063 evals=1797 unused= 2.1s
+B_3.npz short rep0 cap1     f=0.0134606 t= 1.93s start 0.81s f_start=0.1989 evals=1806 unused= 2.6s
+B_3.npz short rep0 cap05    f=0.0130813 t= 1.24s start 0.41s f_start=0.2013 evals=1335 unused= 3.3s
+B_3.npz short rep1 cap2     f=0.0138348 t= 2.33s start 1.28s f_start=0.2029 evals=1736 unused= 2.2s
+B_3.npz short rep1 cap1     f=0.0136038 t= 1.75s start 0.81s f_start=0.1985 evals=1530 unused= 2.7s
+B_3.npz short rep1 cap05    f=0.0132779 t= 1.51s start 0.41s f_start=0.2084 evals=1779 unused= 3.0s
+B_3.npz short rep1 frac035  f=0.0138348 t= 2.33s start 1.28s f_start=0.2029 evals=1736 unused= 2.2s
+B_3.npz short rep2 cap1     f=0.0134179 t= 2.41s start 0.81s f_start=0.2080 evals=2547 unused= 2.1s
+B_3.npz short rep2 cap05    f=0.0133415 t= 1.62s start 0.41s f_start=0.2080 evals=1927 unused= 2.9s
+B_3.npz short rep2 frac035  f=0.0133284 t= 2.33s start 1.28s f_start=0.2004 evals=1734 unused= 2.2s
+B_3.npz short rep2 cap2     f=0.0133284 t= 2.33s start 1.28s f_start=0.2004 evals=1734 unused= 2.2s
+B_3.npz long  rep0 frac035  f=0.0136708 t= 5.79s start 5.10s f_start=0.2062 evals=1136 unused=12.2s
+B_3.npz long  rep0 cap2     f=0.0132444 t= 2.69s start 1.62s f_start=0.2014 evals=1749 unused=15.3s
+B_3.npz long  rep0 cap1     f=0.0134606 t= 1.92s start 0.81s f_start=0.1989 evals=1806 unused=16.1s
+B_3.npz long  rep0 cap05    f=0.0130813 t= 1.25s start 0.41s f_start=0.2013 evals=1335 unused=16.7s
+B_3.npz long  rep1 cap2     f=0.0132252 t= 2.57s start 1.63s f_start=0.1966 evals=1523 unused=15.4s
+B_3.npz long  rep1 cap1     f=0.0136038 t= 1.76s start 0.81s f_start=0.1985 evals=1530 unused=16.2s
+B_3.npz long  rep1 cap05    f=0.0132779 t= 1.51s start 0.41s f_start=0.2084 evals=1779 unused=16.5s
+B_3.npz long  rep1 frac035  f=0.0134386 t= 6.28s start 5.10s f_start=0.1990 evals=1900 unused=11.7s
+B_3.npz long  rep2 cap1     f=0.0134179 t= 2.39s start 0.81s f_start=0.2080 evals=2547 unused=15.6s
+B_3.npz long  rep2 cap05    f=0.0133415 t= 1.58s start 0.41s f_start=0.2080 evals=1927 unused=16.4s
+B_3.npz long  rep2 frac035  f=0.0134674 t= 6.02s start 5.11s f_start=0.2077 evals=1489 unused=12.0s
+B_3.npz long  rep2 cap2     f=0.0137865 t= 2.61s start 1.62s f_start=0.2007 evals=1611 unused=15.4s
+== C_1.npz N=2048 (load 1 s)
+C_1.npz short rep0 frac035  f=0.0116439 t= 2.33s start 1.28s f_start=0.1966 evals=1727 unused= 2.2s
+C_1.npz short rep0 cap2     f=0.0116439 t= 2.33s start 1.28s f_start=0.1966 evals=1727 unused= 2.2s
+C_1.npz short rep0 cap1     f=0.0118658 t= 1.54s start 0.81s f_start=0.1880 evals=1214 unused= 3.0s
+C_1.npz short rep0 cap05    f=0.0115550 t= 1.37s start 0.41s f_start=0.1974 evals=1591 unused= 3.1s
+C_1.npz short rep1 cap2     f=0.0121878 t= 2.11s start 1.28s f_start=0.2058 evals=1360 unused= 2.4s
+C_1.npz short rep1 cap1     f=0.0119663 t= 2.08s start 0.81s f_start=0.2026 evals=2063 unused= 2.4s
+C_1.npz short rep1 cap05    f=0.0108976 t= 1.16s start 0.41s f_start=0.1981 evals=1233 unused= 3.3s
+C_1.npz short rep1 frac035  f=0.0121878 t= 2.11s start 1.28s f_start=0.2058 evals=1360 unused= 2.4s
+C_1.npz short rep2 cap1     f=0.0108748 t= 1.44s start 0.81s f_start=0.2094 evals=1006 unused= 3.1s
+C_1.npz short rep2 cap05    f=0.0120349 t= 1.21s start 0.41s f_start=0.2017 evals=1284 unused= 3.3s
+C_1.npz short rep2 frac035  f=0.0119976 t= 2.13s start 1.28s f_start=0.1991 evals=1351 unused= 2.4s
+C_1.npz short rep2 cap2     f=0.0119976 t= 2.10s start 1.28s f_start=0.1991 evals=1351 unused= 2.4s
+C_1.npz long  rep0 frac035  f=0.0116916 t= 6.10s start 5.10s f_start=0.2066 evals=1635 unused=11.9s
+C_1.npz long  rep0 cap2     f=0.0112451 t= 2.31s start 1.62s f_start=0.2058 evals=1123 unused=15.7s
+C_1.npz long  rep0 cap1     f=0.0118658 t= 1.55s start 0.81s f_start=0.1880 evals=1214 unused=16.5s
+C_1.npz long  rep0 cap05    f=0.0115550 t= 1.39s start 0.41s f_start=0.1974 evals=1591 unused=16.6s
+C_1.npz long  rep1 cap2     f=0.0114372 t= 2.27s start 1.62s f_start=0.2012 evals=1055 unused=15.7s
+C_1.npz long  rep1 cap1     f=0.0119663 t= 2.10s start 0.81s f_start=0.2026 evals=2063 unused=15.9s
+C_1.npz long  rep1 cap05    f=0.0108976 t= 1.16s start 0.41s f_start=0.1981 evals=1233 unused=16.8s
+C_1.npz long  rep1 frac035  f=0.0115220 t= 6.03s start 5.11s f_start=0.2008 evals=1503 unused=12.0s
+C_1.npz long  rep2 cap1     f=0.0108748 t= 1.43s start 0.81s f_start=0.2094 evals=1006 unused=16.6s
+C_1.npz long  rep2 cap05    f=0.0120349 t= 1.20s start 0.41s f_start=0.2017 evals=1284 unused=16.8s
+C_1.npz long  rep2 frac035  f=0.0122938 t= 5.62s start 5.11s f_start=0.2057 evals=836 unused=12.4s
+C_1.npz long  rep2 cap2     f=0.0117744 t= 2.76s start 1.63s f_start=0.1984 evals=1850 unused=15.2s
+== C_2.npz N=2048 (load 1 s)
+C_2.npz short rep0 frac035  f=0.0102764 t= 2.30s start 1.28s f_start=0.2000 evals=1683 unused= 2.2s
+C_2.npz short rep0 cap2     f=0.0102764 t= 2.30s start 1.28s f_start=0.2000 evals=1683 unused= 2.2s
+C_2.npz short rep0 cap1     f=0.0099522 t= 1.64s start 0.81s f_start=0.1953 evals=1359 unused= 2.9s
+C_2.npz short rep0 cap05    f=0.0092278 t= 1.22s start 0.41s f_start=0.1937 evals=1322 unused= 3.3s
+C_2.npz short rep1 cap2     f=0.0088884 t= 2.08s start 1.28s f_start=0.1976 evals=1319 unused= 2.4s
+C_2.npz short rep1 cap1     f=0.0086232 t= 1.44s start 0.81s f_start=0.2002 evals=1052 unused= 3.1s
+C_2.npz short rep1 cap05    f=0.0086748 t= 1.06s start 0.41s f_start=0.2003 evals=1092 unused= 3.4s
+C_2.npz short rep1 frac035  f=0.0088884 t= 2.08s start 1.28s f_start=0.1976 evals=1319 unused= 2.4s
+C_2.npz short rep2 cap1     f=0.0090652 t= 1.74s start 0.81s f_start=0.1960 evals=1530 unused= 2.8s
+C_2.npz short rep2 cap05    f=0.0092256 t= 1.10s start 0.41s f_start=0.1893 evals=1140 unused= 3.4s
+C_2.npz short rep2 frac035  f=0.0083683 t= 2.18s start 1.28s f_start=0.2001 evals=1473 unused= 2.3s
+C_2.npz short rep2 cap2     f=0.0083683 t= 2.18s start 1.28s f_start=0.2001 evals=1473 unused= 2.3s
+C_2.npz long  rep0 frac035  f=0.0097078 t= 5.94s start 5.11s f_start=0.1938 evals=1361 unused=12.1s
+C_2.npz long  rep0 cap2     f=0.0086600 t= 2.23s start 1.62s f_start=0.2002 evals=993 unused=15.8s
+C_2.npz long  rep0 cap1     f=0.0099522 t= 1.64s start 0.81s f_start=0.1953 evals=1359 unused=16.4s
+C_2.npz long  rep0 cap05    f=0.0092278 t= 1.22s start 0.41s f_start=0.1937 evals=1322 unused=16.8s
+C_2.npz long  rep1 cap2     f=0.0090956 t= 2.35s start 1.62s f_start=0.1884 evals=1218 unused=15.6s
+C_2.npz long  rep1 cap1     f=0.0085072 t= 1.84s start 0.81s f_start=0.2002 evals=1666 unused=16.2s
+C_2.npz long  rep1 cap05    f=0.0086748 t= 1.06s start 0.41s f_start=0.2003 evals=1092 unused=16.9s
+C_2.npz long  rep1 frac035  f=0.0086689 t= 5.79s start 5.11s f_start=0.2002 evals=1140 unused=12.2s
+C_2.npz long  rep2 cap1     f=0.0090652 t= 1.75s start 0.81s f_start=0.1960 evals=1530 unused=16.3s
+C_2.npz long  rep2 cap05    f=0.0092256 t= 1.10s start 0.41s f_start=0.1893 evals=1140 unused=16.9s
+C_2.npz long  rep2 frac035  f=0.0099847 t= 6.14s start 5.10s f_start=0.1979 evals=1734 unused=11.9s
+C_2.npz long  rep2 cap2     f=0.0084874 t= 2.40s start 1.62s f_start=0.2001 evals=1264 unused=15.6s
+== C_3.npz N=2048 (load 1 s)
+C_3.npz short rep0 frac035  f=0.0095343 t= 2.30s start 1.28s f_start=0.1951 evals=1660 unused= 2.2s
+C_3.npz short rep0 cap2     f=0.0095343 t= 2.30s start 1.28s f_start=0.1951 evals=1660 unused= 2.2s
+C_3.npz short rep0 cap1     f=0.0094990 t= 1.37s start 0.81s f_start=0.1807 evals=907 unused= 3.1s
+C_3.npz short rep0 cap05    f=0.0088106 t= 1.29s start 0.41s f_start=0.1944 evals=1452 unused= 3.2s
+C_3.npz short rep1 cap2     f=0.0092753 t= 1.85s start 1.28s f_start=0.1885 evals=944 unused= 2.6s
+C_3.npz short rep1 cap1     f=0.0093579 t= 1.92s start 0.81s f_start=0.1971 evals=1806 unused= 2.6s
+C_3.npz short rep1 cap05    f=0.0093763 t= 1.70s start 0.41s f_start=0.1918 evals=2099 unused= 2.8s
+C_3.npz short rep1 frac035  f=0.0092753 t= 1.85s start 1.28s f_start=0.1885 evals=944 unused= 2.6s
+C_3.npz short rep2 cap1     f=0.0087947 t= 1.69s start 0.81s f_start=0.1976 evals=1447 unused= 2.8s
+C_3.npz short rep2 cap05    f=0.0097705 t= 1.16s start 0.41s f_start=0.1865 evals=1241 unused= 3.3s
+C_3.npz short rep2 frac035  f=0.0085239 t= 2.44s start 1.28s f_start=0.1976 evals=1958 unused= 2.1s
+C_3.npz short rep2 cap2     f=0.0085239 t= 2.44s start 1.28s f_start=0.1976 evals=1958 unused= 2.1s
+C_3.npz long  rep0 frac035  f=0.0096316 t= 5.63s start 5.11s f_start=0.1916 evals=874 unused=12.4s
+C_3.npz long  rep0 cap2     f=0.0095295 t= 2.85s start 1.62s f_start=0.1957 evals=2004 unused=15.2s
+C_3.npz long  rep0 cap1     f=0.0094990 t= 1.37s start 0.81s f_start=0.1807 evals=907 unused=16.6s
+C_3.npz long  rep0 cap05    f=0.0088106 t= 1.29s start 0.41s f_start=0.1944 evals=1452 unused=16.7s
+C_3.npz long  rep1 cap2     f=0.0086033 t= 2.47s start 1.62s f_start=0.1896 evals=1371 unused=15.5s
+C_3.npz long  rep1 cap1     f=0.0093579 t= 1.93s start 0.81s f_start=0.1971 evals=1806 unused=16.1s
+C_3.npz long  rep1 cap05    f=0.0093763 t= 1.70s start 0.41s f_start=0.1918 evals=2099 unused=16.3s
+C_3.npz long  rep1 frac035  f=0.0090265 t= 5.78s start 5.11s f_start=0.1947 evals=1071 unused=12.2s
+C_3.npz long  rep2 cap1     f=0.0087947 t= 1.71s start 0.81s f_start=0.1976 evals=1447 unused=16.3s
+C_3.npz long  rep2 cap05    f=0.0097705 t= 1.16s start 0.41s f_start=0.1865 evals=1241 unused=16.8s
+C_3.npz long  rep2 frac035  f=0.0101625 t= 5.81s start 5.11s f_start=0.1938 evals=1162 unused=12.2s
+C_3.npz long  rep2 cap2     f=0.0085239 t= 2.79s start 1.62s f_start=0.1976 evals=1958 unused=15.2s
+== D_1.npz N=4096 (load 4 s)
+D_1.npz short rep0 frac035  f=0.0115060 t= 4.50s start 1.27s f_start=0.2102 evals=1240 unused=-0.0s
+D_1.npz short rep0 cap2     f=0.0116867 t= 4.50s start 1.27s f_start=0.2101 evals=1232 unused=-0.0s
+D_1.npz short rep0 cap1     f=0.0112933 t= 4.50s start 0.81s f_start=0.2048 evals=1413 unused=-0.0s
+D_1.npz short rep0 cap05    f=0.0120415 t= 4.50s start 0.40s f_start=0.2138 evals=1573 unused=-0.0s
+D_1.npz short rep1 cap2     f=0.0117365 t= 4.50s start 1.27s f_start=0.2115 evals=1242 unused=-0.0s
+D_1.npz short rep1 cap1     f=0.0117019 t= 4.50s start 0.84s f_start=0.2077 evals=1386 unused=-0.0s
+D_1.npz short rep1 cap05    f=0.0119880 t= 4.50s start 0.41s f_start=0.2142 evals=1578 unused=-0.0s
+D_1.npz short rep1 frac035  f=0.0117401 t= 4.50s start 1.27s f_start=0.2115 evals=1234 unused=-0.0s
+D_1.npz short rep2 cap1     f=0.0116465 t= 4.50s start 0.81s f_start=0.2026 evals=1417 unused=-0.0s
+D_1.npz short rep2 cap05    f=0.0118498 t= 4.50s start 0.41s f_start=0.2083 evals=1539 unused=-0.0s
+D_1.npz short rep2 frac035  f=0.0115158 t= 4.50s start 1.26s f_start=0.2030 evals=1241 unused=-0.0s
+D_1.npz short rep2 cap2     f=0.0113641 t= 4.50s start 1.26s f_start=0.2028 evals=1228 unused=-0.0s
+D_1.npz long  rep0 frac035  f=0.0111744 t=11.58s start 5.11s f_start=0.2085 evals=2506 unused= 6.4s
+D_1.npz long  rep0 cap2     f=0.0112091 t= 8.41s start 1.62s f_start=0.2053 evals=2628 unused= 9.6s
+D_1.npz long  rep0 cap1     f=0.0112739 t= 6.79s start 0.81s f_start=0.2048 evals=2316 unused=11.2s
+D_1.npz long  rep0 cap05    f=0.0118316 t= 6.64s start 0.40s f_start=0.2119 evals=2402 unused=11.4s
+D_1.npz long  rep1 cap2     f=0.0115812 t= 7.80s start 1.62s f_start=0.2072 evals=2376 unused=10.2s
+D_1.npz long  rep1 cap1     f=0.0115417 t= 8.71s start 0.82s f_start=0.2077 evals=3024 unused= 9.3s
+D_1.npz long  rep1 cap05    f=0.0121635 t= 6.37s start 0.40s f_start=0.2151 evals=2300 unused=11.6s
+D_1.npz long  rep1 frac035  f=0.0118025 t= 9.38s start 5.11s f_start=0.2060 evals=1652 unused= 8.6s
+D_1.npz long  rep2 cap1     f=0.0115528 t= 6.77s start 0.81s f_start=0.2026 evals=2294 unused=11.2s
+D_1.npz long  rep2 cap05    f=0.0118260 t= 6.67s start 0.41s f_start=0.2083 evals=2408 unused=11.3s
+D_1.npz long  rep2 frac035  f=0.0112960 t=11.16s start 5.10s f_start=0.2026 evals=2323 unused= 6.8s
+D_1.npz long  rep2 cap2     f=0.0111339 t= 9.29s start 1.63s f_start=0.2026 evals=2956 unused= 8.7s
+== D_2.npz N=4096 (load 4 s)
+D_2.npz short rep0 frac035  f=0.0118597 t= 4.50s start 1.27s f_start=0.2100 evals=1237 unused=-0.0s
+D_2.npz short rep0 cap2     f=0.0118382 t= 4.50s start 1.26s f_start=0.2077 evals=1237 unused=-0.0s
+D_2.npz short rep0 cap1     f=0.0123464 t= 4.50s start 0.81s f_start=0.2073 evals=1409 unused=-0.0s
+D_2.npz short rep0 cap05    f=0.0124874 t= 4.50s start 0.40s f_start=0.2133 evals=1555 unused=-0.0s
+D_2.npz short rep1 cap2     f=0.0121485 t= 4.50s start 1.27s f_start=0.2106 evals=1234 unused=-0.0s
+D_2.npz short rep1 cap1     f=0.0119361 t= 4.50s start 0.81s f_start=0.2104 evals=1409 unused=-0.0s
+D_2.npz short rep1 cap05    f=0.0125156 t= 4.50s start 0.40s f_start=0.2085 evals=1552 unused=-0.0s
+D_2.npz short rep1 frac035  f=0.0121485 t= 4.50s start 1.27s f_start=0.2106 evals=1234 unused=-0.0s
+D_2.npz short rep2 cap1     f=0.0117436 t= 4.50s start 0.81s f_start=0.2098 evals=1410 unused=-0.0s
+D_2.npz short rep2 cap05    f=0.0123190 t= 4.50s start 0.40s f_start=0.2119 evals=1560 unused=-0.0s
+D_2.npz short rep2 frac035  f=0.0119884 t= 4.50s start 1.27s f_start=0.2099 evals=1234 unused=-0.0s
+D_2.npz short rep2 cap2     f=0.0119916 t= 4.50s start 1.27s f_start=0.2099 evals=1229 unused=-0.0s
+D_2.npz long  rep0 frac035  f=0.0116336 t= 9.84s start 5.11s f_start=0.2096 evals=1826 unused= 8.2s
+D_2.npz long  rep0 cap2     f=0.0116886 t= 6.97s start 1.63s f_start=0.2063 evals=2075 unused=11.0s
+D_2.npz long  rep0 cap1     f=0.0120724 t= 7.19s start 0.81s f_start=0.2073 evals=2454 unused=10.8s
+D_2.npz long  rep0 cap05    f=0.0120453 t= 9.85s start 0.40s f_start=0.2115 evals=3640 unused= 8.1s
+D_2.npz long  rep1 cap2     f=0.0119502 t= 6.32s start 1.62s f_start=0.2068 evals=1813 unused=11.7s
+D_2.npz long  rep1 cap1     f=0.0118950 t= 6.69s start 0.82s f_start=0.2104 evals=2268 unused=11.3s
+D_2.npz long  rep1 cap05    f=0.0122035 t= 8.03s start 0.41s f_start=0.2085 evals=2920 unused=10.0s
+D_2.npz long  rep1 frac035  f=0.0119621 t=11.47s start 5.11s f_start=0.2105 evals=2452 unused= 6.5s
+D_2.npz long  rep2 cap1     f=0.0117332 t= 6.06s start 0.81s f_start=0.2098 evals=2025 unused=11.9s
+D_2.npz long  rep2 cap05    f=0.0120919 t= 9.15s start 0.40s f_start=0.2115 evals=3367 unused= 8.9s
+D_2.npz long  rep2 frac035  f=0.0118059 t=11.33s start 5.11s f_start=0.2082 evals=2392 unused= 6.7s
+D_2.npz long  rep2 cap2     f=0.0118649 t= 7.63s start 1.62s f_start=0.2021 evals=2293 unused=10.4s
+== D_3.npz N=4096 (load 4 s)
+D_3.npz short rep0 frac035  f=0.0120609 t= 4.50s start 1.27s f_start=0.2168 evals=1236 unused=-0.0s
+D_3.npz short rep0 cap2     f=0.0120630 t= 4.50s start 1.30s f_start=0.2168 evals=1222 unused=-0.0s
+D_3.npz short rep0 cap1     f=0.0118930 t= 4.50s start 0.81s f_start=0.2040 evals=1423 unused=-0.0s
+D_3.npz short rep0 cap05    f=0.0124882 t= 4.50s start 0.40s f_start=0.2098 evals=1562 unused=-0.0s
+D_3.npz short rep1 cap2     f=0.0119321 t= 4.50s start 1.27s f_start=0.2022 evals=1232 unused=-0.0s
+D_3.npz short rep1 cap1     f=0.0119865 t= 4.50s start 0.82s f_start=0.2042 evals=1413 unused=-0.0s
+D_3.npz short rep1 cap05    f=0.0123207 t= 4.50s start 0.40s f_start=0.2121 evals=1568 unused=-0.0s
+D_3.npz short rep1 frac035  f=0.0119318 t= 4.50s start 1.27s f_start=0.2022 evals=1234 unused=-0.0s
+D_3.npz short rep2 cap1     f=0.0116583 t= 4.50s start 0.81s f_start=0.2116 evals=1408 unused=-0.0s
+D_3.npz short rep2 cap05    f=0.0124271 t= 4.50s start 0.40s f_start=0.2026 evals=1563 unused=-0.0s
+D_3.npz short rep2 frac035  f=0.0117044 t= 4.50s start 1.27s f_start=0.2080 evals=1236 unused=-0.0s
+D_3.npz short rep2 cap2     f=0.0117263 t= 4.50s start 1.27s f_start=0.2092 evals=1235 unused=-0.0s
+D_3.npz long  rep0 frac035  f=0.0117237 t=15.66s start 5.11s f_start=0.2092 evals=4006 unused= 2.3s
+D_3.npz long  rep0 cap2     f=0.0118846 t= 7.16s start 1.62s f_start=0.2153 evals=2141 unused=10.8s
+D_3.npz long  rep0 cap1     f=0.0118925 t= 5.80s start 0.81s f_start=0.2040 evals=1934 unused=12.2s
+D_3.npz long  rep0 cap05    f=0.0121589 t= 7.52s start 0.40s f_start=0.2135 evals=2746 unused=10.5s
+D_3.npz long  rep1 cap2     f=0.0115691 t= 7.45s start 1.62s f_start=0.2081 evals=2238 unused=10.6s
+D_3.npz long  rep1 cap1     f=0.0118939 t= 7.48s start 0.82s f_start=0.2042 evals=2595 unused=10.5s
+D_3.npz long  rep1 cap05    f=0.0122513 t= 6.14s start 0.40s f_start=0.2116 evals=2213 unused=11.9s
+D_3.npz long  rep1 frac035  f=0.0115489 t=14.67s start 5.11s f_start=0.2061 evals=3611 unused= 3.3s
+D_3.npz long  rep2 cap1     f=0.0116457 t= 5.95s start 0.81s f_start=0.2116 evals=1978 unused=12.1s
+D_3.npz long  rep2 cap05    f=0.0123314 t= 8.09s start 0.41s f_start=0.2001 evals=2955 unused= 9.9s
+D_3.npz long  rep2 frac035  f=0.0118792 t=10.01s start 5.11s f_start=0.2108 evals=1898 unused= 8.0s
+D_3.npz long  rep2 cap2     f=0.0116316 t= 6.47s start 1.62s f_start=0.2083 evals=1874 unused=11.5s

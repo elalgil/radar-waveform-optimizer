@@ -765,6 +765,32 @@ default run twice as the A/A control; `work_process.md` E22, D22.
 Pooled: +9.52% (5 s) and +6.09% (20 s) on the switched points; both runs pass → **D22 adopted**. Public instances are
 labeled barrage / solved-wanted, so the switch never fires on them.
 
+## Results: start budget (E25, numbered E12 before the merge with upstream's E12; 2026-11-20, Apple M4, idle, caffeinate)
+`v01_lbfgs_spec` (D15) with the start at 0.35, or capped at 2 / 1 / 0.5 s. 9 B/C/D, both runs, 3 repeats. Mean
+grader f, with the change against 0.35 in brackets. Full report: `code/results/e12_init_budget_report.md`.
+
+| long run | 0.35 (5.1 s) | cap 2 s | cap 1 s | cap 0.5 s | 0.35 spread |
+|---|---|---|---|---|---|
+| B_1 | 0.013449 | 0.013349 (−0.74%) | 0.013208 (−1.80%) | 0.013249 (−1.49%) | 3.7% |
+| B_2 | 0.013485 | 0.013437 (−0.36%) | 0.013247 (−1.77%) | 0.013189 (−2.20%) | 3.2% |
+| B_3 | 0.013526 | 0.013419 (−0.79%) | 0.013494 (−0.23%) | 0.013234 (−2.16%) | 1.7% |
+| C_1 | 0.011836 | 0.011486 (−2.96%) | 0.011569 (−2.25%) | 0.011496 (−2.87%) | 6.5% |
+| C_2 | 0.009454 | 0.008748 (−7.47%) | 0.009175 (−2.95%) | 0.009043 (−4.35%) | 13.9% |
+| C_3 | 0.009607 | 0.008886 (−7.51%) | 0.009217 (−4.06%) | 0.009319 (−3.00%) | 11.8% |
+| D_1 | 0.011424 | 0.011308 (−1.02%) | 0.011456 (+0.28%) | 0.011940 (+4.52%) | 5.5% |
+| D_2 | 0.011801 | 0.011835 (+0.29%) | 0.011900 (+0.84%) | 0.012114 (+2.65%) | 2.8% |
+| D_3 | 0.011717 | 0.011695 (−0.19%) | 0.011811 (+0.80%) | 0.012247 (+4.52%) | 2.8% |
+| mean | | −2.30% | −1.24% | −0.49% | |
+
+Short run: cap 2 s is the same as 0.35, since 1.6 s > the 1.3 s actually used. Cap 1 s is −0.54% and cap 0.5 s is
++0.43%, the latter carried by D (+3.2% to +4.3%).
+
+* The start's f is flat in its time: 0.195–0.204 on B/C from 0.4 s to 5.1 s.
+* The start's f does not predict the final f (mean Spearman −0.02).
+* L-BFGS ends after ~1 s (B/C) or ~6–7 s (D) whatever the budget, so the freed time becomes idle time: 15–17 s
+  of 18 s on B/C with a cap.
+* The paired sign test for cap 2 is 18/9 (p ≈ 0.12), which is not significant.
+
 ## Ideas queue
 Only leads that have **not** been tested (updated 2026-11-23). Tested ones are in the table below and in
 `work_process.md` §3. Track A = production line (`model_v0_1_1`), Track B = rank-2 research (`model_v0_2`),

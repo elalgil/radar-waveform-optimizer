@@ -564,6 +564,7 @@ Machine IDs: see `NOTES.md` → "Machines". Team rule (2026-11-21): experiments 
 | E21b | Alternative paths per input type vs the default, with A/A: SDR multistart, time-frequency starts, smaller start share, relax+fit, Jacobi-preconditioned L-BFGS; types T1 (public B), T2 partial-band, T3 spot, T6 dominant; E21a's instances, seeds 2–3; exploration, rule fixed in advance | **candidates found**: time-frequency (quiet-path) starts on T6 dominant +31% and T3 spot +2–4% in both runs; start share 0.15 on T2 long +3.8%; preconditioner ≈ 0; confirmation = E22 | WIN-I5-120U | `code/experiments/e21b_paths.py`, `code/results/e21b_paths.json`, `e21b_run.log`, `e21b_report.md` |
 | E22 | Confirmation of the regime switch "label dominant or spot → add tone/path starts" (E21b) on fresh instances: T6 ×3, T3 ×3 at N = 2048, T6 ×2 at N = 4096; default / default again (A/A) / switch; both runs; public safety check; rule fixed in advance | **passes → D22 adopted**: switched points +9.52% (5 s, 8/0 instances) and +6.09% (20 s, 6/2, just at 2 SE); N = 4096 +10.5% / +1.0%; public untouched by construction | WIN-I5-120U | `code/experiments/e22_regime_switch.py`, `code/results/e22_regime_switch.json`, `e22_run.log`, `e22_report.md` |
 | E23 | Threshold sensitivity of the input-type switch: two generated gradients (dominance: n_eff ~550 → ~8; concentration: spread_f 0.93 → 0.47), 5 levels × 2 fresh instances, N = 2048; D21 / D21 again (A/A) / quiet-path start forced; both runs; proposes thresholds, changes no default; rule fixed in advance | running (started 2026-11-27) | WIN-I5-120U | `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md` |
+| E25 | Start budget: spectral + L-BFGS (D15) with the start at 0.35 vs capped at 2 / 1 / 0.5 s; start f, final f, idle time; 9 B/C/D, both runs, 3 repeats | done | M4 | `code/experiments/e12_init_budget.py`, `code/results/e12_init_budget.{json,log}`, `e12_init_budget_report.md` |
 
 ### R1. Pre-test of starting points (2026-11-20, scratch script outside the repo)
 * **Question:** does a smarter start help the baselines, and which one?
@@ -2296,6 +2297,53 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 * **Result:** running.
 * **Files:** `code/experiments/e23_thresholds.py`, `code/results/e23_thresholds.json`, `e23_run.log`, `e23_report.md`.
 
+### E25. How much time does the spectral start need? (2026-11-20, leeronmohaban; model v0.1)
+*Numbered E12 locally before the merge; renamed because upstream's E12 is relax-and-round. The file names keep `e12_init_budget`.*
+* **Question:** the start gets 0.35 of the budget: ~1.3 s short and ~5.1 s long. Does that time buy a better
+  start or a better final f, or is it wasted (E5 plateau, E9b)?
+* **Setup:**
+  * `experiments/e12_init_budget.py run --repeats 3`, model v0.1 only (D18). The configuration is
+    `v01_lbfgs_spec` (D15: spectral + L-BFGS, which returns when it converges, no exploration).
+  * Start budget: 0.35 (reference), or capped at 2 / 1 / 0.5 s, through `init_frac = min(0.35, cap / (0.9
+    max_time))`. The solver code is unchanged.
+  * All 9 B/C/D instances, both runs, 3 repeats with a rotated order, 216 runs. No late run, no exception.
+  * Apple M4, one thread, `caffeinate -i`, otherwise idle.
+* **Result** (full tables in `results/e12_init_budget_report.md` and NOTES.md):
+
+  | long run | start time | f_start B / C / D | final f, change vs 0.35 | paired by seed, better/worse of 27 | idle at the end (B / C / D) |
+  |---|---|---|---|---|---|
+  | 0.35 | 5.1 s | 0.2025 / 0.1983 / 0.2079 | (ref) | | 11.9 / 12.1 / 6.3 s |
+  | cap 2 s | 1.6 s | 0.2021 / 0.1974 / 0.2069 | −2.30% (8/0/1 instances) | 18 / 9 | 15.2 / 15.5 / 10.5 s |
+  | cap 1 s | 0.8 s | 0.2035 / 0.1963 / 0.2069 | −1.24% (6/0/3) | 15 / 12 | 16.0 / 16.3 / 11.2 s |
+  | cap 0.5 s | 0.4 s | 0.2037 / 0.1948 / 0.2102 | −0.49% (6/0/3) | 15 / 12 | 16.6 / 16.7 / 10.4 s |
+
+  * **The start does not improve with time.** Its f is the same from 0.4 s to 5.1 s on B/C (0.195–0.204). The
+    exception is D at 0.4 s (0.2102 against 0.207).
+  * **The start's f does not predict the final f.** The Spearman correlation within an instance is −0.60 to
+    +0.67, with a mean of −0.02. The start picks a basin, and its f does not say how deep that basin is.
+  * **Final f:**
+    * No cap is clearly worse anywhere, except **0.5 s on D**: +2.6% to +4.5% on all 3 D instances, in both runs.
+      0.5 s is too short for N = 4096.
+    * The long-run gains of the caps (−0.5% to −2.3%) are not significant. The paired sign test is 18/9 for
+      cap 2, p ≈ 0.12, and a coin flip for the others. The mean is carried by C_2/C_3 (−7.5%), whose own spread
+      is 12–14%.
+    * Even so, the default's long run (start 5.1 s) is worse than its own short run (start 1.3 s) on B and C:
+      0.013487 against 0.013436, and 0.010299 against 0.010077. That fits D16's grader check on B_1.
+  * **L-BFGS does not use the freed time.** It converges in ~1 s on B/C and ~6–7 s on D, whatever the start
+    budget. So a shorter start only makes the idle time longer.
+    * The short run idles too: 1.9–3.2 s of 4.5 s on B/C. On D it uses everything.
+  * Same cap in both runs → identical f in 33 of 54 pairs. The other 21 differ because the number of LOBPCG
+    chunks depends on timing (D10).
+* **Conclusion:**
+  * **0.35 of the long run is wasted on the start.** A cap of ~2 s, i.e. `min(0.35 · left, 2 s)`, is at least as
+    good on every type, including D. It does not change the short run (0.35 × 4.5 < 2 s), and it frees ~3.5 s
+    of the long run.
+  * **The freed time only pays with a stage that uses it**, such as E10/D17's exploration: ~1.3 more L-BFGS runs
+    from other starts at ~2.7 s each. With D15 alone the cap is a no-op (noise-level).
+  * Do not cap below ~1 s: N = 4096 needs it.
+  * **Next:** D17 against D17 + cap 2 s, long run, 9 instances × 3 repeats (~30 min). Adopt the cap only with
+    D17 and only if that run confirms it. That also answers whether more exploration runs beat a deeper start.
+
 ## 4. Current state (update this section when it changes)
 * **Principle: do not overfit to the public instances (2026-11-20, team).** The grade comes from 24 *hidden*
   instances (5 per type and 4 that mix types), not from our 12.
@@ -2371,8 +2419,9 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
        continue in complex128 when complex64 L-BFGS stalls (0.2–1.1% on B_1, ~0 on C_1), then explore other
        starts / perturbations with the ~9–11 s still left. **E10 done:** exploration from other starts gains
        2.1% (short) / 3.4% (long) over D15 on all 9 B/C/D → D17 proposed; to do: official grader on all 12,
-       then decide. Untested lever (E9b): with exploration on, cap the spectral start near its ~1.5–2 s plateau
-       (E5) instead of 0.35 of the budget, which gives about 40% more exploration runs in the long run.
+       then decide. Start budget (E25): the start does not improve after ~1 s, and 0.35 of the long run (~5 s)
+       is wasted. A cap of `min(0.35 · left, 2 s)` is at least as good everywhere. It pays only together with
+       D17's exploration, so next is D17 against D17 + cap 2 s (long run, 9 × 3).
      * confirm on all 12 public instances with the official grader;
      * ~~tune the L-BFGS memory~~: done in E17 (m = 10 stays; no m qualifies);
      * ~~ablate the starts~~: done in E8 (the spectral start alone is best, D15).
@@ -2493,7 +2542,7 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
 |---|---|---|
 | elalgil | Claude Code (Claude Opus 5.5) | baseline review and difficulty analysis (`docs/BASELINE_REVIEW.md`), literature lookup (Soltanalian & Stoica arXiv), stage 1 code (`code/improved_baseline/`), PLAN.md, this file, AGENTS.md; stage 1 experiments E1–E4 and E2b (`code/experiments/stage1_init.py`), the dual-certificate check on type A, the results tables in NOTES.md; the O1 fix (`lobpcg_timed`, D10) and its check E5; init_frac re-tuning E6/E6b and D12; model v0.1 from the research summary (`code/model_v0_1/`, D13) and its checks V3; benchmark E7 and the v0.1 default D14; the short-vs-long suite E8 (`experiments/e8_run_length.py`), D15 and O6; model v0.2, E11, and the rank-2 diagnosis E11b (`experiments/e11b_rank2_diagnosis.py`); the O7 fix; E12 (relax-and-round duel, `experiments/e12_relax.py`) and the synthetic held-out generator (`experiments/make_heldout.py`); the check of the status review against the logs, the Track A plan, and model v0.1.1 (D20); the machine registry rule (`code/machine.py`); E17 (L-BFGS memory, `experiments/e17_lbfgs_memory.py`); the D21 port into v0.1.1 (`regime.choose_after`) and its re-check E18 (`experiments/e18_d21_check.py`) and the noise-aware re-check E18b (`experiments/e18b_d21_noise.py`); the review of open research leads, the E19/E20 plans, the synthetic-data rationale in NOTES.md, and the coordination of two parallel Claude Code sessions that wrote the E19 (Track A2) and E20 (Track B) code (2026-11-23); the E19 review and revision (A/A arm, affected points) and its run; the ideas-queue cleanup ("Tested directions" in NOTES.md) |
 | eytanezer | Claude Code (Claude Opus 5.5) | project scope review; baseline implementations (`code/baselines.py`, `core.py`), benchmark and plotting harness (`bench.py`, `plot_bench.py`, `make_values.py`), instance statistics (S0); the v2 baselines (complex64, fair λ_max, D11) with checks V1/V2; experiments B0, B1 and G1; NOTES.md baseline/official sections; these work_process entries; paper citations in the model v0.1 docstrings; the E8 report cross-regret fix; the O6 diagnosis E9 (`experiments/o6_diagnose.py`); the leftover-time options (`run_lbfgs` double_on_stall/stop_on_stall, pipeline exploration, `spectral_start(keep=)`) and experiment E10, proposed D17; the regime study E13 (`model_v0_2/regime.py`, synthetic mixed instances `experiments/mixed_instances.py`, `experiments/e13_regimes.py`), proposed D19; the held-out check E14 (`experiments/e14_heldout.py`, `mixed_instances.HELDOUT`); window LNS and E15 (`model_v0_2/lns.py`, `experiments/e15_window_lns.py`); cheap relax-and-round and E16 (`after.py` relax_spec, `experiments/e16_fast_relax.py`); literature survey of local-minimum escape methods (`docs/literature_escape_survey.md`) |
-| leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up |
+| leeronmohaban | Claude Code (Claude Opus 5.5) | the independent O6 check E9b (`experiments/o6_hessian_check.py`, θ-Hessian at the stall point, `docs/O6_LBFGS_STALL_DIAGNOSIS.md`); reading E8 and the comparisons of algorithm and start budget; reviewing E10 against the proposed follow-up; the start-budget experiment E25 (`experiments/e12_init_budget.py`) |
 | _(add yours)_ | | |
 
 
