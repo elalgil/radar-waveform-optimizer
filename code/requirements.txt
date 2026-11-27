@@ -1,0 +1,4 @@
+# The solver (solver.py) and the experiment scripts need no libraries beyond NumPy and SciPy.
+# Versions the team ran the solver with (NOTES.md, "Machines"):
+#   macOS (Apple M4, M4 Pro): Python 3.14, NumPy 2.4.6, SciPy 1.17.1
+#   Windows (Intel Core 5 120U): Python 3.12.3, NumPy 2.5.5, SciPy 1.18.1

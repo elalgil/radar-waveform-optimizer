@@ -38,6 +38,7 @@ results (`python code/machine.py` prints what it detects). Add a row before runn
 |---|---|---|---|---|---|
 | `M4` | eytanezer (all of their committed experiments); leeronmohaban (E9b) | Apple M4 | macOS 26 (arm64) | 3.14.4 / 2.4.6 (Accelerate BLAS) / 1.17.1 | the faster machine: more idle time after L-BFGS stalls (E9, E10). PyTorch 2.12.0 available, no Numba. Kept awake with `caffeinate -i`. |
 | `WIN-I5-120U` | elalgil (all of their committed experiments) | Intel Core 5 120U laptop (10 cores / 12 threads), 15.7 GB RAM | Windows 11 Home | 3.12.3 / 2.5.5 / 1.18.1 (`radar_package/.venv` one level above the repo) | slower: no idle time in the short run or on D (E11). Speed drifts 2–4× under load (E2b, E6b), and standby inflates timings (E8). Close heavy apps and keep it awake. |
+| `M4PRO` | eytanezer (second Mac, from 2026-11-27) | Apple M4 Pro (14 cores: 10 performance + 4 efficiency), 48 GB RAM | macOS 26.6.2 (arm64) | 3.14.10 (Homebrew) / 2.4.6 (Accelerate BLAS) / 1.17.1 (`.venv` one level above the repo) | not the same machine as `M4`: never compare its numbers with `M4` results. Same NumPy/SciPy as `M4`. pyenv could not build CPython 3.14.4 here (macOS 27 SDK on macOS 26), hence Homebrew's 3.14.10. Speed not yet measured. Keep it awake with `caffeinate -i`. |
 
 Comparing results across machines: only compare a before/after or A/B pair that ran **on the same machine**,
 preferably back to back in one session. A difference between machines is a machine effect, not an improvement. A
