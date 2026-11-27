@@ -245,6 +245,11 @@ ul.plain li{padding-left:14px;border-left:3px solid var(--tint)}
 .tbl.wrap td:first-child{white-space:normal}.sub2{font-weight:400;color:var(--muted);font-size:13px}
 .tnode{font-size:17.5px!important}.tcond{font-size:18px!important}.tev{font-size:15px!important}.tree{gap:20px!important}
 .tbl.runs td{font-size:17px!important;padding:10px 10px!important}
+.fnote{display:block;font-size:12.5px;line-height:1.35;color:#6b7a86}.fnote a{color:var(--teal)}
+.fnote sup{font-weight:700;color:var(--teal)}
+footer{height:auto;min-height:40px;padding:6px 0 10px}
+.uses{gap:16px}.use{display:flex;flex-direction:column;gap:10px}.use .sh{display:flex;gap:12px;align-items:center}
+.use h3{font-family:var(--head);font-size:22px;margin:0;color:var(--navy)}.use p{font-size:17px;line-height:1.45}
 code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--tint2);padding:1px 4px;border-radius:4px}
 """
 
