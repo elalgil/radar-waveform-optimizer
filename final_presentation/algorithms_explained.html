@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Algorithms Explained</title>
+<meta name="description" content="How each algorithm in the group 18 radar solver works: the spectral start, L-BFGS on the phases, the quiet-path start for dominant inputs, the SDR family, and the approaches we rejected.">
+<style>
+:root{
+  --bg:#fbfbf9; --surface:#ffffff; --surface-2:#f2f4f5; --ink:#17242f; --text-2:#46545f; --muted:#6c7a84;
+  --line:#d8dee2; --accent:#2a78d6; --accent-soft:#e6f0fb; --teal:#0a6352; --teal-soft:#e4f3ee;
+  --warn:#8a5a00; --warn-soft:#fdf3e1; --bad:#b4442c; --bad-soft:#fbe9e4; --navy:#0b2233;
+  --q1:#cde2fb; --q3:#6da7ec; --q5:#1c5cab; --q7:#0d366b; --path:#eb6834; --good:#1baf7a;
+  --c-gd:#e0611f; --c-pow:#6a4ce2; --c-cd:#556572; --c-lb:#0a6352;
+  --head:"Iowan Old Style","Palatino Linotype",Cambria,Georgia,serif;
+  --body:-apple-system,"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,Consolas,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a22; --surface:#15232d; --surface-2:#1b2c38; --ink:#e8eef2; --text-2:#b9c6cf; --muted:#8a9aa6;
+    --line:#2c3f4c; --accent:#6aa9f0; --accent-soft:#1a2f45; --teal:#56c9a7; --teal-soft:#16332c;
+    --warn:#e6b155; --warn-soft:#33291a; --bad:#ee8b74; --bad-soft:#3a2420; --navy:#0b2233;
+    --q1:#1d3550; --q3:#2f5f97; --q5:#5d97dc; --q7:#a9cdf5; --path:#ff9a63; --good:#4fd6a2;
+    --c-gd:#ff8f57; --c-pow:#a08cff; --c-cd:#a7b6c2; --c-lb:#56c9a7;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a22; --surface:#15232d; --surface-2:#1b2c38; --ink:#e8eef2; --text-2:#b9c6cf; --muted:#8a9aa6;
+  --line:#2c3f4c; --accent:#6aa9f0; --accent-soft:#1a2f45; --teal:#56c9a7; --teal-soft:#16332c;
+  --warn:#e6b155; --warn-soft:#33291a; --bad:#ee8b74; --bad-soft:#3a2420; --navy:#0b2233;
+  --q1:#1d3550; --q3:#2f5f97; --q5:#5d97dc; --q7:#a9cdf5; --path:#ff9a63; --good:#4fd6a2;
+    --c-gd:#ff8f57; --c-pow:#a08cff; --c-cd:#a7b6c2; --c-lb:#56c9a7;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 16px 80px}
+header.hero{padding:28px 0 8px}
+.eyebrow{color:var(--teal);font-size:14px;letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+h1{font-family:var(--head);font-size:clamp(30px,5vw,44px);line-height:1.15;margin:8px 0 12px}
+h2{font-family:var(--head);font-size:clamp(24px,3.6vw,32px);line-height:1.2;margin:56px 0 8px;scroll-margin-top:16px}
+h3{font-size:19px;margin:26px 0 6px}
+p{margin:10px 0}
+.lede{font-size:19px;color:var(--text-2);max-width:820px}
+.kicker{color:var(--text-2);font-style:italic;margin-top:0}
+a{color:var(--accent)}
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:22px 0}
+nav.toc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:32px}
+nav.toc li{break-inside:avoid;margin:2px 0}
+@media (max-width:640px){nav.toc ol{columns:1}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:16px 0}
+.card.teal{background:var(--teal-soft);border-color:transparent}
+.card.blue{background:var(--accent-soft);border-color:transparent}
+.card.warn{background:var(--warn-soft);border-color:transparent}
+.card.bad{background:var(--bad-soft);border-color:transparent}
+.card h4{margin:0 0 6px;font-size:16px}
+.card .formula{margin:8px 0;font-size:16px;white-space:normal;background:var(--surface)}
+.formula{font-family:var(--head);font-size:19px;background:var(--surface-2);border-radius:10px;padding:12px 16px;
+  margin:12px 0;overflow-x:auto;white-space:nowrap}
+.formula .note{font-family:var(--body);font-size:14px;color:var(--muted);white-space:normal;display:block;margin-top:4px}
+code,.mono{font-family:var(--mono);font-size:.9em;background:var(--surface-2);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:12px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:4px 0 10px 44px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:4px;width:30px;height:30px;border-radius:50%;
+  background:var(--teal);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+figure{margin:16px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}
+.tblwrap{overflow-x:auto}
+.tbl th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-weight:600}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:nth-child(even) td{background:var(--surface-2)}
+.ok{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--text-2);margin-left:4px;vertical-align:1px}
+.pill.ok{background:var(--teal-soft);color:var(--teal)}.pill.no{background:var(--bad-soft);color:var(--bad)}
+.big{font-family:var(--head);font-size:34px;line-height:1.1;color:var(--teal)}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat p{margin:4px 0 0;font-size:14.5px;color:var(--text-2)}
+svg text{font-family:var(--body)}
+.svg-ink{fill:var(--ink)} .svg-mut{fill:var(--muted)} .svg-line{stroke:var(--line)}
+footer{margin-top:60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+.theme-btn{position:fixed;right:14px;top:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+</style>
+</head>
+<body>
+<button class="theme-btn" type="button" onclick="(function(){var r=document.documentElement;var d=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',d?'light':'dark');})()">Light / dark</button>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">Optimization 67731 · Topic 2: radar · Group 18</div>
+  <h1>The algorithms in our solver, explained</h1>
+  <p class="lede">How each piece of the final solver works, why we chose it, and the evidence behind each choice:
+  the spectral start, L-BFGS on the phases, the quiet-path start that fixes inputs dominated by a few strong
+  sources, and the SDR (semidefinite relaxation) family. The approaches we tried and rejected are summarized at
+  the end.</p>
+</header>
+
+<nav class="toc" aria-label="Contents"><b>Contents</b>
+<ol>
+  <li><a href="#problem">The problem in one picture</a></li>
+  <li><a href="#pipeline">The final solver, end to end</a></li>
+  <li><a href="#spectral">The spectral start</a></li>
+  <li><a href="#lbfgs">The local solver: L-BFGS on the phases</a></li>
+  <li><a href="#quiet">The quiet-path start (dominant / spot inputs)</a></li>
+  <li><a href="#sdr">SDR: the semidefinite relaxation family</a></li>
+  <li><a href="#rejected">What we tried and rejected</a></li>
+  <li><a href="#refs">References and where to read more</a></li>
+</ol></nav>
+
+<!-- ============================================================== -->
+<h2 id="problem">1. The problem in one picture</h2>
+<p class="kicker">Choose only the phases of a pulse so that it puts as little energy as possible where other transmitters are</p>
+<p>The pulse is <i>x</i> ∈ ℂ<sup>N</sup> with |<i>x<sub>n</sub></i>| = 1 for every sample (the amplifier runs at full
+power, so only the phase θ<sub>n</sub> of each sample is free). Every interference source <i>c<sub>i</sub></i> is a
+Gaussian-windowed, possibly chirped burst in time and frequency, and the objective is the total energy the pulse
+shares with them, minus the energy it shares with the wanted signals <i>s<sub>j</sub></i>:</p>
+<div class="formula">min f(x) = (1/N) · x<sup>H</sup>A x &nbsp; s.t. |x<sub>n</sub>| = 1, &nbsp;&nbsp; A = Σ<sub>i</sub> c<sub>i</sub>c<sub>i</sub><sup>H</sup> − Σ<sub>j</sub> s<sub>j</sub>s<sub>j</sub><sup>H</sup>
+<span class="note">A random-phase pulse gives f ≈ 1 (the package scales the interference so that Σ‖c<sub>i</sub>‖² = N). Good pulses reach f ≈ 0.008–0.013 on the public B/C/D instances.</span></div>
+<p>Why it is hard: the quadratic form is easy, but the constraint |<i>x<sub>n</sub></i>| = 1 is a torus, not a convex
+set, and the problem is NP-hard in general (Soltanalian &amp; Stoica 2014). The matrix is badly conditioned:
+λ<sub>max</sub> ≈ 10–14 while about 10% of its eigenvalues are below 0.01 (the "quiet subspace"), so the useful
+curvatures span three to four orders of magnitude. And the clock is short: we must return by 0.9·max_time, i.e.
+4.5 s or 18 s, on one CPU core, with N up to 4096 (one matrix-vector product ≈ 2–10 ms).</p>
+
+<!-- ============================================================== -->
+<h2 id="pipeline">2. The final solver, end to end</h2>
+<p class="kicker">Model v0.1.1 = D22 (input type) on D21 (relax_spec) on D19 (restarts + SDR multistart)</p>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="Pipeline: read the input, spectral start, L-BFGS, then a decision on the time left">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <g font-size="14">
+    <rect x="10" y="40" width="170" height="110" rx="12" fill="var(--teal-soft)"/>
+    <text x="24" y="66" font-weight="700" class="svg-ink">0 · Read the input</text>
+    <text x="24" y="90" class="svg-ink">source parameters</text>
+    <text x="24" y="110" class="svg-ink">→ input label (0.1 ms)</text>
+    <text x="24" y="132" class="svg-mut" font-size="12.5">never param.kind</text>
+    <rect x="215" y="40" width="190" height="110" rx="12" fill="var(--accent-soft)"/>
+    <text x="229" y="66" font-weight="700" class="svg-ink">1 · Start</text>
+    <text x="229" y="90" class="svg-ink">spectral (LOBPCG, 35%)</text>
+    <text x="229" y="110" class="svg-ink">+ tone / quiet path if</text>
+    <text x="229" y="130" class="svg-ink">dominant or spot (D22)</text>
+    <rect x="440" y="40" width="190" height="110" rx="12" fill="var(--accent-soft)"/>
+    <text x="454" y="66" font-weight="700" class="svg-ink">2 · L-BFGS on θ</text>
+    <text x="454" y="90" class="svg-ink">complex64 matvecs,</text>
+    <text x="454" y="110" class="svg-ink">then complex128 on a</text>
+    <text x="454" y="130" class="svg-ink">stall; stop on stall</text>
+    <rect x="665" y="20" width="285" height="250" rx="12" fill="var(--surface-2)"/>
+    <text x="679" y="46" font-weight="700" class="svg-ink">3 · The time left decides</text>
+    <text x="679" y="78" class="svg-ink">≥ 100 more solves fit (small N):</text>
+    <text x="695" y="98" class="svg-ink" font-weight="600">restarts + SDR multistart</text>
+    <text x="679" y="132" class="svg-ink">≥ 3 s left:</text>
+    <text x="695" y="152" class="svg-ink" font-weight="600">relax_spec (rank-2 relax + round)</text>
+    <text x="679" y="186" class="svg-ink">less:</text>
+    <text x="695" y="206" class="svg-ink" font-weight="600">restarts from the runners-up</text>
+    <text x="679" y="244" class="svg-mut" font-size="12.5">always: keep the best point, return by 0.9·max_time</text>
+    <line x1="180" y1="95" x2="212" y2="95" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="405" y1="95" x2="437" y2="95" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+    <line x1="630" y1="95" x2="662" y2="95" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar)"/>
+  </g>
+  <g font-size="13" class="svg-mut">
+    <text x="10" y="200">Typical 20 s run on B/C (N = 2048): start ~5 s → L-BFGS converges in ~1 s → ~12 s left → relax_spec rounds.</text>
+    <text x="10" y="222">Typical 5 s run on D (N = 4096): start ~1.6 s → L-BFGS uses the rest (iteration-limited) → return.</text>
+  </g>
+</svg>
+<figcaption>Every decision in the pipeline is made from measured quantities (time per solve, time left, the input
+features), never from the instance's type label, because 4 of the 24 hidden instances mix types.</figcaption>
+</figure>
+<div class="grid3">
+  <div class="stat"><div class="big">45% / 34%</div><p>mean gain over the better baseline on B, C, D (5 s / 20 s), official grader; ours on M4 Pro, baselines on M4, so indicative</p></div>
+  <div class="stat"><div class="big">24 / 24</div><p>runs on time under the grader (4.38–4.50 s, 17.72–18.00 s)</p></div>
+  <div class="stat"><div class="big">0.1 ms</div><p>to read the input type from the source parameters (vs 7–55 s for an eigendecomposition)</p></div>
+</div>
+
+<!-- ============================================================== -->
+<h2 id="spectral">3. The spectral start</h2>
+<p class="kicker">Start where the interference is not: the bottom eigenvectors of A, projected onto the torus</p>
+
+<h3>The idea</h3>
+<p>For any vector with ‖x‖² = N (every feasible pulse has this norm), the Rayleigh quotient gives
+x<sup>H</sup>Ax ≥ N·λ<sub>min</sub>(A), with equality only on the eigenspace of the smallest eigenvalue. So the
+ideal pulse lies in, or close to, the span of the bottom eigenvectors: the time-frequency cells that no source
+covers. Soltanalian &amp; Stoica (2014, Theorem 2) make this exact: if that eigenspace contains a unimodular vector,
+it is a global optimum. In general no eigenvector is unimodular, so we take its <b>phase</b>, which is the closest
+unimodular vector entry by entry:</p>
+<div class="formula">x = phase(v) , &nbsp; phase(v)<sub>n</sub> = v<sub>n</sub> / |v<sub>n</sub>|
+<span class="note">On B_1: f(phase(v<sub>min</sub>)) ≈ 0.22, against ≈ 1.0 for the given chirp x0. Five seconds of the GD baseline from this start beat 20 s (B_1) or 60 s (C_1) of GD from x0.</span></div>
+
+<figure>
+<svg viewBox="0 0 900 250" role="img" aria-label="Eigenvalue spectrum with the quiet subspace highlighted, and the projection of an eigenvector entry onto the unit circle">
+  <g font-size="13">
+    <text x="20" y="22" font-weight="700" class="svg-ink">Spectrum of A (B_1, sorted)</text>
+    <line x1="40" y1="200" x2="470" y2="200" stroke="var(--line)"/>
+    <line x1="40" y1="40" x2="40" y2="200" stroke="var(--line)"/>
+    <rect x="41" y="40" width="43" height="160" fill="var(--teal-soft)"/>
+    <text x="46" y="58" class="svg-mut" font-size="12">~10% &lt; 0.01</text>
+    <path d="M42,198 C60,197 80,196 90,192 C140,180 200,165 260,148 C330,128 390,105 430,80 C450,66 460,55 468,44" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+    <text x="250" y="222" class="svg-mut" text-anchor="middle">eigenvalue index (N = 2048)</text>
+    <text x="440" y="40" class="svg-mut" font-size="12">λmax ≈ 14</text>
+    <text x="48" y="190" class="svg-ink" font-size="12">bottom eigenvectors</text>
+    <text x="560" y="22" font-weight="700" class="svg-ink">One entry: v<tspan baseline-shift="sub" font-size="10">n</tspan> → phase(v<tspan baseline-shift="sub" font-size="10">n</tspan>)</text>
+    <circle cx="680" cy="135" r="80" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <line x1="590" y1="135" x2="770" y2="135" stroke="var(--line)"/><line x1="680" y1="45" x2="680" y2="225" stroke="var(--line)"/>
+    <line x1="680" y1="135" x2="712" y2="113" stroke="var(--muted)" stroke-width="2.5"/>
+    <circle cx="712" cy="113" r="5" fill="var(--muted)"/>
+    <text x="718" y="128" class="svg-mut">v<tspan baseline-shift="sub" font-size="10">n</tspan> (any length)</text>
+    <line x1="712" y1="113" x2="746" y2="90" stroke="var(--path)" stroke-width="2" stroke-dasharray="4 4"/>
+    <circle cx="746" cy="90" r="6" fill="var(--path)"/>
+    <text x="752" y="84" class="svg-ink" font-weight="600">|x<tspan baseline-shift="sub" font-size="10">n</tspan>| = 1</text>
+    <text x="600" y="246" class="svg-mut" font-size="12">keep the angle, set the length to 1</text>
+  </g>
+</svg>
+<figcaption>Left: a schematic of A's sorted spectrum; the shaded "quiet subspace" is where a good pulse lives.
+Right: the projection onto the torus keeps each sample's angle and sets its magnitude to 1.</figcaption>
+</figure>
+
+<h3>How we compute it in the time budget</h3>
+<ol class="steps">
+  <li><b>Choose the eigensolver by cost.</b> A dense <code>eigh</code> is O(N³): ~3.5–7 s at N = 2048 and
+  42–58 s at N = 4096, too slow; a subset <code>eigh</code> is no faster (the tridiagonal reduction dominates). We
+  use it only when N ≤ 512 or when 1.5× its estimated time fits; otherwise <b>LOBPCG</b>, a block iterative method
+  whose iteration costs about one block product A·X (X has 4 columns).</li>
+  <li><b>Run LOBPCG on a clock, in chunks</b> (<code>lobpcg_timed</code>, the O1 fix). SciPy's LOBPCG has no time
+  limit, and an iteration count derived from timing overshot by up to 80× (7.15 s for a 5.4 s budget on D_1; 32 s
+  for 0.4 s on N = 64). So it runs in chunks of a few iterations, each warm-started from the previous Ritz vectors;
+  the clock is checked between chunks, and the next chunk's length is predicted from the measured time per
+  iteration (which reacts quickly to machine slowdowns).</li>
+  <li><b>Build candidates.</b> From the k = 4 bottom Ritz vectors V: the phases phase(v<sub>1</sub>) … phase(v<sub>4</sub>);
+  8 random mixes phase(V z), z ~ CN(0, I) (the bottom subspace is nearly degenerate, so mixes are about as good);
+  and x0 as a safety net.</li>
+  <li><b>Score all 13 at once</b> with one block product A·X<sub>c</sub> and keep the best. All candidates are kept
+  in a pool: the leftover-time stages restart from the runners-up and warm-start the rank-2 relaxation from them.</li>
+</ol>
+
+<div class="grid2">
+<div class="card blue"><h4>A rough eigenvector is enough</h4>
+<p>It is only a starting point: on B_1, 20 LOBPCG iterations (0.36 s) give f(phase(v)) = 0.225, against 0.233 for the
+exact v<sub>min</sub>. The start's f plateaus after ~1 s (E25).</p></div>
+<div class="card teal"><h4>But a longer start still pays</h4>
+<p>The start gets 35% of the budget (D12, D15). Capping it at its f-plateau (200 block products) lost 7–30% on C
+(E13): f(start) had stopped improving, yet the longer LOBPCG gives a better <i>subspace</i>, and L-BFGS from it ends in
+better basins. f(start) is a poor predictor of the final f.</p></div>
+</div>
+
+<!-- ============================================================== -->
+<h2 id="lbfgs">4. The local solver: L-BFGS on the phases</h2>
+<p class="kicker">Make the constraint disappear, compare six local solvers from the same start, and keep the one that learns the curvature</p>
+
+<h3>Removing the constraint</h3>
+<p>Write every sample as x<sub>n</sub> = e<sup>iθ<sub>n</sub></sup>. Every θ ∈ ℝ<sup>N</sup> gives a feasible pulse, so the
+problem becomes <b>unconstrained</b> in θ, and its gradient is cheap: one matrix-vector product A·x gives both the
+value and the gradient.</p>
+<div class="formula">f(θ) = (1/N) x<sup>H</sup>A x, &nbsp;&nbsp; ∇<sub>θ</sub> f = (2/N) · Im( x̄ ⊙ A x ), &nbsp;&nbsp; x = e<sup>iθ</sup>
+<span class="note">Checked against finite differences (V1: relative error 1e-9 in complex128).</span></div>
+
+<h3>The local solvers we compared</h3>
+<p>Every solver ran from the <b>same spectral start</b>, with the same time limits, on the same laptop (E8: B_1, C_1,
+D_1, both run lengths, two repeats). The first two are the course baselines; the next two were our attempts to fix
+the power method's tiny step; the last two are what we kept.</p>
+
+<div class="grid2">
+<div class="card"><h4>Gradient descent + Armijo <span class="pill">baseline 1</span></h4>
+<div class="formula">θ ← θ − t ∇f(θ), &nbsp; t halved until f drops enough</div>
+<p>Each iteration starts from a large step and halves it until the Armijo condition holds. Simple and monotone, but it
+uses <i>one</i> step size for every direction. With curvatures from ~0.01 (quiet directions) to ~13 (λ<sub>max</sub>),
+that step is too short for the flat directions and too long for the stiff ones, so it zig-zags.</p></div>
+
+<div class="card"><h4>Power method / MM <span class="pill">baseline 2</span></h4>
+<div class="formula">x ← phase((λ<sub>max</sub>I − A)x) = phase(x − Ax/λ<sub>max</sub>)</div>
+<p><b>Majorize–minimize (MM):</b> at the current point, replace f by a simple upper bound that touches it there, and
+minimize the bound; f can never go up. With the bound λ<sub>max</sub>·I the minimizer is the update above: a
+gradient step of fixed size 1/λ<sub>max</sub>, then projection onto |x<sub>n</sub>| = 1. Safe, but the step is set by
+the stiffest direction, so progress along the flat ones is very slow.</p></div>
+
+<div class="card bad"><h4>Gershgorin MM <span class="pill no">rejected</span></h4>
+<div class="formula">D<sub>n</sub> = Σ<sub>k</sub> |A<sub>nk</sub>|, &nbsp; x ← phase(Dx − Ax)</div>
+<p><b>Why we tried it:</b> one number, λ<sub>max</sub>, bounds the whole pulse, even the samples that see little
+interference. Gershgorin's disc theorem gives a bound per sample instead: the diagonal D, with D<sub>n</sub> the sum of
+row n's absolute values, satisfies D − A ⪰ 0, so it is still a valid MM bound, and its step 1/D<sub>n</sub> could be
+larger where a sample is quiet. (Using it this way was our own variant.)</p>
+<p><b>Why it lost:</b> on B/C the interference is dense, so every row sum is large: D<sub>n</sub> came out 4.3–6.5×
+λ<sub>max</sub> (check V3). The steps were ~5× <i>shorter</i> than the power method's, and it ended far behind (first
+indications 0.027–0.038, against 0.016–0.019 for coordinate descent).</p></div>
+
+<div class="card bad"><h4>Coordinate descent <span class="pill no">rejected</span></h4>
+<div class="formula">r<sub>n</sub> = (Ax)<sub>n</sub> − A<sub>nn</sub>x<sub>n</sub>, &nbsp; x<sub>n</sub> ← −r<sub>n</sub> / |r<sub>n</sub>|</div>
+<p><b>Why we tried it:</b> it comes from looking at MM one phase at a time. With all other phases fixed, f depends on
+x<sub>n</sub> only through (2/N)·Re(x̄<sub>n</sub> r<sub>n</sub>) (the A<sub>nn</sub>|x<sub>n</sub>|² term is constant),
+and that is minimized <i>exactly</i> by pointing x<sub>n</sub> opposite to r<sub>n</sub>. So there is no step size at
+all, f never rises, and A·x is updated in O(N) per phase: O(N²) per full pass, the cost of one matvec.</p>
+<p><b>Why it lost:</b> a pass is a Python loop over the N phases: 9–13 ms, against 2.9 ms for one matvec, so far
+fewer passes fit in the time. It ended 29.4% / 10.5% above the best (5 s / 20 s), against 2.4% / 0.9% for L-BFGS. It
+also lost as a <b>warm-up</b>, i.e. run first for part of the time and then handed to L-BFGS: 11.9% / 2.6%. In
+compiled code it might compete; in our Python solver it does not.</p></div>
+
+<div class="card teal"><h4>L-BFGS on the phases <span class="pill ok">chosen</span></h4>
+<p>A quasi-Newton method: it stores the last m = 10 pairs (step, change of gradient) and builds from them a low-rank
+estimate of the inverse Hessian, so each direction gets a step scaled by its own curvature. The extra work is O(mN)
+per iteration, negligible next to the O(N²) matvec, and the line search is SciPy's (Wolfe conditions). The best of
+all solvers in both run lengths.</p></div>
+
+<div class="card teal"><h4>L-BFGS with double precision <span class="pill ok">kept</span></h4>
+<p><b>Not a new solver</b>, and not an exact one: the same iterative L-BFGS, with a choice of how precisely the matrix
+products are computed. Single precision (complex64) is ~2× faster, so more iterations fit. When the run stalls
+because single precision can no longer register the small improvements, it continues in double precision
+(complex128). It can only help: faster steps first, the lost accuracy recovered at the end.</p></div>
+</div>
+
+<figure>
+<svg viewBox="0 0 900 270" role="img" aria-label="Eight steps of gradient descent, the power method, coordinate descent and L-BFGS on the same narrow valley: only L-BFGS reaches the minimum">
+  <g font-size="14">
+    <rect x="5" y="4" width="210" height="262" rx="12" fill="var(--surface-2)"/>
+    <text x="110.0" y="32" text-anchor="middle" font-weight="700" fill="var(--c-gd)">Gradient descent</text>
+    <ellipse cx="110.0" cy="140" rx="21.2" ry="6.7" transform="rotate(-40 110.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="110.0" cy="140" rx="42.4" ry="13.4" transform="rotate(-40 110.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="110.0" cy="140" rx="65.7" ry="20.8" transform="rotate(-40 110.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="110.0" cy="140" rx="87.2" ry="27.6" transform="rotate(-40 110.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <polyline points="47.9,168.6 68.7,180.6 72.5,162.7 91.6,168.6 86.6,156.3 96.1,156.6 94.1,145.9 100.2,150.1 100.6,145.1" fill="none" stroke="var(--c-gd)" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="68.7" cy="180.6" r="3" fill="var(--c-gd)"/>
+    <circle cx="72.5" cy="162.7" r="3" fill="var(--c-gd)"/>
+    <circle cx="91.6" cy="168.6" r="3" fill="var(--c-gd)"/>
+    <circle cx="86.6" cy="156.3" r="3" fill="var(--c-gd)"/>
+    <circle cx="96.1" cy="156.6" r="3" fill="var(--c-gd)"/>
+    <circle cx="94.1" cy="145.9" r="3" fill="var(--c-gd)"/>
+    <circle cx="100.2" cy="150.1" r="3" fill="var(--c-gd)"/>
+    <circle cx="100.6" cy="145.1" r="3" fill="var(--c-gd)"/>
+    <circle cx="47.9" cy="168.6" r="5.5" fill="var(--c-gd)"/>
+    <circle cx="110.0" cy="140" r="4.5" class="svg-ink"/>
+    <text x="110.0" y="252" text-anchor="middle" class="svg-mut" font-size="13">zig-zags across the valley</text>
+    <rect x="235" y="4" width="210" height="262" rx="12" fill="var(--surface-2)"/>
+    <text x="340.0" y="32" text-anchor="middle" font-weight="700" fill="var(--c-pow)">Power method / MM</text>
+    <ellipse cx="340.0" cy="140" rx="21.2" ry="6.7" transform="rotate(-40 340.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="340.0" cy="140" rx="42.4" ry="13.4" transform="rotate(-40 340.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="340.0" cy="140" rx="65.7" ry="20.8" transform="rotate(-40 340.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="340.0" cy="140" rx="87.2" ry="27.6" transform="rotate(-40 340.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <polyline points="277.9,168.6 294.5,178.2 299.0,174.4 303.1,170.9 306.8,167.8 310.1,165.1 313.1,162.5 315.8,160.3 318.2,158.3" fill="none" stroke="var(--c-pow)" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="294.5" cy="178.2" r="3" fill="var(--c-pow)"/>
+    <circle cx="299.0" cy="174.4" r="3" fill="var(--c-pow)"/>
+    <circle cx="303.1" cy="170.9" r="3" fill="var(--c-pow)"/>
+    <circle cx="306.8" cy="167.8" r="3" fill="var(--c-pow)"/>
+    <circle cx="310.1" cy="165.1" r="3" fill="var(--c-pow)"/>
+    <circle cx="313.1" cy="162.5" r="3" fill="var(--c-pow)"/>
+    <circle cx="315.8" cy="160.3" r="3" fill="var(--c-pow)"/>
+    <circle cx="318.2" cy="158.3" r="3" fill="var(--c-pow)"/>
+    <circle cx="277.9" cy="168.6" r="5.5" fill="var(--c-pow)"/>
+    <circle cx="340.0" cy="140" r="4.5" class="svg-ink"/>
+    <text x="340.0" y="252" text-anchor="middle" class="svg-mut" font-size="13">safe, but tiny steps</text>
+    <rect x="465" y="4" width="210" height="262" rx="12" fill="var(--surface-2)"/>
+    <text x="570.0" y="32" text-anchor="middle" font-weight="700" fill="var(--c-cd)">Coordinate descent</text>
+    <ellipse cx="570.0" cy="140" rx="21.2" ry="6.7" transform="rotate(-40 570.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="570.0" cy="140" rx="42.4" ry="13.4" transform="rotate(-40 570.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="570.0" cy="140" rx="65.7" ry="20.8" transform="rotate(-40 570.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="570.0" cy="140" rx="87.2" ry="27.6" transform="rotate(-40 570.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <polyline points="507.9,168.6 543.1,168.6 543.1,159.0 552.2,159.0 552.2,152.6 558.2,152.6 558.2,148.3 562.2,148.3 562.2,145.5" fill="none" stroke="var(--c-cd)" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="543.1" cy="168.6" r="3" fill="var(--c-cd)"/>
+    <circle cx="543.1" cy="159.0" r="3" fill="var(--c-cd)"/>
+    <circle cx="552.2" cy="159.0" r="3" fill="var(--c-cd)"/>
+    <circle cx="552.2" cy="152.6" r="3" fill="var(--c-cd)"/>
+    <circle cx="558.2" cy="152.6" r="3" fill="var(--c-cd)"/>
+    <circle cx="558.2" cy="148.3" r="3" fill="var(--c-cd)"/>
+    <circle cx="562.2" cy="148.3" r="3" fill="var(--c-cd)"/>
+    <circle cx="562.2" cy="145.5" r="3" fill="var(--c-cd)"/>
+    <circle cx="507.9" cy="168.6" r="5.5" fill="var(--c-cd)"/>
+    <circle cx="570.0" cy="140" r="4.5" class="svg-ink"/>
+    <text x="570.0" y="252" text-anchor="middle" class="svg-mut" font-size="13">one phase at a time</text>
+    <rect x="695" y="4" width="210" height="262" rx="12" fill="var(--surface-2)"/>
+    <text x="800.0" y="32" text-anchor="middle" font-weight="700" fill="var(--c-lb)">L-BFGS</text>
+    <ellipse cx="800.0" cy="140" rx="21.2" ry="6.7" transform="rotate(-40 800.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="800.0" cy="140" rx="42.4" ry="13.4" transform="rotate(-40 800.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="800.0" cy="140" rx="65.7" ry="20.8" transform="rotate(-40 800.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <ellipse cx="800.0" cy="140" rx="87.2" ry="27.6" transform="rotate(-40 800.0 140)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+    <polyline points="737.9,168.6 763.9,183.6 761.4,174.9 767.0,165.3 786.6,146.1 799.4,139.9 800.0,139.9 800.0,140.0 800.0,140.0" fill="none" stroke="var(--c-lb)" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="763.9" cy="183.6" r="3" fill="var(--c-lb)"/>
+    <circle cx="761.4" cy="174.9" r="3" fill="var(--c-lb)"/>
+    <circle cx="767.0" cy="165.3" r="3" fill="var(--c-lb)"/>
+    <circle cx="786.6" cy="146.1" r="3" fill="var(--c-lb)"/>
+    <circle cx="799.4" cy="139.9" r="3" fill="var(--c-lb)"/>
+    <circle cx="800.0" cy="139.9" r="3" fill="var(--c-lb)"/>
+    <circle cx="800.0" cy="140.0" r="3" fill="var(--c-lb)"/>
+    <circle cx="800.0" cy="140.0" r="3" fill="var(--c-lb)"/>
+    <circle cx="737.9" cy="168.6" r="5.5" fill="var(--c-lb)"/>
+    <circle cx="800.0" cy="140" r="4.5" class="svg-ink"/>
+    <text x="800.0" y="252" text-anchor="middle" class="svg-mut" font-size="13">follows the valley</text>
+  </g>
+</svg>
+<figcaption>Simulated, not drawn by hand: the same start and 8 steps of each method on one narrow 2-D valley
+(curvatures 1 and 10, tilted so the two coordinates are coupled). After 8 steps f is 2.1% of its start value for
+gradient descent, 11% for the power method, 1.3% for coordinate descent and ~10<sup>−11</sup> for L-BFGS, which has
+reached the minimum. A schematic: the real problem has up to 4096 phases and curvatures from 0.01 to ~13. The same
+figure is on slide 4.</figcaption>
+</figure>
+
+<h3>Our implementation details (and the measurement behind each)</h3>
+<div class="tblwrap"><table class="tbl">
+<tr><th>Detail</th><th>What we do</th><th>Why (evidence)</th></tr>
+<tr><td>Time limit</td><td>The objective function itself checks the clock and raises when time is up; every evaluation is offered to a best-so-far tracker</td><td>SciPy has no time limit, and a per-iteration callback would run only after the line search</td></tr>
+<tr><td>Precision</td><td>Matvecs in complex64; θ, f and the gradient handed to SciPy in float64</td><td>complex64 halves the memory traffic: ~2× faster matvecs (D11)</td></tr>
+<tr><td>L-BFGS with double precision</td><td>When the complex64 run stalls (SciPy returns with time left), continue from the best point with complex128 matvecs, then stop when that stalls too</td><td>The stall is float32 resolution, not a minimum: continuing in complex128 gained 0.2–1.1% on B_1 in under 3 s, while complex64 restarts gained nothing (E9, D17)</td></tr>
+<tr><td>Exact comparisons</td><td>After the switch, the incumbent's f is recomputed in complex128</td><td>Otherwise a real gain smaller than the complex64 error (~2e-6) would be rejected (O7)</td></tr>
+<tr><td>Memory m = 10</td><td>SciPy's default <code>maxcor</code></td><td>m = 20/40/80 changed only which basin it lands in, and cost up to 18% of the evaluations (E17)</td></tr>
+</table></div>
+
+<div class="grid2">
+<div class="card teal"><h4>What it bought</h4>
+<p>+17% to +48% over the GD baseline and up to +47% over stage 1 (spectral + GD) on D_1 short (E7). Spectral start
++ L-BFGS was the best of 16 combinations in both run lengths (regret 2.4% / 0.9%, E8, D15).</p></div>
+<div class="card warn"><h4>The new problem it created</h4>
+<p>On N = 2048 L-BFGS <i>converges</i> in ~1 s and stops in a local minimum: the θ-Hessian there is positive
+definite (E9b), and the dual certificate proves it is not global (λ<sub>min</sub>(A − Diag(y)) ≈ −0.05). The leftover
+time must buy a different basin, not more descent in this one: sections 5 and 6.</p></div>
+</div>
+
+<!-- ============================================================== -->
+<h2 id="quiet">5. The quiet-path start (for dominant and spot inputs)</h2>
+<p class="kicker">Read the interference map from the source parameters and steer the pulse's frequency around it</p>
+
+<h3>The idea</h3>
+<p>Every interference source is described by its parameters (centre time τ, width L, frequency f, chirp rate β,
+amplitude a). From them we can predict, without touching A, how much interference sits in every cell of the
+time-frequency plane, and then look for a pulse whose instantaneous frequency stays in quiet cells. That is the
+physical idea of Aubry, De Maio et al. (2014): put the pulse's energy where the band is empty. Our construction
+(an occupancy model and a Viterbi path) is our own.</p>
+
+<figure>
+<svg viewBox="0 0 900 330" role="img" aria-label="A time-frequency grid with strong interference blobs and a quiet path weaving between them">
+  <g font-size="13">
+    <text x="20" y="22" font-weight="700" class="svg-ink">Interference density d[t, f] and the quiet path (schematic)</text>
+    <g transform="translate(60,40)">
+      <rect width="560" height="250" fill="var(--q1)"/>
+      <rect x="0" y="40" width="560" height="14" fill="var(--q7)" opacity=".9"/>
+      <rect x="0" y="150" width="560" height="12" fill="var(--q7)" opacity=".85"/>
+      <rect x="0" y="205" width="560" height="10" fill="var(--q5)" opacity=".8"/>
+      <rect x="0" y="95" width="560" height="8" fill="var(--q5)" opacity=".7"/>
+      <rect x="120" y="0" width="22" height="250" fill="var(--q3)" opacity=".55"/>
+      <rect x="380" y="0" width="16" height="250" fill="var(--q3)" opacity=".5"/>
+      <path d="M0,80 L560,20" stroke="var(--q5)" stroke-width="9" opacity=".6"/>
+      <polyline points="0,128 70,126 140,122 210,120 280,124 350,128 420,126 490,122 560,120" fill="none" stroke="var(--path)" stroke-width="4"/>
+      <text x="566" y="125" class="svg-ink" font-weight="600">quiet path</text>
+      <text x="566" y="50" class="svg-mut" font-size="12">strong long tone</text>
+      <text x="566" y="160" class="svg-mut" font-size="12">strong long tone</text>
+      <text x="566" y="210" class="svg-mut" font-size="12">tone</text>
+      <text x="566" y="30" class="svg-mut" font-size="12">chirp</text>
+      <text x="100" y="268" class="svg-mut" font-size="12">short burst (wideband)</text>
+    </g>
+    <text x="340" y="320" class="svg-mut" text-anchor="middle">time → (T bins)</text>
+    <text x="30" y="170" class="svg-mut" transform="rotate(-90 30 170)">frequency (F bins)</text>
+  </g>
+</svg>
+<figcaption>The blue bands hold interference energy (stronger bands stand out more from the background); the path holds a frequency in the quiet band between the strong
+tones and changes it only slowly (each jump costs a penalty, because a frequency jump spreads energy over the
+whole band).</figcaption>
+</figure>
+
+<h3>How it is computed (<code>inits.py</code>)</h3>
+<ol class="steps">
+  <li><b>Density grid.</b> T time bins (√N, clipped to 8–64) × F frequency bins (min(N, 512); much finer than T,
+  so narrow long tones are not missed). Each source deposits its power during each time bin as a Gaussian in
+  frequency around its instantaneous frequency f + β·n<sub>t</sub>, with the source's own bandwidth
+  1/(2πL) plus its chirp sweep within the bin (at least 1/N). Wanted chirps subtract along their lines. Sources are
+  grouped by width and blurred with one FFT per group, so a grid costs milliseconds.</li>
+  <li><b>Viterbi / dynamic programming.</b> Find the frequency schedule f<sub>t</sub> (one bin per time bin) that minimizes
+  <span class="mono">Σ<sub>t</sub> d[t, f<sub>t</sub>] + λ Σ<sub>t</sub> (jump from f<sub>t−1</sub> to f<sub>t</sub>)²</span>, with λ = smooth × median|d|.
+  O(T F²) time: 64 × 512² ≈ 17 M operations. Three smoothness weights (0.01, 0.1, 1) give three paths.</li>
+  <li><b>Pulse.</b> The schedule is unwrapped, interpolated linearly to every sample (a piecewise-linear chirp, so
+  no phase jumps) and integrated: φ(n) = 2π Σ<sub>m&lt;n</sub> f(m), x = e<sup>iφ</sup>. Exactly feasible by construction.</li>
+  <li><b>Compete.</b> The three paths and the three quiet-tone starts (pure tones at the deepest minima of the
+  predicted frequency occupancy) join the spectral candidates; all are scored exactly with one block product, and
+  L-BFGS starts from the best.</li>
+</ol>
+
+<h3>Why it is only switched on for dominant and spot inputs (D22)</h3>
+<div class="grid2">
+<div class="card bad"><h4>On the public instances it loses</h4>
+<p>All public B/C/D are "barrage": thousands of similar sources over the whole band. There, quiet path + L-BFGS had
+3.7% / 9.1% regret against 2.4% / 0.9% for the spectral start (E8), and forcing it on broad inputs can hurt a lot
+(single instances −38% / −49% in E23). So the default does not use it.</p></div>
+<div class="card teal"><h4>On a few strong sources it wins big</h4>
+<p>When a few strong sources dominate, A is very ill-conditioned (λ<sub>max</sub> 583–702 vs 14 for B): the spectral
+start and the slow L-BFGS cannot reach a good basin in time, while the path routes around the strong tones
+directly. Default 50–60% above the best known → 11–18% (E21b); confirmed on fresh instances: <b>+9.5% (5 s),
++6.1% (20 s)</b> (E22).</p></div>
+</div>
+<div class="card blue"><h4>The switch: measured from the source parameters in 0.1–0.3 ms</h4>
+<p>Each source's energy e<sub>i</sub> = a<sub>i</sub>²·min(L<sub>i</sub>, N). The <b>effective number of sources</b>
+n<sub>eff</sub> = (Σe)² / Σe² (thousands for barrage, a handful for dominant) and the <b>spectral spread</b> (entropy of the
+energy over 64 frequency bins; 1 = whole band). Rule: spread &lt; 0.6 → spot; n<sub>eff</sub> &lt; 50 → dominant; both get
+the tone and quiet-path starts. E23 measured the path's gain along a dominance gradient: +15% to +28% at
+n<sub>eff</sub> ≤ 26, harmful at n<sub>eff</sub> ≈ 100; the threshold 50 sits in the middle of that crossover. Every public
+instance is labeled barrage (or solved-wanted for A), so on them the solver runs exactly the default code.</p></div>
+
+<!-- ============================================================== -->
+<h2 id="sdr">6. SDR: the semidefinite relaxation family</h2>
+<p class="kicker">Lift to a matrix, relax to a convex problem, factor it to make it affordable, round back to a pulse</p>
+
+<h3>The relaxation</h3>
+<p>Write X = x x<sup>H</sup>. Then x<sup>H</sup>Ax = tr(AX), the constraint |x<sub>n</sub>| = 1 becomes X<sub>nn</sub> = 1, and
+the only non-convex part is "X has rank one". Dropping it gives a convex semidefinite program (De Maio et al. 2008;
+Aubry et al. 2014):</p>
+<div class="formula">min tr(A X) / N &nbsp; s.t. X ⪰ 0, &nbsp; X<sub>nn</sub> = 1
+<span class="note">If the optimal X has rank one, X = x x<sup>H</sup> and x is the exact global optimum. Otherwise its value is a lower bound, and a pulse must be extracted by rounding.</span></div>
+
+<figure>
+<svg viewBox="0 0 900 200" role="img" aria-label="Lift x to X, relax, factor X as V V-hermitian, round back to a unimodular x">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  <g font-size="14">
+    <rect x="10" y="40" width="160" height="100" rx="12" fill="var(--surface-2)"/>
+    <text x="24" y="70" font-weight="700" class="svg-ink">x ∈ torus</text><text x="24" y="94" class="svg-ink">|x<tspan baseline-shift="sub" font-size="10">n</tspan>| = 1</text><text x="24" y="118" class="svg-mut" font-size="12.5">non-convex</text>
+    <rect x="235" y="40" width="180" height="100" rx="12" fill="var(--accent-soft)"/>
+    <text x="249" y="70" font-weight="700" class="svg-ink">X ⪰ 0, X<tspan baseline-shift="sub" font-size="10">nn</tspan> = 1</text><text x="249" y="94" class="svg-ink">convex SDP</text><text x="249" y="118" class="svg-mut" font-size="12.5">N² unknowns (16.7 M at 4096)</text>
+    <rect x="480" y="40" width="190" height="100" rx="12" fill="var(--accent-soft)"/>
+    <text x="494" y="70" font-weight="700" class="svg-ink">X = V V<tspan baseline-shift="super" font-size="10">H</tspan>, V ∈ ℂ<tspan baseline-shift="super" font-size="10">N×r</tspan></text><text x="494" y="94" class="svg-ink">unit-norm rows</text><text x="494" y="118" class="svg-mut" font-size="12.5">Burer–Monteiro, r = 2…16</text>
+    <rect x="735" y="40" width="155" height="100" rx="12" fill="var(--teal-soft)"/>
+    <text x="749" y="70" font-weight="700" class="svg-ink">x = phase(V g)</text><text x="749" y="94" class="svg-ink">rounding</text><text x="749" y="118" class="svg-mut" font-size="12.5">then L-BFGS polish</text>
+    <line x1="170" y1="90" x2="232" y2="90" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar2)"/><text x="178" y="80" class="svg-mut" font-size="12">lift</text>
+    <line x1="415" y1="90" x2="477" y2="90" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar2)"/><text x="422" y="80" class="svg-mut" font-size="12">factor</text>
+    <line x1="670" y1="90" x2="732" y2="90" stroke="var(--muted)" stroke-width="2" marker-end="url(#ar2)"/><text x="677" y="80" class="svg-mut" font-size="12">round</text>
+    <text x="10" y="178" class="svg-mut" font-size="13">r = 1 is exactly our problem; a larger r gives it room to move around the local minima of r = 1.</text>
+  </g>
+</svg>
+</figure>
+
+<h3>Making it affordable: Burer–Monteiro</h3>
+<p>Interior-point SDP solvers cannot handle N² unknowns in seconds. Burer and Monteiro factor X = V V<sup>H</sup> with a thin
+V ∈ ℂ<sup>N×r</sup>; the constraint X<sub>nn</sub> = 1 becomes "every row of V has unit norm" (a product of complex spheres),
+and the objective F(V) = tr(V<sup>H</sup>AV)/N costs one block product A·V per evaluation, cheaper per column than r
+separate matvecs. Some optimal X has rank r with r² ≤ N (Pataki/Barvinok), and Boumal (2015) shows when the
+smooth problem's second-order points are SDP optima. We solve it two ways:</p>
+<ul>
+  <li><b>Riemannian gradient descent</b> (<code>init_sdr.solve_burer_monteiro</code>): Euclidean gradient 2AV/N, project out each
+  row's own component, retract by normalizing the rows, Armijo backtracking.</li>
+  <li><b>L-BFGS on the relaxation</b> (<code>escape.solve_rank_lbfgs</code>): parametrize V = rownorm(Z) with Z free, so plain L-BFGS
+  applies (gradient checked by finite differences in E11b). From a point near a saddle it moves much faster than GD:
+  58–92% below f* in 20 s against 37–65% for GD (E11b).</li>
+</ul>
+
+<h3>Rounding back to a pulse</h3>
+<p>Gaussian randomization: draw g ~ CN(0, I<sub>r</sub>); then V g has covariance V V<sup>H</sup> = X, and x = phase(V g) is feasible.
+Many draws are scored with one block product. For rank 2 we add a deterministic grid of 65 directions; candidates
+too close to the current best point are dropped (they lead back to the same basin, E11b), and the best rounding is
+<b>polished with L-BFGS</b>, because a rounded point is far above a local minimum (f 6–10× f* on B, E11b).</p>
+
+<h3>The dual certificate: when we can <i>prove</i> optimality</h3>
+<p>For any vector y, x<sup>H</sup>Ax ≥ Σ<sub>n</sub> y<sub>n</sub> + N·λ<sub>min</sub>(A − Diag(y)) on the torus. At a point x, take
+y<sub>n</sub> = Re(x̄<sub>n</sub>(Ax)<sub>n</sub>) (the KKT multipliers): if A − Diag(y) ⪰ 0, x is the certified global optimum (Boumal 2015).
+On type A this proves that both baselines already reach the global optimum in milliseconds (E4, D6), so every group
+ties there. On B/C/D the certificate fails (λ<sub>min</sub> ≈ −0.05 at our local minima, V4), which proves there is room
+left, and shows the relaxation is loose there.</p>
+
+<h3>Where SDR is used, and where it lost</h3>
+<div class="tblwrap"><table class="tbl">
+<tr><th>Use</th><th>How</th><th>Result</th><th></th></tr>
+<tr><td><b>As the starting point</b> (stage 1)</td><td>Burer–Monteiro (r = 2…16) + Gaussian rounding, instead of the spectral start</td><td>Lowest f(start) (≈ 0.13 at r = 2), yet it lost end to end on every B/C/D row at equal budget: on D only 4–20 Burer–Monteiro iterations fit (E1–E3)</td><td class="no">✗</td></tr>
+<tr><td><b>SDR multistart</b> when many solves fit (small N)</td><td>Solve rank 16 once (min(0.2 × time left, 1 s)), then round fresh Gaussian draws and polish each with L-BFGS until the deadline</td><td>On small-N crowded mixes the best local minimum is hit by only 0.2–5% of starts, and kicks stay in one basin; sampling the SDP factor removes the 13–20% loss and the seed dependence (E13, E14 → D19)</td><td class="ok">✓</td></tr>
+<tr><td><b>Rank-2 lift</b> from the stuck point</td><td>Step along the certificate's escape direction into rank 2, descend, round</td><td>0.00% at first (E11: 17–18 GD steps barely left the saddle); converged it gains +4–21%, but needs ~40 s (E11b)</td><td class="no">✗</td></tr>
+<tr><td><b>relax_spec</b>: rank-2 relax-and-round in the leftover time</td><td>Warm-start the rank-2 relaxation from pairs of spectral candidates, at most 200 block products of L-BFGS, round, polish the best rounding, repeat</td><td>The warm start is already good after ~100 block products, where a random start is still worse than x*. +1.6% (3 s left) / +2.5% (6 s) over restarts (E16); +4.7% where it acts in the full solver, 11/2/0 instances, with a same-code control (E18b → D21)</td><td class="ok">✓</td></tr>
+<tr><td><b>Upgrades of relax_spec</b></td><td>Deterministic phase-sweep rounding; cap the relaxation so a polish always fits</td><td>No arm qualified (+0.2–0.3%, below the +0.5% bar); the second targets N = 4096, which never has leftover time on our laptop (E20)</td><td class="no">✗</td></tr>
+</table></div>
+<div class="card blue"><h4>Why the relaxation works as a <i>restart</i>, not a local escape</h4>
+<p>The relaxation is loose (relaxed values 77%+ below f* on B), so a rank-2 point that really descends ends up far
+from the stuck point x*. Rounding it gives a new, good region of the torus, which is why a random rank-2 start
+worked as well as the lift (E12), and why the warm start from the spectral candidates, which are already low-energy
+points (F ≈ 0.20 vs ≈ 1.0 for random), is what made it cheap enough for the time we actually have.</p></div>
+
+<!-- ============================================================== -->
+<h2 id="rejected">7. What we tried and rejected</h2>
+<p class="kicker">Each was tested under a decision rule written before the run; the logs are in work_process.md §3</p>
+<div class="tblwrap"><table class="tbl">
+<tr><th>Approach</th><th>Why it seemed promising</th><th>Why it lost</th><th>Exp.</th></tr>
+<tr><td>Gradient descent + Armijo (baseline 1)</td><td>Cheap, monotone</td><td>One step size for curvatures 0.01–13; L-BFGS +17–48%</td><td>E7</td></tr>
+<tr><td>Power method / MM (baseline 2)</td><td>Monotone majorize-minimize, one matvec per step</td><td>Majorizer λ<sub>max</sub>·I: step 1/λ<sub>max</sub> far too short</td><td>B1</td></tr>
+<tr><td>Gershgorin MM</td><td>A per-sample MM bound D<sub>n</sub> = Σ<sub>k</sub>|A<sub>nk</sub>| instead of λ<sub>max</sub>: larger steps where a sample is quiet</td><td>Dense interference: D<sub>n</sub> ≈ 4–6× λ<sub>max</sub>, so steps 5× shorter than power (<a href="#lbfgs">§4</a>)</td><td>V3, E7</td></tr>
+<tr><td>Coordinate descent</td><td>Exact minimum per phase, x<sub>n</sub> = −r<sub>n</sub>/|r<sub>n</sub>|, no step size</td><td>9–13 ms per pass in Python vs 2.9 ms per matvec; behind L-BFGS alone and as a warm-up before it (<a href="#lbfgs">§4</a>)</td><td>E7, E8</td></tr>
+<tr><td>Capping the spectral start</td><td>f(start) plateaus after ~1 s</td><td>A longer LOBPCG gives a better subspace: −7% to −30% on C</td><td>E13</td></tr>
+<tr><td>Random kicks / perturbation</td><td>Iterated local search from the best point</td><td>σ ≤ 0.3 rad falls back into the same minimum; σ = 1 loses to restarts, mostly on C</td><td>E10, E12</td></tr>
+<tr><td>Certificate-guided and window kicks</td><td>Kick along the certificate's negative directions</td><td>+0.9% / +0.1% vs +3.0% for restarts</td><td>E11</td></tr>
+<tr><td>Window large-neighbourhood search</td><td>Re-solve one window of the pulse exactly</td><td>x* is the certified optimum of every window up to N/4: escaping needs global moves</td><td>E15</td></tr>
+<tr><td>Larger L-BFGS memory</td><td>Better curvature model for a badly conditioned problem</td><td>Changes only which basin; costs up to 18% of the evaluations</td><td>E17</td></tr>
+<tr><td>Wanted-signal starts</td><td>Point the pulse along the wanted chirps</td><td>The wanted term is part of A, so the spectral start already covers it: ≈ noise</td><td>E19</td></tr>
+<tr><td>Jacobi-preconditioned L-BFGS</td><td>Rescale θ by A's diagonal on ill-conditioned inputs</td><td>A's diagonal is nearly uniform: the ill-conditioning is in frequency, not samples</td><td>E21b</td></tr>
+</table></div>
+
+<div class="card warn"><h4>One lesson about how we measured</h4>
+<p>Our solver stops on the clock, so two runs of identical code land in different basins: single-run noise is
+±2–7% on full solver runs. A sound method (D21) first <i>failed</i> its rule because points where both arms ran the same
+code decided it (E18). From then on, every experiment had an A/A arm (the same code twice) and decided only on the
+points where the arms actually differ (E18b passed). Comparisons from frozen stuck points are ~50× quieter (A/A sd
+0.13%, E20).</p></div>
+
+<!-- ============================================================== -->
+<h2 id="refs">8. References and where to read more</h2>
+<ul>
+  <li>Soltanalian &amp; Stoica, <i>Designing unimodular codes via quadratic optimization is not always hard</i>, IEEE TSP 2014: the PMLI/power method (baseline 2) and Theorem 2 behind the spectral start. <a href="https://arxiv.org/abs/1303.0152">arxiv.org/abs/1303.0152</a></li>
+  <li>De Maio, De Nicola, Huang, Zhang, Farina, <i>Code design to optimize radar detection performance under accuracy and similarity constraints</i>, IEEE TSP 2008: SDP relaxation + randomization. <a href="https://doi.org/10.1109/TSP.2008.929657">doi.org/10.1109/TSP.2008.929657</a></li>
+  <li>Aubry, De Maio, Piezzo, Farina, <i>Radar waveform design in a spectrally crowded environment via nonconvex quadratic optimization</i>, IEEE TAES 2014: energy kept out of occupied bands (the idea behind the quiet starts). <a href="https://doi.org/10.1109/TAES.2014.120731">doi.org/10.1109/TAES.2014.120731</a></li>
+  <li>Burer &amp; Monteiro, low-rank factorization of SDPs; Burer, Monteiro, Zhang, <i>Rank-two relaxation heuristics for MAX-CUT and other binary quadratic programs</i>, SIAM J. Optim. 2002. <a href="https://doi.org/10.1137/S1052623400382467">doi.org/10.1137/S1052623400382467</a></li>
+  <li>Boumal, <i>A Riemannian low-rank method for optimization over semidefinite matrices with block-diagonal constraints</i>, 2015: when the factorized problem's critical points are SDP optima, and the dual certificate. <a href="https://arxiv.org/abs/1506.00575">arxiv.org/abs/1506.00575</a></li>
+  <li>Nocedal &amp; Wright, <i>Numerical Optimization</i>, ch. 7 (L-BFGS); Knyazev 2001 (LOBPCG).</li>
+  <li>Sun, Babu, Palomar, <i>Majorization-minimization algorithms in signal processing, communications, and machine learning</i>, IEEE TSP 2017: the MM framework behind the power method and Gershgorin MM. <a href="https://doi.org/10.1109/TSP.2016.2601299">doi.org/10.1109/TSP.2016.2601299</a></li>
+  <li>Horn &amp; Johnson, <i>Matrix Analysis</i>, 2nd ed., Cambridge 2013, §6.1: Gershgorin's disc theorem (using it as an MM bound was our own variant).</li>
+  <li>Wright, <i>Coordinate descent algorithms</i>, Mathematical Programming 2015. <a href="https://doi.org/10.1007/s10107-015-0892-3">doi.org/10.1007/s10107-015-0892-3</a></li>
+  <li>In the repository: <code>work_process.md</code> (every decision D1–D22 and experiment E1–E25), <code>NOTES.md</code> (tables), <code>docs/input_types_illustrated.html</code> (the input types), and the code: <code>code/improved_baseline/init_spectral.py</code>, <code>code/model_v0_1_1/local_lbfgs.py</code>, <code>inits.py</code>, <code>regime.py</code>, <code>after.py</code>, <code>escape.py</code>, <code>code/improved_baseline/init_sdr.py</code>.</li>
+</ul>
+
+<footer>Group 18 · Elal Gilboa · Eythan Nezer · Leeron Mohaban · Optimization 67731, radar project ·
+Numbers are from our logs (work_process.md, NOTES.md); machine and date of each are recorded there.</footer>
+</div>
+</body>
+</html>
