@@ -105,10 +105,10 @@ slide(f'''{radar}
   <p class="eyebrow">Optimization 67731 · Mid-semester project · Topic 2: radar</p>
   <h1 class="big">Hiding a radar pulse in a crowded band</h1>
   <p class="sub">How we built our solver: what we tried, what failed, and why the final combination looks the way it does</p>
-  <p class="who">Group 18 · [Member 1] · [Member 2] · [Member 3]</p>
+  <p class="who">Group 18 · Elal Gilboa · Eythan Nezer · Leeron Mohaban</p>
   <p class="when">Summarizing interview, December 2026</p>
 </div>''', dark=True,
-      notes="Fill in the group number and names.")
+      notes="Group 18: Elal Gilboa, Eythan Nezer, Leeron Mohaban.")
 
 # 2 roadmap ---------------------------------------------------------------
 tl = [("Slide 3", "Baselines → better starts", "GD beats power; a spectral start adds +17–53% to GD", "D3, D9, E2"),
@@ -543,5 +543,5 @@ slide(f'''<div class="grid2 uses">{cards}</div>
  ran what (work_process.md §6).</p></div></div>''',
       title="How we used AI",
       kicker="Extra slide (not counted in the 12)",
-      notes="elalgil: stage 1, models v0.1/v0.2/v0.1.1, E1–E8, E11/E11b, E12, E17–E23. eytanezer: baselines and harness, "
-            "E9, E10, E13–E16, submission packaging. leeronmohaban: E9b, E25, these slides.")
+      notes="Elal Gilboa (elalgil): stage 1, models v0.1/v0.2/v0.1.1, E1–E8, E11/E11b, E12, E17–E23. Eythan Nezer (eytanezer): baselines and harness, "
+            "E9, E10, E13–E16, submission packaging. Leeron Mohaban (leeronmohaban): E9b, E25, these slides.")

@@ -2473,8 +2473,10 @@ reading of the process list. E3 finished at 12:47 and E2 at 12:57, both complete
   the zip: `slides.pdf` and the group number in the file name.
   **Update (2026-11-27, elalgil):** group number **18**, so the zip is **`project_18_radar.zip`**. `slides.pdf`
   (13 pages: 12 slides + the AI slide) exported from `final_presentation/radar_slides.html` with headless Edge, and
-  `slides.pptx` (the same slides as images, with the speaker notes) built with `final_presentation/export_pptx.js`
-  (README there). Still open: member names on the title slide; the handout's objective-vs-time curves.
+  `slides.pptx` built with `final_presentation/build_pptx.py` (python-pptx): an **editable** PowerPoint (text
+  boxes, tables, shapes, notes; only the SVG charts/diagrams are pictures), from the layout measured in the
+  browser (`extract_layout.js`); README there. Title slide: group 18, Elal Gilboa, Eythan Nezer, Leeron Mohaban
+  (2026-11-28). Still open: the handout's objective-vs-time curves.
 * **Final run (FR, 2026-11-27, eytanezer, M4PRO):** the submitted `code/solver.py` on all 12 public + 71 generated instances, both runs, through the grader's runner: **166/166 `ok`**, latest 4.50 s / 18.00 s. The 20 s run ends higher than the 5 s run on H09, D_1, C_3, H07 (D_1 reproducible). Values: `code/results/final_run_report.md`.
 * **Being run:** nothing. Done on 2026-11-23 (WIN-I5-120U):
   * **E18** (D21 vs D19): failed its rule on same-code noise; the default went back to D19 for a few hours.

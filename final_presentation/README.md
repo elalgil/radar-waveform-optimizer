@@ -27,23 +27,30 @@ Rebuilding overwrites `radar_slides.html`, so edits made in the browser are lost
 `slides_content.py` first.
 
 ## Still to fill in
-- Title slide: member names (group number 18 is set).
+- Title slide: done (group 18 and the three names).
 - Slide 10 (objective against time) and slide 11 (final values, time, memory) are empty frames. They need ours + GD +
   power run back to back on **one** machine (`code/bench.py` with histories, and the official `test_solver.py`).
   The existing values come from different machines (WIN-I5-120U for ours, M4 for the baselines), so they must not
   be compared directly (AGENTS.md §3).
 - AI slide: replace user names with real names if required.
 
-## Export PDF and PPTX (Windows, 2026-11-27, elalgil)
-`slides.pdf` and `slides.pptx` in this folder are exports of `radar_slides.html` (group 18).
+## Export PDF and PPTX (Windows; elalgil, 2026-11-27/28)
+`slides.pdf` and `slides.pptx` in this folder are exports of `radar_slides.html` (group 18: Elal Gilboa, Eythan
+Nezer, Leeron Mohaban). `slides.pptx` is an **editable** PowerPoint: real text boxes (fonts, sizes, colours, bold /
+italic, sub/superscripts, links), real tables, the cards and rules as shapes, and the speaker notes. Only the SVG
+graphics (charts, the time-frequency maps, the timeline, the radar) are pictures, because python-pptx cannot draw
+them; the text around them is editable.
 
 1. Rebuild the HTML on Windows in UTF-8 mode (the builder opens files without an encoding):
    `PYTHONUTF8=1 python final_presentation/build_slides.py`
-2. PDF with headless Edge, which uses the deck's print style (one 1280 x 720 page per slide, no margins):
-   `msedge --headless=new --no-pdf-header-footer --print-to-pdf=final_presentation/slides.pdf file:///<abs path>/final_presentation/radar_slides.html`
-   (or Chrome: Ctrl+P > Save as PDF, Margins None).
-3. PPTX: render the PDF to images, then build one full-bleed image per slide with the speaker notes:
-   `pdftoppm -png -r 144 final_presentation/slides.pdf <tmp>/slide` (1920 x 1080), extract `[{title, notes}]` from
-   the `<section data-notes>` / `<h1>` of `radar_slides.html` into `slides.json`, then in a folder with
-   `npm install pptxgenjs@4.0.1`: `node final_presentation/export_pptx.js <tmp> slides.json`.
-   The PPTX looks exactly like the PDF; its slide text is not editable in PowerPoint (edit `slides_content.py`).
+2. PDF with headless Edge (the deck's print style: one 1280 x 720 page per slide, no margins). Use a separate
+   profile and wait for the process, or Edge hands the job to a running window and returns before writing:
+   `Start-Process msedge -Wait -ArgumentList "--headless=new","--no-pdf-header-footer","--user-data-dir=<tmp>","--print-to-pdf=<abs>\slides.pdf","file:///<abs>/radar_slides.html"`
+3. Slide renders for the pictures: `pdftoppm -png -r 144 final_presentation/slides.pdf <png>/slide` (1920 x 1080).
+4. Measure the layout: inject `extract_layout.js` before `</body>` of a copy of `radar_slides.html`, run
+   `msedge --headless=new --dump-dom --user-data-dir=<tmp> file:///<copy>` and save the JSON of
+   `<script id="LAYOUT">` as `layout.json`.
+5. Build: `python final_presentation/build_pptx.py layout.json <png>` (needs `pip install python-pptx`) writes
+   `slides.pptx`.
+Check: open it in PowerPoint (or export its slides to PNG) and compare with `slides.pdf`; on 2026-11-28 all 13
+slides matched (171 text boxes, 9 tables, 60 shapes, 12 pictures, notes on every slide).
